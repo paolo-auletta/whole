@@ -1,7 +1,9 @@
 name: Install
 
-# The public install command on a clean Mac: after each release, and by hand.
+# The public install command on a clean Mac: after each release, when the script changes, and by hand.
 on:
+  pull_request:
+    paths: [install.sh, .github/workflows/install.yml]
   release:
     types: [published]
   workflow_dispatch:
