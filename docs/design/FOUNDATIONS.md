@@ -49,7 +49,7 @@ numbers and the disk headline keep their proportions (`WholeType`):
 
 | Role | Weight | Size | Used for |
 |---|---|---|---|
-| Display | Semibold | 24 pt | Onboarding only: a page's title (`Include protected folders?`) |
+| Display | Semibold | 24 pt | Onboarding only: a page's title (`Pick your tools`) |
 | Value | Semibold | 19 pt | A gauge's percentage, free disk space |
 | Headline | Semibold | 17 pt | Window only: an empty section's title (`No Scan Yet`) |
 | Title | Semibold | 13 pt | Header and section titles, a notice's heading, a figure that leads its words (`2.8 GB purgeable`) |
@@ -300,7 +300,7 @@ feel, light/dark rendering and system Reduce Motion. No energy measurement is cl
   bottom bar's buttons and labels move with it. Under Reduce Motion it's a plain 0.2 s cross-fade
   (`WholeMotion.crossfade`). A permission grant cross-fades its hint and Allow/"✓ Allowed" action together in place
   (`WholeMotion.swap`, 0.12 s, ease out), with no scale or layout spring. Its icon and title don't animate, though a hint that wrapped to two lines
-  leaves the row a line shorter once the fade ends; Reduce Motion switches both at once. The access page holds the grant for 1.2 s (`WholeMotion.grantBeat`), then moves on to You're set.
+  leaves the row a line shorter once the fade ends; Reduce Motion switches both at once. A permission's page holds the grant for 1.2 s (`WholeMotion.grantBeat`), then moves on to the next one.
 - **The tile's flight:** clicking Allow lifts a copy of the app's tile out of the row (0.18 s, rising
   12 pt, scale 0.7 → 0.8, fading in) while System Settings opens; once the guide card is on screen it arcs over to
   its place in the card (0.62 s, ease in-out cubic, a quadratic arc above both ends by a quarter of the distance, at

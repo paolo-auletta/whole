@@ -13,7 +13,7 @@ import WholeKit
 /// A weight is never set by hand: a style that needs another weight is a style of its own here (`emphasis`, `strong`,
 /// `chevron`).
 enum WholeType {
-    /// An onboarding page's title ("Include protected folders?"; 24 pt, semibold). The onboarding only: it's the one
+    /// An onboarding page's title ("Pick your tools"; 24 pt, semibold). The onboarding only: it's the one
     /// place a page leads with a sentence.
     static let display = font(24, .semibold)
     /// The numbers a view is about: a gauge's percentage and the free disk space (19 pt, semibold).
@@ -81,7 +81,7 @@ enum WholeType {
 
     /// Every style, largest first, with a sample of what it sets, for the Gallery's Type page.
     static let catalog: [(name: String, font: Font, sample: String)] = [
-        ("display · 24 semibold", display, "Include protected folders?"),
+        ("display · 24 semibold", display, "Pick your tools"),
         ("value · 19 semibold", value, "35.8 GB"),
         ("headline · 17 semibold", headline, "No Scan Yet"),
         ("title · 13 semibold", title, "Alex’s MacBook Air · 2.8 GB"),
@@ -446,10 +446,11 @@ enum WholeMetrics {
     static let barFade: CGFloat = barClearance + 36
     /// Between the bar's two pieces when one fills the room the other leaves.
     static let barGap: CGFloat = 10
-    /// The onboarding's column: its title, its sentence and its permission rows.
-    static let onboardingWidth: CGFloat = 420
-    /// The onboarding window: fixed, with room for the popover's preview on its last page.
-    static let onboardingWindow = CGSize(width: 560, height: 440)
+    /// The onboarding's column: its pictures, cards and permission rows, and, narrower, a page's sentence.
+    static let onboardingWidth: CGFloat = 560
+    static let onboardingText: CGFloat = 420
+    /// The onboarding window: fixed, with room for the appearance cards and the popover's preview.
+    static let onboardingWindow = CGSize(width: 640, height: 548)
     /// The traffic lights' center line, down from the window's top edge (measured on macOS 27: the lights are 14 pt
     /// buttons centered 26 pt down, with the title bar 66 pt tall over the empty unified toolbar, 32 pt without it).
     /// The line a window section's header is centered on, until the window measures it (`WindowState`). Not the title bar's height: that's the top safe area, read from the window.
@@ -512,6 +513,9 @@ enum PanelGrid {
 enum AppearanceGrid {
     /// A tile's height, before the window grid's scale: the same in every card, so the two rows line up.
     static let tileHeight: CGFloat = 92
+    /// The onboarding's pictures: a tool's, and the protected folders'.
+    static let toolPicture: CGFloat = 172
+    static let foldersPicture: CGFloat = 216
     /// Between two tiles.
     static let gap: CGFloat = 14
     /// Between a tile and its name, and between a card's title and its tiles.

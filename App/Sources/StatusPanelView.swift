@@ -111,6 +111,8 @@ struct StatusPanelView: View {
     var section: Binding<PopoverSection> = .constant(.monitor)
     /// Visible tabs for an embedded picture of the panel.
     var headerItems = PopoverSection.allCases
+    /// Quick Capture, for a picture of the panel to leave it out of the footer while it's off.
+    var capture: QuickCapture?
     /// Whether it draws the chrome the popover's sections share itself: the header, the divider under the gauges and
     /// the footer. A picture of the panel does; in the popover, `PopoverView` draws them once for both sections, so
     /// they stay still while the sections switch (and the footer rides the panel's bottom edge).
@@ -595,7 +597,7 @@ struct StatusPanelView: View {
     }
 
     private var footer: some View {
-        PopoverFooter(onOpenWindow: onOpenWindow)
+        PopoverFooter(capture: capture, onOpenWindow: onOpenWindow)
     }
 
     nonisolated private struct DrawerMeasurement: Equatable, Sendable {

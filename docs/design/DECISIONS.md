@@ -32,7 +32,9 @@ These are kept so they aren't tried again without a reason:
 - **Moving the glass into SwiftUI** to fix the expand animation: not needed. Pinning the content to the top at
   the panel's height fixed it.
 - **The onboarding inside the main window** (its sidebar hidden, at the main window's size): too big and empty for
-  three short pages. It has its own small window.
+  a few short pages. It has its own small window.
+- **An onboarding that only asked for Full Disk Access:** nobody was told about the tools or the look, and Quick
+  Capture asked for Screen Recording at its first use. The tools, their permission and the appearance have a page each.
 - **Apple's blue default button and a plain cross-fade for the onboarding:** too stock. Its
   primary is a contrast pill with an arrow, and pages blur as they move.
 - **A hero card for a window's state** (a lit gradient card, a glassy orb, a round glowing button): loud and not native. Empty sections are `ContentUnavailableView`; a scan shows its progress in place.

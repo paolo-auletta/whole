@@ -86,6 +86,29 @@ struct ToolGuide: View {
     }
 }
 
+/// A tool in one picture, for choosing it (the onboarding's Tools page): a scene from its guide.
+struct ToolPicture: View {
+    enum Tool: CaseIterable { case speedTest, keepAwake, quickCapture }
+    let tool: Tool
+    let enabled: Bool
+
+    /// Mid-test, with the download's ticks lit.
+    private static let rate = 350_000_000.0
+
+    var body: some View {
+        GuidePicture(enabled: enabled, height: AppearanceGrid.toolPicture) {
+            switch tool {
+            case .speedTest:
+                SpeedGauge.illustration(rate: Self.rate, direction: .download)
+                    .frame(width: PanelGrid.cardWidth)
+                    .modifier(CaptureStepSurface(shape: RoundedRectangle(cornerRadius: AppearanceGrid.windowRadius)))
+            case .keepAwake: AwakeScene(step: 1)
+            case .quickCapture: QuickCaptureSteps.selection
+            }
+        }
+    }
+}
+
 /// One evening across three tiles. The cards use the Awake dial's gold against a dusk sky.
 private struct AwakeScene: View {
     let step: Int

@@ -190,8 +190,8 @@ checks for cancellation, expiry and Debug `--fixture` isolation have no recorded
   would get its Full Disk Access.
 - **Limits.** The script never uses `sudo`, replaces only a copy signed with the same certificate (a build from source
   has to be moved away first), puts the previous copy back if the swap fails and leaves other files' names alone.
-- **Checks.** The Install workflow runs the command on a clean Mac after each release: install, CLI, update over a
-  running copy, and refusal of a changed and a re-signed app.
+- **Checks.** The Install workflow runs the command on a clean Mac after each release: install, CLI, the
+  onboarding on a new install and not after an update, update over a running copy, and refusal of a changed and a re-signed app.
 
 To release: set the version in `Config/Base.xcconfig` and `Whole.swift`, merge, then on `main` run
 `scripts/release.sh build` and `scripts/release.sh publish --generate-notes`.

@@ -34,7 +34,7 @@ curl -fsSL https://raw.githubusercontent.com/paolo-auletta/whole/main/install.sh
 
 Needs a Mac with Apple silicon and macOS 26 or later. Run it again to update. [The script](install.sh) checks that the
 app was signed with Whole’s own certificate, installs it without `sudo`, and links the `whole` command and the agent
-skills. Whole then asks for the permissions it needs.
+skills. Whole then opens on a short setup: your tools, their permissions and the look.
 
 > **Early release.** Whole isn’t notarized by Apple, so macOS blocks a copy downloaded with a browser: use the command
 > above. Staying awake with the lid closed isn’t in the download yet. The screenshots and the website use sample data.

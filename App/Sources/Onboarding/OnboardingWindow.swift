@@ -6,12 +6,12 @@ import WholeKit
 /// lights over a transparent title bar and the window movable by its background. It's a real window for the Dock icon,
 /// like the main one (`DockIconController`). Built when it opens and released when it closes.
 ///
-/// It opens on its own at the first launch, and again at launch to pick the onboarding up after System Settings'
-/// "Quit & Reopen" (`OnboardingRecord`). While it's open it re-checks Full Disk Access with the shared
-/// `FullDiskAccessController`. When access is granted on the Full Disk Access page, "Allowed" shows for a beat
-/// (`WholeMotion.grantBeat`) and it moves on to "You're set", whose live preview of the popover asks for the popover's
-/// own reads (`onPreview`) only while it's shown. That page's Continue completes the onboarding, closes the window and
-/// opens the menu bar panel (`onFinish`). Skip for Now and closing the window complete it too.
+/// It opens on its own at the first launch, and at each launch until it's completed, on the page it reached (System
+/// Settings' "Quit & Reopen" after a grant; `OnboardingRecord`). While it's open it re-checks Full Disk Access with the
+/// shared `FullDiskAccessController`. When a permission is granted on its page, "Allowed" shows for a beat
+/// (`WholeMotion.grantBeat`) and it moves on. "You're set" has a live preview of the popover, which asks for the
+/// popover's own reads (`onPreview`) only while it's shown. That page's button completes the onboarding, closes the
+/// window and opens the menu bar panel (`onFinish`). Closing the window completes it too.
 final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// Called once the window is on screen, for the Dock icon.
     var onShow: () -> Void = {}
@@ -23,6 +23,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     var onFinish: () -> Void = {}
 
     private let access: FullDiskAccessController
+    private let capture: QuickCapture
     private let monitor: MonitorModel
     private let record: OnboardingRecord
     private var window: NSWindow?
@@ -39,8 +40,11 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     var isOpen: Bool { window != nil }
 
-    init(access: FullDiskAccessController, monitor: MonitorModel, record: OnboardingRecord) {
+    init(
+        access: FullDiskAccessController, capture: QuickCapture, monitor: MonitorModel, record: OnboardingRecord
+    ) {
         self.access = access
+        self.capture = capture
         self.monitor = monitor
         self.record = record
         super.init()
@@ -49,26 +53,44 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         ) { [weak self] _ in MainActor.assumeIsolated { self?.terminating = true } }
     }
 
+    /// Brings the window forward, or opens it on the page it reached while the onboarding isn't completed. Returns
+    /// whether it's showing.
+    @discardableResult func showIfDue() -> Bool {
+        guard let step = isOpen ? .welcome : record.dueStep else { return false }
+        show(at: step)
+        return true
+    }
+
     /// Opens the window on `step`, or brings it forward if it's open.
     func show(at step: OnboardingStep = .welcome) {
         if window == nil {
-            var flow = OnboardingFlow(startingAt: step)
+            capture.refreshPermission()
+            var flow = OnboardingFlow(
+                startingAt: step, capturesText: capture.settings.enabled, screenRecording: capture.screenRecording)
             flow.update(access.report)
-            let model = OnboardingModel(flow: flow, monitor: monitor)
+            let model = OnboardingModel(flow: flow, capture: capture, monitor: monitor)
             model.primary = { [weak self] in self?.primary() }
             model.back = { [weak self] in self?.back() }
             model.skip = { [weak self] in self?.skip() }
             model.allow = { [weak self] in self?.allow() }
+            model.recording = { [weak self] access in self?.reported(access) }
             self.model = model
             window = makeWindow(model)
-            record.markShown()
-            // Opened straight on "You're set" (a resume after "Quit & Reopen"): arriving there is fresh activity.
-            if flow.step == .done { reached(.done) }
+            record.markShown(on: flow.step)
             access.addReportHandler(for: self) { [weak self] report in self?.reported(report) }
             access.viewerOpened()
         }
-        window?.makeKeyAndOrderFront(nil)
-        AppActivation.bringForward()
+        if StatusItemController.hidden, let window {
+            // Behind the desktop picture, as the hidden main window.
+            window.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopWindow)) - 1)
+            window.orderFrontRegardless()
+            #if DEBUG
+                DebugPointer.shared.run(in: window)
+            #endif
+        } else {
+            window?.makeKeyAndOrderFront(nil)
+            AppActivation.bringForward()
+        }
         if let window { windowVisible = window.occlusionState.contains(.visible) }
         updatePreview()
         onShow()
@@ -104,49 +126,53 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     private func reported(_ report: FullDiskAccessReport) {
         guard let model else { return }
-        guard model.flow.update(report), model.flow.step == .fullDiskAccess else { return }
-        // "Allowed" for a beat, then on to "You're set".
+        if model.flow.update(report) { granted(on: .fullDiskAccess) }
+    }
+
+    private func reported(_ access: ScreenRecordingAccess) {
+        guard let model else { return }
+        if model.flow.update(access) { granted(on: .quickCapture) }
+    }
+
+    /// A permission was granted: on its page, "Allowed" for a beat, then on to the next one.
+    private func granted(on page: OnboardingStep) {
+        guard model?.flow.step == page else { return }
         beat?.cancel()
         beat = Task { [weak self] in
             guard (try? await Task.sleep(for: WholeMotion.grantBeat)) != nil, let self, let model = self.model else {
                 return
             }
-            if model.flow.advanceAfterGrant() { self.reached(model.flow.step) }
-            self.updatePreview()
+            if model.flow.advanceAfterGrant(on: page) { self.moved() }
         }
     }
 
     private func primary() {
         guard let model else { return }
-        let leaving = model.flow.step
         if model.flow.advance() { return finish() }
-        // Past Full Disk Access without a grant (Continue when access is unknown): the guide goes too.
-        if leaving == .fullDiskAccess { access.dismissGuide() }
-        reached(model.flow.step)
-        updatePreview()
+        moved()
     }
 
     private func back() {
         model?.flow.back()
-        updatePreview()
+        moved()
     }
 
-    /// Skip for Now: the onboarding is complete, without access, and still shows "You're set".
+    /// Skip for Now: on without the permission.
     private func skip() {
-        record.markCompleted()
-        access.dismissGuide()
         model?.flow.skip()
-        updatePreview()
+        moved()
     }
 
     private func allow() {
-        record.markAllowRequested()
         access.requestAccess(flyingFrom: AppActivation.click(in: window))
     }
 
-    private func reached(_ step: OnboardingStep) {
-        guard !record.isCompleted else { return }
+    /// On another page: a relaunch comes back to it, and the guide over System Settings goes with its own.
+    private func moved() {
+        guard let step = model?.flow.step else { return }
         record.markReached(step)
+        if step != .fullDiskAccess { access.dismissGuide() }
+        updatePreview()
     }
 
     /// The last page's Continue: complete, close, and open the menu bar panel once the app has stepped back. Closing
@@ -174,7 +200,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     #if DEBUG
         /// `-WholeDebugGuide YES`: presses Allow as the window opens, flying from its center.
         func pressAllowForDebugging() {
-            record.markAllowRequested()
             access.requestAccess(flyingFrom: window.map { NSPoint(x: $0.frame.midX, y: $0.frame.midY) })
         }
 

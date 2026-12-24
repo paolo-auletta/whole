@@ -38,9 +38,17 @@ import Testing
         #expect(!FullDiskAccessStatus.unknown.needsAccess)
     }
 
-    @Test func startsOnTheWelcomeWithThreePages() {
+    /// A flow on `step`, reached from the welcome with both permissions missing.
+    static func flow(on step: OnboardingStep) -> OnboardingFlow {
+        var flow = OnboardingFlow()
+        flow.update(report(.denied))
+        while flow.step != step { if flow.advance() { break } }
+        return flow
+    }
+
+    @Test func startsOnTheWelcomeWithEveryPage() {
         let flow = OnboardingFlow()
-        #expect(flow.steps == [.welcome, .fullDiskAccess, .done])
+        #expect(flow.steps == [.welcome, .tools, .quickCapture, .fullDiskAccess, .appearance, .done])
         #expect(flow.step == .welcome)
         #expect(flow.canContinue)
         #expect(!flow.canGoBack)
@@ -48,125 +56,130 @@ import Testing
         #expect(!flow.isLastStep)
     }
 
-    @Test func continueOnTheAccessPageWaitsForAGrant() {
+    @Test func goesThroughEveryPageToTheEnd() {
         var flow = OnboardingFlow()
-        flow.update(Self.report(.denied))
-        #expect(flow.advance() == false)
-        #expect(flow.step == .fullDiskAccess)
-        #expect(flow.canGoBack)
-        #expect(!flow.canContinue)
-        #expect(flow.canSkip)
-
-        flow.update(Self.report(.partial, roots: Self.roots))
-        #expect(!flow.canContinue)
-        #expect(flow.canSkip)
-        // Whole can't tell: it doesn't hold the user on the page.
-        flow.update(Self.report(.unknown))
-        #expect(flow.canContinue)
-        #expect(!flow.canSkip)
-        flow.update(Self.report(.denied))
-        #expect(!flow.canContinue)
-
-        #expect(flow.update(Self.report(.granted)) == true)
-        #expect(flow.canContinue)
-        #expect(!flow.canSkip)
-        #expect(flow.advance() == false)
-        #expect(flow.step == .done)
+        var seen = [flow.step]
+        while !flow.advance() { seen.append(flow.step) }
+        #expect(seen == OnboardingStep.allCases)
         #expect(flow.isLastStep)
-        #expect(flow.canContinue)
-        // The last page's Continue finishes it.
-        #expect(flow.advance() == true)
     }
 
-    @Test func aGrantMovesOnToYoureSetAfterItsBeat() {
-        var flow = OnboardingFlow()
-        flow.update(Self.report(.denied))
-        _ = flow.advance()
-        #expect(flow.update(Self.report(.granted)) == true)
-        // Still on the access page, showing "Allowed", until the beat ends.
+    @Test func quickCapturesPageFollowsItsTool() {
+        var flow = Self.flow(on: .tools)
+        flow.capturesText = false
+        #expect(!flow.steps.contains(.quickCapture))
+        #expect(flow.advance() == false)
         #expect(flow.step == .fullDiskAccess)
-        let moved = flow.advanceAfterGrant()
-        #expect(moved)
-        #expect(flow.step == .done)
+        flow.back()
+        #expect(flow.step == .tools)
+        flow.capturesText = true
+        #expect(flow.advance() == false)
+        #expect(flow.step == .quickCapture)
+        // Turned off elsewhere (Settings) while its page shows: the page stays until the user leaves it.
+        flow.capturesText = false
+        #expect(flow.index == 2)
+        flow.skip()
+        #expect(flow.step == .fullDiskAccess)
+        #expect(!flow.steps.contains(.quickCapture))
+    }
+
+    @Test func aPermissionsPageWaitsForItsGrant() {
+        var capture = Self.flow(on: .quickCapture)
+        #expect(!capture.canContinue)
+        #expect(capture.canSkip)
+        #expect(capture.update(.granted) == true)
+        #expect(capture.update(.granted) == false)
+        #expect(capture.canContinue)
+        #expect(!capture.canSkip)
+
+        var disk = Self.flow(on: .fullDiskAccess)
+        #expect(!disk.canContinue)
+        disk.update(Self.report(.partial, roots: Self.roots))
+        #expect(disk.canSkip)
+        #expect(disk.update(Self.report(.granted)) == true)
+        #expect(disk.update(Self.report(.granted)) == false)
+        #expect(disk.canContinue)
+        #expect(!disk.canSkip)
+    }
+
+    @Test func aStateWholeCantTellNeverHoldsTheUser() {
+        var disk = Self.flow(on: .fullDiskAccess)
+        disk.update(Self.report(.unknown))
+        #expect(disk.canContinue)
+        #expect(!disk.canSkip)
+        var capture = Self.flow(on: .quickCapture)
+        capture.update(.unknown)
+        #expect(capture.canContinue)
+        #expect(!capture.canSkip)
+    }
+
+    @Test func skippingGoesOnToTheNextPage() {
+        var flow = Self.flow(on: .tools)
+        flow.skip()
+        // Nothing to skip there.
+        #expect(flow.step == .tools)
+        _ = flow.advance()
+        flow.skip()
+        #expect(flow.step == .fullDiskAccess)
+        flow.skip()
+        #expect(flow.step == .appearance)
         #expect(flow.direction == 1)
+    }
+
+    @Test func aGrantMovesOnAfterItsBeat() {
+        var flow = Self.flow(on: .quickCapture)
+        flow.update(.granted)
+        // Still there, showing "Allowed", until the beat ends.
+        #expect(flow.step == .quickCapture)
+        #expect(flow.advanceAfterGrant(on: .quickCapture) == true)
+        #expect(flow.step == .fullDiskAccess)
         // A second call does nothing.
-        let again = flow.advanceAfterGrant()
-        #expect(!again)
-        #expect(flow.step == .done)
+        #expect(flow.advanceAfterGrant(on: .quickCapture) == false)
+        flow.update(Self.report(.granted))
+        #expect(flow.advanceAfterGrant(on: .fullDiskAccess) == true)
+        #expect(flow.step == .appearance)
     }
 
     @Test func theBeatDoesNothingIfTheUserMovedOrAccessWentAway() {
-        var back = OnboardingFlow()
-        back.update(Self.report(.denied))
-        _ = back.advance()
+        var back = Self.flow(on: .fullDiskAccess)
         back.update(Self.report(.granted))
         back.back()
-        let movedBack = back.advanceAfterGrant()
-        #expect(!movedBack)
-        #expect(back.step == .welcome)
+        #expect(back.advanceAfterGrant(on: .fullDiskAccess) == false)
+        #expect(back.step == .quickCapture)
 
-        var revoked = OnboardingFlow()
-        revoked.update(Self.report(.denied))
-        _ = revoked.advance()
+        var revoked = Self.flow(on: .fullDiskAccess)
         revoked.update(Self.report(.granted))
         revoked.update(Self.report(.denied))
-        let movedRevoked = revoked.advanceAfterGrant()
-        #expect(!movedRevoked)
+        #expect(revoked.advanceAfterGrant(on: .fullDiskAccess) == false)
         #expect(revoked.step == .fullDiskAccess)
     }
 
-    @Test func notNowGoesOnToYoureSet() {
-        var flow = OnboardingFlow()
-        flow.update(Self.report(.denied))
-        flow.skip()
-        // Not from the welcome: there's nothing to skip there.
-        #expect(flow.step == .welcome)
-        _ = flow.advance()
-        flow.skip()
-        #expect(flow.step == .done)
-        #expect(flow.direction == 1)
-        #expect(!flow.canSkip)
-    }
-
-    @Test func reportsTheGrantOnlyWhenItHappens() {
-        var flow = OnboardingFlow()
-        #expect(flow.update(Self.report(.denied)) == false)
-        #expect(flow.update(Self.report(.granted)) == true)
-        #expect(flow.update(Self.report(.granted)) == false)
-        #expect(flow.update(Self.report(.partial)) == false)
-        #expect(flow.update(Self.report(.granted)) == true)
-    }
-
-    @Test func aMacThatAlreadyGrantedAccessSkipsTheAccessPage() {
-        var flow = OnboardingFlow()
+    @Test func aPermissionThatWasAlreadyThereNeedsNoPage() {
+        var flow = OnboardingFlow(screenRecording: .granted)
         flow.update(Self.report(.granted))
-        #expect(flow.steps == [.welcome, .done])
-        #expect(flow.advance() == false)
-        #expect(flow.step == .done)
-        #expect(flow.advance() == true)
+        #expect(flow.steps == [.welcome, .tools, .appearance, .done])
     }
 
     @Test func thePagesDontChangeOnceSettled() {
-        // Denied first, then granted while on the welcome: the access page stays, so the dots don't jump.
+        // Granted after the first report, or after the user left the welcome: the page stays, so the dots don't jump.
         var flow = OnboardingFlow()
         flow.update(Self.report(.denied))
         flow.update(Self.report(.granted))
-        #expect(flow.steps == [.welcome, .fullDiskAccess, .done])
+        flow.update(.granted)
+        #expect(flow.steps == OnboardingStep.allCases)
 
-        // Granted only after the user left the welcome: the page stays, showing the grant.
         var moved = OnboardingFlow()
         _ = moved.advance()
         moved.update(Self.report(.granted))
-        #expect(moved.steps == [.welcome, .fullDiskAccess, .done])
-        #expect(moved.step == .fullDiskAccess)
+        #expect(moved.steps == OnboardingStep.allCases)
     }
 
     @Test func noReportYetKeepsEveryPage() {
         var flow = OnboardingFlow()
         flow.update(nil)
-        #expect(flow.steps.count == 3)
+        #expect(flow.steps == OnboardingStep.allCases)
         flow.update(Self.report(.granted))
-        #expect(flow.steps == [.welcome, .done])
+        #expect(!flow.steps.contains(.fullDiskAccess))
     }
 
     @Test func backStopsAtTheWelcomeAndTurnsTheTransitionAround() {
@@ -179,22 +192,16 @@ import Testing
     }
 
     @Test func aResumeStartsOnItsPageAndKeepsTheOthers() {
-        var access = OnboardingFlow(startingAt: .fullDiskAccess)
-        #expect(access.step == .fullDiskAccess)
-        access.update(Self.report(.granted))
-        #expect(access.steps == [.welcome, .fullDiskAccess, .done])
-        #expect(access.canContinue)
-
-        var done = OnboardingFlow(startingAt: .done)
-        done.update(Self.report(.granted))
-        #expect(done.step == .done)
-        #expect(done.canGoBack)
+        // Back from Screen Recording's "Quit & Reopen": the page shows the grant.
+        var flow = OnboardingFlow(startingAt: .quickCapture, screenRecording: .granted)
+        flow.update(Self.report(.granted))
+        #expect(flow.step == .quickCapture)
+        #expect(flow.steps == OnboardingStep.allCases)
+        #expect(flow.canContinue)
     }
 }
 
 @Suite struct OnboardingRecordTests {
-    let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
-
     /// A fresh, private defaults domain, removed after the test.
     static func withDefaults(_ body: (UserDefaults) -> Void) {
         let name = "dev.whole.tests.onboarding.\(UUID().uuidString)"
@@ -203,151 +210,59 @@ import Testing
         body(defaults)
     }
 
-    @Test func opensOnTheWelcomeAtTheFirstLaunchOnly() {
+    @Test func aFreshInstallOpensOnTheWelcome() {
         Self.withDefaults { defaults in
-            let record = OnboardingRecord(defaults: defaults)
-            #expect(record.launchStep(access: nil, now: now) == .welcome)
-            record.markShown()
-            #expect(record.launchStep(access: .denied, now: now) == nil)
-            #expect(!record.mayResume(now: now))
+            #expect(OnboardingRecord(defaults: defaults).dueStep == .welcome)
         }
     }
 
-    @Test func quitAndReopenAfterAGrantResumesOnYoureSet() {
-        // Allow, the grant in Settings, then "Quit & Reopen" before Whole saw it.
+    @Test func aRelaunchComesBackToThePageReached() {
+        // Settings' "Quit & Reopen" after a grant, a quit or an update in the middle.
         Self.withDefaults { defaults in
             let record = OnboardingRecord(defaults: defaults)
-            record.markShown()
-            record.markAllowRequested(at: now)
-            let later = now.addingTimeInterval(40)
-            #expect(record.mayResume(now: later))
-            #expect(record.launchStep(access: .granted, now: later) == .done)
+            record.markShown(on: .welcome)
+            #expect(record.dueStep == .welcome)
+            for step in OnboardingStep.allCases {
+                record.markReached(step)
+                #expect(OnboardingRecord(defaults: defaults).dueStep == step)
+            }
         }
     }
 
-    @Test func quitAndReopenFromYoureSetComesBackThere() {
-        // Whole saw the grant and moved on to "You're set", then Settings relaunched it.
+    @Test func onceCompletedItNeverOpensAgainByItself() {
         Self.withDefaults { defaults in
             let record = OnboardingRecord(defaults: defaults)
-            record.markShown()
-            record.markAllowRequested(at: now)
-            record.markReached(.done, at: now.addingTimeInterval(20))
-            #expect(record.step == .done)
-            #expect(!record.isCompleted)
-            #expect(record.launchStep(access: .granted, now: now.addingTimeInterval(30)) == .done)
-        }
-    }
-
-    @Test func aRelaunchWithAccessStillMissingGoesBackToTheAccessPage() {
-        Self.withDefaults { defaults in
-            let record = OnboardingRecord(defaults: defaults)
-            record.markShown()
-            record.markAllowRequested(at: now)
-            #expect(record.launchStep(access: .denied, now: now.addingTimeInterval(30)) == .fullDiskAccess)
-            #expect(record.launchStep(access: .partial, now: now.addingTimeInterval(30)) == .fullDiskAccess)
-            #expect(record.launchStep(access: .unknown, now: now.addingTimeInterval(30)) == .fullDiskAccess)
-        }
-    }
-
-    @Test func laterInSettingsLeavesItOnYoureSetWithNothingToResumeOnceFinished() {
-        // "Later": no relaunch, the user stays on "You're set" and presses Continue.
-        Self.withDefaults { defaults in
-            let record = OnboardingRecord(defaults: defaults)
-            record.markShown()
-            record.markAllowRequested(at: now)
-            record.markReached(.done, at: now)
+            record.markShown(on: .welcome)
+            record.markReached(.done)
             record.markCompleted()
             #expect(record.isCompleted)
             #expect(record.step == nil)
-            #expect(record.activityAt == nil)
-            #expect(record.launchStep(access: .granted, now: now.addingTimeInterval(5)) == nil)
+            #expect(record.dueStep == nil)
         }
     }
 
-    @Test func tooLateOrABackwardClockDoesntResume() {
-        Self.withDefaults { defaults in
-            let record = OnboardingRecord(defaults: defaults)
-            record.markShown()
-            record.markAllowRequested(at: now)
-            let late = now.addingTimeInterval(OnboardingRecord.resumeWindow + 1)
-            #expect(!record.mayResume(now: late))
-            #expect(record.launchStep(access: .granted, now: late) == nil)
-            #expect(record.launchStep(access: .granted, now: now.addingTimeInterval(-60)) == nil)
-        }
-    }
-
-    @Test func reachingAnEarlierPageIsntActivity() {
-        // Only Allow and "You're set" can lead to a relaunch.
-        Self.withDefaults { defaults in
-            let record = OnboardingRecord(defaults: defaults)
-            record.markShown()
-            record.markReached(.fullDiskAccess, at: now)
-            #expect(record.step == .fullDiskAccess)
-            #expect(record.launchStep(access: .denied, now: now) == nil)
-        }
-    }
-
-    @Test func theFirstBuildsPendingAllowStillResumes() {
-        // The first build wrote only `OnboardingAllowedAt` on a click on Allow. A relaunch into this build within the
-        // window picks the onboarding up; reaching a page here replaces the old date.
+    @Test func aRecordFromAnEarlierVersionStillCounts() {
         Self.withDefaults { defaults in
             defaults.set(true, forKey: OnboardingRecord.shownKey)
-            defaults.set(now.addingTimeInterval(-60), forKey: "OnboardingAllowedAt")
-            let record = OnboardingRecord(defaults: defaults)
-            #expect(record.mayResume(now: now))
-            #expect(record.launchStep(access: .granted, now: now) == .done)
-            #expect(record.launchStep(access: .denied, now: now) == .fullDiskAccess)
-            record.markShown()
-            #expect(record.mayResume(now: now))
-            record.markReached(.done, at: now)
-            #expect(defaults.object(forKey: "OnboardingAllowedAt") == nil)
-            #expect(record.activityAt == now)
-        }
-    }
-
-    @Test func goingBackKeepsTheFirstBuildsAllow() {
-        // Resumed on Full Disk Access from the first build's Allow, Back then Get Started reaches that page again:
-        // not new activity, so the old date still counts for a later "Quit & Reopen".
-        Self.withDefaults { defaults in
-            defaults.set(true, forKey: OnboardingRecord.shownKey)
-            defaults.set(now.addingTimeInterval(-60), forKey: "OnboardingAllowedAt")
-            let record = OnboardingRecord(defaults: defaults)
-            record.markReached(.welcome, at: now)
-            record.markReached(.fullDiskAccess, at: now)
-            #expect(record.activityAt == now.addingTimeInterval(-60))
-            #expect(record.launchStep(access: .granted, now: now) == .done)
-        }
-    }
-
-    @Test func theFirstBuildsStaleAllowDoesntResume() {
-        Self.withDefaults { defaults in
-            defaults.set(true, forKey: OnboardingRecord.shownKey)
-            defaults.set(now.addingTimeInterval(-OnboardingRecord.resumeWindow - 1), forKey: "OnboardingAllowedAt")
-            #expect(OnboardingRecord(defaults: defaults).launchStep(access: .granted, now: now) == nil)
-        }
-    }
-
-    @Test func allowAfterNotNowReopensTheOnboarding() {
-        // Not Now completes it; Back and Allow on "You're set" reopen it, so "Quit & Reopen" resumes on "You're set".
-        Self.withDefaults { defaults in
-            let record = OnboardingRecord(defaults: defaults)
-            record.markShown()
-            record.markCompleted()
-            #expect(!record.mayResume(now: now))
-            record.markAllowRequested(at: now)
-            #expect(!record.isCompleted)
-            #expect(record.launchStep(access: .granted, now: now.addingTimeInterval(60)) == .done)
-        }
-    }
-
-    @Test func theFirstBuildsCompletedFlagStillCounts() {
-        // The first build marked it completed on a grant: that user isn't onboarded again.
-        Self.withDefaults { defaults in
-            defaults.set(true, forKey: OnboardingRecord.shownKey)
+            defaults.set("fullDiskAccess", forKey: OnboardingRecord.stepKey)
+            #expect(OnboardingRecord(defaults: defaults).dueStep == .fullDiskAccess)
+            defaults.set("a page that's gone", forKey: OnboardingRecord.stepKey)
+            #expect(OnboardingRecord(defaults: defaults).dueStep == .welcome)
             defaults.set(true, forKey: OnboardingRecord.completedKey)
-            defaults.set(now, forKey: "OnboardingAllowedAt")
+            #expect(OnboardingRecord(defaults: defaults).dueStep == nil)
+        }
+    }
+
+    @Test func theInstallersResetIsAFreshInstall() {
+        // install.sh deletes these keys when there was no copy of Whole to update.
+        Self.withDefaults { defaults in
             let record = OnboardingRecord(defaults: defaults)
-            #expect(record.launchStep(access: .granted, now: now) == nil)
+            record.markShown(on: .welcome)
+            record.markCompleted()
+            for key in ["OnboardingShown", "OnboardingCompleted", "OnboardingStep"] {
+                defaults.removeObject(forKey: key)
+            }
+            #expect(record.dueStep == .welcome)
         }
     }
 }

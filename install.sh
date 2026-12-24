@@ -87,7 +87,7 @@ link_skills() {
 }
 
 main() {
-	local version url zip app folder bin i
+	local version url zip app folder bin i key fresh=1
 
 	[[ "$(uname -s)" == Darwin ]] || die "Whole is a Mac app."
 	# Under Rosetta `uname -m` says x86_64 on Apple silicon too.
@@ -101,6 +101,7 @@ main() {
 	DEST="$folder/Whole.app"
 	if [[ -e "$DEST" || -L "$DEST" ]]; then
 		is_release "$DEST" || die "$DEST is not a public release of Whole (built from source?). Move it to the Trash first."
+		fresh=0
 	fi
 
 	WORK="$(mktemp -d)"
@@ -146,6 +147,12 @@ main() {
 	fi
 	mv "$STAGE/Whole.app" "$DEST" || die "couldn't move Whole to $folder."
 	PREVIOUS=0
+	# No copy to update: a first open, with the onboarding, even if Whole was here before.
+	if ((fresh)); then
+		for key in OnboardingShown OnboardingCompleted OnboardingStep; do
+			defaults delete dev.whole.app "$key" 2>/dev/null || true
+		done
+	fi
 
 	say "installed Whole $version at $DEST"
 	bin="$HOME/.local/bin"
@@ -157,7 +164,7 @@ main() {
 	esac
 
 	if [[ "${WHOLE_OPEN:-1}" != 0 ]]; then
-		open "$DEST" && say "Whole is in your menu bar. It will ask for the permissions it needs." || say "open $DEST to start."
+		open "$DEST" && say "Whole is in your menu bar." || say "open $DEST to start."
 	fi
 }
 

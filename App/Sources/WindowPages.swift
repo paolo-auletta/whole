@@ -16,16 +16,7 @@ struct SettingsSection: View {
         WindowScrollPage(title: WindowSection.settings.title) {
             VStack(alignment: .leading, spacing: typeScale.scaled(SettingsGrid.groupGap)) {
                 SettingsGroup("Appearance") {
-                    // Three cards, each with its title inside: what changes the whole window across the column, then
-                    // what changes the components' look, side by side.
-                    VStack(spacing: AppearanceGrid.gap) {
-                        AppearanceCard("Color Scheme") { AppearanceModePicker() }
-                        HStack(alignment: .top, spacing: AppearanceGrid.gap) {
-                            AppearanceCard("Corners") { CornerAppearancePicker() }
-                            AppearanceCard("Surface") { SurfaceAppearancePicker() }
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
+                    AppearanceCards()
                     SettingsCard { ReduceMotionRow() }
                 }
                 SettingsGroup("Menu Bar") {
@@ -424,6 +415,8 @@ struct QuickCaptureSteps: View {
         .accessibilityLabel("Press \(capture.shortcutDisplay), drag over any text, and paste it anywhere")
     }
 
+    /// The second step alone, once the rectangle is drawn.
+    static var selection: some View { CaptureStepWindow(pasted: false, stage: .pasted) }
 }
 
 extension EnvironmentValues {
@@ -442,9 +435,32 @@ struct GuideStrip<Content: View>: View {
     }
 }
 
+/// A picture on the guides' wallpaper, grayed while its tool is off.
+struct GuidePicture<Picture: View>: View {
+    @Environment(\.wholeTheme) private var theme
+    @Environment(\.wholeTypeScale) private var typeScale
+    var enabled = true
+    var height = AppearanceGrid.tileHeight
+    @ViewBuilder let picture: Picture
+
+    var body: some View {
+        ZStack {
+            AppearanceWallpaper()
+            picture.allowsHitTesting(false).accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: typeScale.scaled(height))
+        .clipShape(theme.shape(.card))
+        // Flatten the opaque windows against their wallpaper before dimming the whole tile.
+        .saturation(enabled ? 1 : 0)
+        .drawingGroup()
+        .opacity(enabled ? 1 : WholeOpacity.unpicked)
+        .wholeAnimation(WholeMotion.hover, value: enabled)
+    }
+}
+
 struct GuideStep<Picture: View>: View {
     @Environment(\.guideEnabled) private var enabled
-    @Environment(\.wholeTheme) private var theme
     @Environment(\.wholeTypeScale) private var typeScale
     let number: Int
     let title: String
@@ -458,18 +474,7 @@ struct GuideStep<Picture: View>: View {
 
     var body: some View {
         VStack(spacing: typeScale.scaled(AppearanceGrid.labelGap)) {
-            ZStack {
-                AppearanceWallpaper()
-                picture.allowsHitTesting(false).accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: typeScale.scaled(AppearanceGrid.tileHeight))
-            .clipShape(theme.shape(.card))
-            // Flatten the opaque windows against their wallpaper before dimming the whole tile.
-            .saturation(enabled ? 1 : 0)
-            .drawingGroup()
-            .opacity(enabled ? 1 : WholeOpacity.unpicked)
-            .wholeAnimation(WholeMotion.hover, value: enabled)
+            GuidePicture(enabled: enabled) { picture }
             Text("\(Text("\(number).").foregroundStyle(.secondary)) \(title)")
                 .font(AppearanceGrid.tileLabel(typeScale))
                 .lineLimit(1)
@@ -645,13 +650,7 @@ struct QuickCaptureSettingsGroup: View {
                     .controlSize(.small)
                     .labelsHidden()
                 }
-                SettingRow(symbol: "keyboard", title: "Shortcut") {
-                    shortcutHint
-                } action: {
-                    ShortcutRecorder(
-                        keys: capture.shortcutKeys, recording: capture.isRecording,
-                        held: capture.recordingHeld.symbols, toggle: capture.toggleRecording)
-                }
+                CaptureShortcutRow(capture: capture)
                 ScreenRecordingRow(capture: capture)
             }
             SettingsCard {
@@ -683,6 +682,21 @@ struct QuickCaptureSettingsGroup: View {
                 }
             }
         }
+    }
+}
+
+/// Quick Capture's shortcut and its recorder, on its page and in the onboarding.
+struct CaptureShortcutRow: View {
+    let capture: QuickCapture
+
+    var body: some View {
+        SettingRow(symbol: "keyboard", title: "Shortcut") {
+            shortcutHint
+        } action: {
+            ShortcutRecorder(
+                keys: capture.shortcutKeys, recording: capture.isRecording,
+                held: capture.recordingHeld.symbols, toggle: capture.toggleRecording)
+        }
         .onDisappear(perform: capture.endRecording)
     }
 
@@ -710,17 +724,21 @@ struct QuickCaptureSettingsGroup: View {
             .foregroundStyle(.secondary)
         }
     }
-
 }
 
 struct ScreenRecordingRow: View {
     let capture: QuickCapture
+    /// Allow… was clicked. macOS tells a running app about the grant only after it reopens.
+    @State private var asked = false
 
     var body: some View {
         PermissionRow(
             symbol: "rectangle.dashed.badge.record", title: "Screen Recording", hint: permissionHint,
-            granted: capture.screenRecording == .granted, allow: capture.requestPermission
-        )
+            granted: capture.screenRecording == .granted
+        ) {
+            asked = true
+            capture.requestPermission()
+        }
         .onAppear(perform: capture.refreshPermission)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             capture.refreshPermission()
@@ -730,6 +748,8 @@ struct ScreenRecordingRow: View {
     private var permissionHint: PermissionRow.Hint {
         switch capture.screenRecording {
         case .granted: .note("Lets \(AppIdentity.name) read the text you select. Nothing is recorded or kept.")
+        case .denied where asked:
+            .action("Turn on \(AppIdentity.name) in System Settings, then choose Quit & Reopen.")
         case .denied: .action("Needed to read the text you select. Nothing is recorded or kept.")
         case .unknown: .pending("Checking…")
         }

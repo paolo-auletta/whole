@@ -37,7 +37,17 @@ enum ScreenGrab {
     }
 
     /// Whether Whole may read the screen, without asking.
-    static var access: ScreenRecordingAccess { CGPreflightScreenCaptureAccess() ? .granted : .denied }
+    static var access: ScreenRecordingAccess {
+        #if DEBUG
+            // `-WholeDebugScreenRecording granted|denied` pins it, for screenshots.
+            if let pinned = UserDefaults.standard.string(forKey: "WholeDebugScreenRecording")
+                .flatMap(ScreenRecordingAccess.init(rawValue:))
+            {
+                return pinned
+            }
+        #endif
+        return CGPreflightScreenCaptureAccess() ? .granted : .denied
+    }
 
     /// Asks for Screen Recording: the first time, macOS shows its prompt and lists Whole in System Settings; after
     /// that it only answers. Only ever called for something the user did (a capture, Settings' Allow…).
