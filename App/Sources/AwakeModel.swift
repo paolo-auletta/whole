@@ -208,6 +208,8 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
     private var holding = false
     /// Bumped on every `hold()` / `release()` so a stale post-interruption re-hold cannot race with a release.
     private var epoch = 0
+    /// Whether this launch already registered the helper again after it didn't answer (`hold()`).
+    private var reregistered = false
     private var onHoldLost: (@Sendable () -> Void)?
 
     /// Nil when this build has no helper, or no signature the app and the helper could check each other by (an unsigned
@@ -231,7 +233,29 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
         case .requiresApproval: return .needsApproval
         default: return .unavailable
         }
-        guard var connection = connect() else { return .unavailable }
+        if await tryHold() { return .held }
+        // Another build of Whole (one from source, signed by a team, then the download, or the other way round) can
+        // leave a record that says enabled while launchd has no helper of this build's to answer. Register this
+        // build's helper again, once per launch, and try once more.
+        guard
+            lock.withLock({ () -> Bool in
+                defer { reregistered = true }
+                return !reregistered
+            })
+        else { return .unavailable }
+        Self.log.notice("Lid helper didn't answer; registering it again")
+        await unregister()
+        switch await registered() {
+        case .enabled: break
+        case .requiresApproval: return .needsApproval
+        default: return .unavailable
+        }
+        return await tryHold() ? .held : .unavailable
+    }
+
+    /// Asks the registered helper to hold, with one reconnect. False if it never answers.
+    private func tryHold() async -> Bool {
+        guard var connection = connect() else { return false }
         var held = await acquire(connection)
         if !held {
             // Registration may return enabled just before launchd can answer. Drop a stale first connection and try
@@ -239,14 +263,25 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
             Self.log.notice("First lid hold failed; reconnecting for one retry")
             invalidate(connection)
             try? await Task.sleep(for: Self.retryDelay)
-            guard let retried = connect() else { return .unavailable }
+            guard let retried = connect() else { return false }
             connection = retried
             held = await acquire(connection)
         }
         if !held {
             invalidate(connection)
         }
-        return held ? .held : .unavailable
+        return held
+    }
+
+    private func unregister() async {
+        do {
+            try await SMAppService.daemon(plistName: plistName).unregister()
+        } catch {
+            let nsError = error as NSError
+            Self.log.error(
+                "Lid helper unregistration failed (\(nsError.domain, privacy: .public) \(nsError.code)): \(nsError.localizedDescription, privacy: .public)"
+            )
+        }
     }
 
     func release() async {
@@ -316,7 +351,7 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
             if let connection { return connection }
             // Fail closed on unsigned builds (matching the helper's own code-signing check).
             guard let requirement = Self.helperRequirement(label: label) else {
-                Self.log.error("Refusing to connect to lid helper without a team code-signing requirement")
+                Self.log.error("Refusing to connect to lid helper without a code-signing requirement")
                 return nil
             }
             let connection = NSXPCConnection(machServiceName: label, options: .privileged)
