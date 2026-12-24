@@ -398,14 +398,31 @@ import Testing
         return try #require(context.makeImage())
     }
 
+    /// GitHub's hosted Macs can't compile Vision's text model, so that one error is a known issue there. Everywhere
+    /// else, and for any other failure, the tests stay strict.
+    private func allowingNoTextModelOnGitHub(_ body: () async throws -> Void) async throws {
+        try await withKnownIssue("Vision's text model can't compile on this runner", isIntermittent: true) {
+            try await body()
+        } when: {
+            ProcessInfo.processInfo.environment["GITHUB_ACTIONS"] == "true"
+        } matching: { issue in
+            issue.error.map { String(describing: $0).contains("e5rt_e5_compiler_compile") } ?? false
+        }
+    }
+
     @Test func readsLinesInOrder() async throws {
-        let text = try await TextRecognizer.text(
-            in: image(["Quick capture works", "on two lines"]), preferredLanguages: ["en-US"])
-        #expect(text == "Quick capture works\non two lines")
+        try await allowingNoTextModelOnGitHub {
+            let text = try await TextRecognizer.text(
+                in: image(["Quick capture works", "on two lines"]), preferredLanguages: ["en-US"])
+            #expect(text == "Quick capture works\non two lines")
+        }
     }
 
     @Test func anImageWithoutTextReadsAsEmpty() async throws {
-        #expect(try await TextRecognizer.text(in: image([])) == "")
+        try await allowingNoTextModelOnGitHub {
+            let text = try await TextRecognizer.text(in: image([]))
+            #expect(text == "")
+        }
     }
 
     @Test func readsInThePreferredLanguagesVisionSupports() {
