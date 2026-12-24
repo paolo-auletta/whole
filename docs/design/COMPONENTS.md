@@ -181,7 +181,7 @@ primitives are explored first as HTML sheets with these tokens (fast to compare 
 - **Empty sections** use SwiftUI's `ContentUnavailableView` with our fonts.
 - **Onboarding:** `AppIconTile` (the app icon at 68 pt in a 92 pt tile with 24 pt corners, the hover fill, a
   hairline and a soft shadow); `PageDots` (a 16 × 6 pt pill for the current page, 6 pt dots
-  in the track color for the others, 6 pt apart, the pill's width animated); its buttons are `CapsuleButtonStyle` (Controls); `PageTransition` (the pages' blur, scale and shift); `PermissionRow`
+  in the track color for the others, 6 pt apart, the pill's width animated); its buttons are `CapsuleButtonStyle` (Controls); `AnyTransition.handover` (one thing leaves, then the next arrives); `PermissionRow`
   (laid out as a `Banner`: the permission's symbol, its name in the title style, a caption hint in the warning's text
   step while there's something to do, `WholeColors.errorText` via `.error` when access couldn't be checked, and Allow…,
   or a green "✓ Allowed" once it's on, fading together with the hint via `WholeMotion.swap`); `MenuBarPreview` (the top

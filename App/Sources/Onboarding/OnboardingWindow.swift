@@ -36,6 +36,8 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// transition) and the window is visible.
     private var windowVisible = true
     private var beat: Task<Void, Never>?
+    /// The window is changing size between the welcome and the other pages.
+    private var crossing: Task<Void, Never>?
     /// Set as the app quits (Settings' "Quit & Reopen"): a window closed by quitting doesn't complete the onboarding.
     private var terminating = false
     private var terminationObserver: NSObjectProtocol?
@@ -153,14 +155,40 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     }
 
     private func primary() {
-        guard let model else { return }
+        guard let model, crossing == nil else { return }
+        if model.flow.step == .welcome { return cross { _ = $0.advance() } }
         if model.flow.advance() { return finish() }
         moved()
     }
 
     private func back() {
-        model?.flow.back()
+        guard let model, crossing == nil else { return }
+        if model.flow.index == 1 { return cross { $0.back() } }
+        model.flow.back()
         moved()
+    }
+
+    /// Between the welcome and the wide pages, one thing at a time: the page fades out, the empty window changes size,
+    /// and the next page fades in as it settles.
+    private func cross(_ change: @escaping (inout OnboardingFlow) -> Void) {
+        guard let model else { return }
+        guard animates else {
+            change(&model.flow)
+            return moved()
+        }
+        model.contentShown = false
+        crossing = Task { [weak self] in
+            guard (try? await Task.sleep(for: WholeMotion.windowGrowDelay)) != nil, let self else { return }
+            change(&model.flow)
+            self.moved()
+            guard (try? await Task.sleep(for: WholeMotion.windowContentDelay)) != nil else { return }
+            model.contentShown = true
+            self.crossing = nil
+        }
+    }
+
+    private var animates: Bool {
+        !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && !WholeMotion.isReduced
     }
 
     /// Skip for Now: on without the permission.
@@ -198,13 +226,14 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             frame.origin.x = max(screen.minX, min(frame.minX, screen.maxX - size.width))
             frame.origin.y = max(screen.minY, min(frame.minY, screen.maxY - size.height))
         }
-        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, !WholeMotion.isReduced else {
+        guard animates else {
             window.setFrame(frame, display: true)
             return
         }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = WholeMotion.windowGrow
-            context.timingFunction = CAMediaTimingFunction(controlPoints: 0.32, 0.72, 0, 1)
+            let curve = WholeMotion.windowGrowCurve
+            context.timingFunction = CAMediaTimingFunction(controlPoints: curve.0, curve.1, curve.2, curve.3)
             window.animator().setFrame(frame, display: true)
         }
     }
@@ -256,6 +285,8 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         if !terminating { record.markCompleted() }
         beat?.cancel()
         beat = nil
+        crossing?.cancel()
+        crossing = nil
         windowVisible = true
         setPreview(false)
         access.removeReportHandler(for: self)

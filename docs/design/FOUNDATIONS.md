@@ -225,7 +225,7 @@ The detailed descriptions below describe Full. Reduced changes only these behavi
 | Copy confirmation toast | Fade with 8 pt offset | Fade in place |
 | Sunburst reveal | 500 ms smooth | 200 ms strong ease-out |
 | Sunburst zoom | 500 ms smooth | 200 ms smooth |
-| Onboarding pages | 350 ms smooth | 200 ms strong ease-out |
+| Onboarding pages | 100 ms out, then 240 ms in | 200 ms cross-fade |
 | Menu bar Settings preview | 300 ms spring | 200 ms spring |
 
 The strong ease-out is a timing curve with control points 0.23, 1, 0.32, 1. Hover, tip, swap, dim,
@@ -294,10 +294,13 @@ feel, light/dark rendering and system Reduce Motion. No energy measurement is cl
   `WholeMotion.dim` (the last scan's rows in the drawer and the window), and a toast rises and fades in and out over 0.2 s (`WholeMotion.toast`).
   `WholeMotion` names every one: an `Animation` for SwiftUI, a `TimeInterval` for AppKit and Core Animation, a
   `Duration` for a wait.
-- **The onboarding's pages** : the old page fades out, blurring (8 pt) and shrinking to 97 %,
-  while the new one comes in over it from 18 pt to the side the user is going, sharpening as it settles, so the two
-  overlap for a moment (`PageTransition`, `.smooth(duration: 0.35)`, `WholeMotion.page`). The page dots' pill, the
-  bottom bar's buttons and labels move with it. Under Reduce Motion it's a plain 0.2 s cross-fade
+- **The onboarding's window** never moves with a page on it: two pages overlapping in a moving window read as a glitch.
+  120 ms out, 360 ms for the empty window, then the next page in 220 ms.
+- **The onboarding hands over, never overlaps** (`AnyTransition.handover`): what leaves fades out in 100 ms, then what
+  arrives fades in over 240 ms, a page 10 pt into place from the side the user is going to. What's the same on both
+  sides stays still: the wallpaper under every picture, the panel's header and footer. The panel's height and the chosen
+  row's fill move with `WholeMotion.page` and `selection`, and its gauges are already full. The page dots' pill, the
+  buttons and their labels move with the page. Under Reduce Motion it's a plain 0.2 s cross-fade
   (`WholeMotion.crossfade`). A permission grant cross-fades its hint and Allow/"✓ Allowed" action together in place
   (`WholeMotion.swap`, 0.12 s, ease out), with no scale or layout spring. Its icon and title don't animate, though a hint that wrapped to two lines
   leaves the row a line shorter once the fade ends; Reduce Motion switches both at once. A permission's page holds the grant for 1.2 s (`WholeMotion.grantBeat`), then moves on to the next one.

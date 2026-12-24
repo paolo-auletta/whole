@@ -629,8 +629,7 @@ struct SectionSwitcher<Section: Hashable>: View {
 
     var body: some View {
         HStack(spacing: Self.gap) {
-            ForEach(items.indices, id: \.self) { index in
-                let item = items[index]
+            ForEach(Array(items.enumerated()), id: \.element.section) { index, item in
                 let selected = item.section == selection
                 Button {
                     selection = item.section

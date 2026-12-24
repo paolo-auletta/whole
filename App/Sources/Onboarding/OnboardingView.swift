@@ -14,6 +14,8 @@ import WholeKit
     @ObservationIgnored let monitor: MonitorModel
     @ObservationIgnored let network: NetworkModel
     @ObservationIgnored let awake: AwakeModel
+    /// Off while the window changes size between the welcome and the other pages, so only an empty window moves.
+    var contentShown = true
     /// What the preview on "You're set" shows.
     var stop = TourStop.monitor
     @ObservationIgnored var primary: () -> Void = {}
@@ -37,7 +39,7 @@ import WholeKit
 /// The onboarding: Welcome → Tools → Quick Capture → Full Disk Access → Appearance → You're set (only the pages
 /// needed; `OnboardingFlow`), in its own window. The welcome is a small centered page. The window then grows, and every
 /// other page has its words, its controls and the buttons in a column on the left, on the window itself, beside one
-/// picture as tall as the window. Words come and go with `PageTransition`, pictures cross-fade, and the dots and the
+/// picture as tall as the window. Words and pictures hand over (`AnyTransition.handover`), and the dots and the
 /// buttons stay where they are.
 struct OnboardingView: View {
     let model: OnboardingModel
@@ -51,19 +53,25 @@ struct OnboardingView: View {
     static let gap: CGFloat = 22
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.wholeTheme) private var theme
 
     var body: some View {
         let flow = model.flow
         ZStack {
             if flow.step == .welcome {
-                welcome.transition(transition(flow))
+                welcome.transition(reduceMotion ? .opacity : .identity)
             } else {
                 // At its final size while the window grows around it, so nothing in it moves.
                 setup(flow)
                     .frame(width: WholeMetrics.onboardingWindow.width, height: WholeMetrics.onboardingWindow.height)
-                    .transition(.opacity)
+                    .transition(reduceMotion ? .opacity : .identity)
             }
         }
+        .opacity(model.contentShown ? 1 : 0)
+        .allowsHitTesting(model.contentShown)
+        .animation(
+            model.contentShown ? WholeMotion.windowContentIn : WholeMotion.windowContentOut, value: model.contentShown
+        )
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .ignoresSafeArea()
         // The one motion Reduce Motion keeps: a page that just switched would read as a glitch, so it cross-fades.
@@ -108,10 +116,14 @@ struct OnboardingView: View {
             .padding(.bottom, Self.bottom)
             .frame(maxWidth: .infinity)
             ZStack {
+                // The same desktop under every picture, so only what's on it changes.
+                AppearanceWallpaper().clipShape(theme.shape(.card))
                 picture(flow.step)
-                    .id(flow.step)
-                    .transition(.opacity)
+                    .id(pictured(flow.step))
+                    .transition(.handover(reduceMotion: reduceMotion))
             }
+            // In place as the page opens: the gauges filling and the page arriving are two motions at once.
+            .environment(\.fillsOnOpen, false)
             .frame(width: WholeMetrics.onboardingPicture)
             .padding([.vertical, .trailing], WholeMetrics.onboardingInset)
         }
@@ -156,6 +168,9 @@ struct OnboardingView: View {
         }
     }
 
+    /// Tools and Appearance show the same picture, which stays when they follow each other.
+    private func pictured(_ step: OnboardingStep) -> OnboardingStep { step == .appearance ? .tools : step }
+
     @ViewBuilder private func picture(_ step: OnboardingStep) -> some View {
         switch step {
         case .welcome: EmptyView()
@@ -167,12 +182,12 @@ struct OnboardingView: View {
         case .done:
             ZStack {
                 if model.stop == .capture {
-                    QuickCaptureSteps(capture: model.capture, scene: true).transition(.opacity)
+                    QuickCaptureSteps(capture: model.capture, scene: true).transition(.handover())
                 } else {
-                    MenuBarPreview(model: model).transition(.opacity)
+                    MenuBarPreview(model: model).transition(.handover())
                 }
             }
-            .wholeAnimation(WholeMotion.swap, value: model.stop)
+            .wholeAnimation(WholeMotion.page, value: model.stop)
         }
     }
 
@@ -516,17 +531,22 @@ private struct TourRows: View {
                 } label: {
                     row(stop)
                         .padding(.horizontal, Self.outset)
-                        .background(theme.shape(.card).fill(fill(stop)))
+                        .background {
+                            theme.shape(.card).fill(WholeFill.hover)
+                                .opacity(hovered == stop && model.stop != stop ? 1 : 0)
+                        }
                         .contentShape(Rectangle())
                 }
+                .selectionBounds(stop)
                 .buttonStyle(.still)
                 .focusRing(theme.shape(.card))
                 .pointerOver { hovered = $0 ? stop : (hovered == stop ? nil : hovered) }
                 .accessibilityAddTraits(model.stop == stop ? .isSelected : [])
             }
         }
+        .slidingSelection(model.stop) { theme.shape(.card).fill(WholeFill.selected) }
+        .wholeAnimation(WholeMotion.hover, value: hovered)
         .padding(.horizontal, -Self.outset)
-        .wholeAnimation(WholeMotion.swap, value: model.stop)
         .task(id: picked) {
             guard !picked, !reduceMotion, !WholeMotion.isReduced else { return }
             for stop in stops.dropFirst() + stops.prefix(1) {
@@ -535,10 +555,6 @@ private struct TourRows: View {
             }
         }
         .onDisappear { model.stop = .monitor }
-    }
-
-    private func fill(_ stop: TourStop) -> Color {
-        model.stop == stop ? WholeFill.selected : hovered == stop ? WholeFill.hover : .clear
     }
 
     private func row(_ stop: TourStop) -> some View {
@@ -576,7 +592,10 @@ private struct TourRows: View {
 /// with the tools the user turned on, in the look they chose. A live picture, not a control: it takes no clicks or keys.
 struct MenuBarPreview: View {
     @Environment(\.wholeTheme) private var theme
-    @State private var panelHeight: CGFloat = 0
+    /// Each tab's height, and the panel's: the last one known while a new tab is measured.
+    @State private var tabHeights: [PopoverSection: CGFloat] = [:]
+    @State private var heldHeight: CGFloat = 0
+    private var tabHeight: CGFloat { tabHeights[model.stop.section] ?? heldHeight }
     /// Each tab's first row, where the divider under it goes, as `PopoverView` draws it.
     @State private var firstRow: CGFloat = 0
     let model: OnboardingModel
@@ -597,9 +616,7 @@ struct MenuBarPreview: View {
                 VStack(alignment: .trailing, spacing: PanelPlacement.gap) {
                     strip
                     panel
-                        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { panelHeight = $0 }
                         .scaleEffect(Self.illustrationScale, anchor: .topTrailing)
-                        .frame(height: panelHeight * Self.illustrationScale, alignment: .top)
                         .padding(.trailing, PanelPlacement.screenMargin)
                 }
             }
@@ -639,16 +656,28 @@ struct MenuBarPreview: View {
         return VStack(spacing: 0) {
             PopoverHeader(section: .constant(section), items: preferences.popover.sections)
             Divider()
-            tab(section)
-                .fixedSize(horizontal: false, vertical: true)
+            // The panel grows and shrinks around its tabs, whose contents hand over in place, clipped to it.
+            Color.clear
+                .frame(height: tabHeight)
+                .overlay(alignment: .top) {
+                    ZStack(alignment: .top) {
+                        tab(section)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+                                if height > 0 { tabHeights[section] = height }
+                            }
+                            .id(section)
+                            .transition(.handover())
+                    }
+                }
+                .clipped()
                 .overlay(alignment: .top) { if firstRow > 0 { Divider().offset(y: firstRow) } }
-                .id(section)
-                .transition(.opacity)
             Divider()
             PopoverFooter(capture: model.capture) { _ in }
         }
         .frame(width: PanelGrid.width)
         .fixedSize()
+        .onChange(of: tabHeight) { _, height in heldHeight = height }
         .background {
             shape.fill(WholeSurface.panel.opacity(Self.opacity))
                 .wholeSurface(.panel, in: shape)
@@ -656,6 +685,8 @@ struct MenuBarPreview: View {
                 .shadow(
                     color: WholeColors.shadow, radius: WholeMetrics.raisedShadowRadius, y: WholeMetrics.raisedShadowY)
         }
+        // The footer, the background and the shadow move with the height, not only what's between them.
+        .wholeAnimation(tabHeights.count > 1 ? WholeMotion.page : nil, value: tabHeight)
     }
 
     @ViewBuilder private func tab(_ section: PopoverSection) -> some View {

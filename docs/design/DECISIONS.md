@@ -40,7 +40,9 @@ These are kept so they aren't tried again without a reason:
 - **Segmented controls for the look in the onboarding:** a form. Swatches show each choice as what it is.
 - **A last page of tips** ("Click the ring", "Open Settings"): generic. It shows what the user turned on, on the real panel.
 - **Apple's blue default button and a plain cross-fade for the onboarding:** too stock. Its
-  primary is a contrast pill with an arrow, and pages blur as they move.
+  primary is a contrast pill with an arrow.
+- **Onboarding pages that blur over each other, in a window growing with them:** two pages readable at once. One leaves,
+  then the next arrives.
 - **A hero card for a window's state** (a lit gradient card, a glassy orb, a round glowing button): loud and not native. Empty sections are `ContentUnavailableView`; a scan shows its progress in place.
 - **A big tick ring as the scan's progress:** acceptable but disliked. The disk bar fills (`DiskSection.Scan`).
 - **A disk bar that stays used / purgeable / free after a scan** (the M3 decision, #35): a category split was put

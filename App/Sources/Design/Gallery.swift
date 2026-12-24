@@ -1371,7 +1371,7 @@
                     .frame(width: GuideCard<EmptyView>.width)
                     .wholeSurface(.panel, in: .rect(cornerRadius: GuideCard<EmptyView>.radius))
                 }
-                Specimen("OnboardingView, live: its buttons move between the pages (PageTransition)") {
+                Specimen("OnboardingView, live: its buttons move between the pages (onboardingPage)") {
                     OnboardingView(model: GalleryOnboarding.live(monitor: model))
                         .frame(
                             width: WholeMetrics.onboardingWindow.width, height: WholeMetrics.onboardingWindow.height

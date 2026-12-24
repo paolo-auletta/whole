@@ -394,10 +394,11 @@ Markdown, a list whose text matches its Markdown, fallback without a button, and
 ### Onboarding
 
 What Whole does, what to turn on, what that needs, and how it looks, in that order. Built from the window's own
-pictures and rows, with our palette, SF Pro Rounded, filled pills, and pages that blur as they move.
+pictures and rows, with our palette, SF Pro Rounded, and filled pills.
 
 - **Its own window,** not resizable, the standard window background with the traffic lights over a transparent title bar,
-  movable by its background. It's 600 × 460 pt for the welcome, then grows around its center to 940 × 580 pt. Every page
+  movable by its background. It's 600 × 460 pt for the welcome, then grows around its center to 940 × 580 pt (back to
+  it, it shrinks), one thing at a time: the page fades out, the empty window moves, the next page fades in. Every page
   after the welcome has two sides: a 356 pt column on the window itself (the **page dots**, a title in the display style,
   a sentence, secondary, its rows, and the buttons at the bottom) beside one 484 pt picture, 12 pt in from the window's
   edges. The dots, the title and the buttons keep their places as the pages change. Nothing in the column sits in a

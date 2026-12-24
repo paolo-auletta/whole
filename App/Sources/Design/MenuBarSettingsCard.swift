@@ -314,6 +314,9 @@ private struct MenuBarSamplePanel: View {
         .frame(width: PanelGrid.width)
         .fixedSize()
         .environment(\.wholeTypeScale, WholeType.Scale(factor: 1))
+        // A tool turned on or off: its tab comes or goes and the others make room.
+        .wholeAnimation(WholeMotion.page, value: items)
+        .wholeAnimation(WholeMotion.swap, value: capture.settings.enabled)
     }
 
     private func gauge(_ metric: MonitorMetric, share: Double, temperature: Double? = nil) -> some View {
