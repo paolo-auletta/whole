@@ -16,5 +16,7 @@ GENERATE_INFOPLIST_FILE = YES
 // Signing.local.xcconfig (gitignored, see Signing.local.xcconfig.example) turns signing on.
 CODE_SIGNING_ALLOWED = NO
 CODE_SIGN_STYLE = Automatic
+// No get-task-allow in Release: a debugger attached to Whole would get its Full Disk Access.
+CODE_SIGN_INJECT_BASE_ENTITLEMENTS[config=Release] = NO
 
 #include? "Signing.local.xcconfig"

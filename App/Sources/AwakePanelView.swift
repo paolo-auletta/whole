@@ -206,11 +206,14 @@ struct AwakePanelView: View {
         ) {
             lidDetail(snapshot)
         }
+        .disabled(!awake.hasLidHelper)
     }
 
     @ViewBuilder private func lidDetail(_ snapshot: KeepAwakeCoordinator.Snapshot) -> some View {
         let lidClosed = awake.activeLidClosed
-        if lidClosed && snapshot.isOn && snapshot.lid == .needsApproval {
+        if !awake.hasLidHelper {
+            Text(AwakePresentation.lidMissing)
+        } else if lidClosed && snapshot.isOn && snapshot.lid == .needsApproval {
             // The sentence, then its action on a line of its own, lined up with it (the inline button's padding drawn
             // outside the text's edge), so neither wraps around the other.
             VStack(alignment: .leading, spacing: WholeMetrics.lineGap) {

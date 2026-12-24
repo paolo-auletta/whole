@@ -30,8 +30,8 @@ Use `make ci CI_XCODE_VERSION=27.3` for a local Xcode 27.3 run. See the [build i
 | Dependencies | swift-argument-parser. Sparkle 2.10.x added at first release. **Nothing else.** | Lightweight, small attack surface. |
 | Testing | **Swift Testing.** Sensors behind injectable system calls (a `Calls` struct of closures, so tests pass fakes), the filesystem behind protocols. Clean and uninstall tests run against a per-test **fake home**, with the root injected only in test builds. A **hostile-path corpus** for the deletion chokepoint. | Deletion bugs come from unusual paths. Sensors may not exist on CI VMs. |
 | Lint and format | **`swift-format`** (ships with the toolchain), config committed, run by `make fmt` and checked in CI. No SwiftLint. | Zero extra tools to pin. |
-| Signing | Dev: a stable **Apple Development** certificate (free personal team) in a gitignored `Config/Signing.local.xcconfig`. Never ad-hoc locally. **CI and contributors without the file build with `CODE_SIGNING_ALLOWED = NO`** (compile and test only). Release: Developer ID, later. | Ad-hoc signatures change every build, which resets TCC grants. No signing identity in the repo, so forks build. |
-| CI | **One job** on `xcode-27` with Xcode 27.2 selected explicitly: `swift test` for WholeKit, then `make gen build` unsigned, then the `swift-format` check. No caching until it's slow. **`make ci`** (`scripts/ci.sh`) runs the same job locally on a clean, unsigned checkout of a commit; while GitHub Actions can't run on the account, it's the CI that gates merges. The release workflow (sign → notarize → staple → DMG → Sparkle appcast → Homebrew tap bump) is written when the Developer ID exists. | Simple. Split it only when it gets slow. |
+| Signing | Dev: a stable **Apple Development** certificate (free personal team) in a gitignored `Config/Signing.local.xcconfig`. Never ad-hoc locally. **CI and contributors without the file build with `CODE_SIGNING_ALLOWED = NO`** (compile and test only). Public releases: Whole's own self-signed certificate ([Public releases](#public-releases)). | Ad-hoc signatures change every build, which resets TCC grants. No signing identity in the repo, so forks build. |
+| CI | **One job** on `xcode-27` with Xcode 27.2 selected explicitly: `swift test` for WholeKit, then `make gen build` unsigned, then the `swift-format` check. No caching until it's slow. **`make ci`** (`scripts/ci.sh`) runs the same job locally on a clean, unsigned checkout of a commit; run it before a PR and on the commit to be merged. The release workflow (sign → notarize → staple → DMG → Sparkle appcast → Homebrew tap bump) is written when the Developer ID exists. | Simple. Split it only when it gets slow. |
 | Keep awake | **IOKit power assertions** (`PreventUserIdleSystemSleep` and `PreventUserIdleDisplaySleep`, named `Whole: Keep awake`) held by the app, ended by one continuous-clock sleep until the end. **Lid closed: a privileged launch daemon** (`whole-awake-helper`, `SMAppService.daemon`, allowed once by the user in Login Items) that runs `pmset -a disablesleep 1/0` for as long as the app's XPC connection holds it; only the same team's app may connect (`setConnectionCodeSigningRequirement`). | The system releases assertions when a process dies, so a crash can't keep the Mac awake. No assertion stops lid-close sleep without an external display: only the root-only `SleepDisabled` setting does, so it needs a helper. Closing the lid leaves the display assertion in effect without requesting display sleep. Tying the hold to the connection, a marker file reconciled at the daemon's start (it runs at load, so every boot) and never turning off a `SleepDisabled` it didn't set keep a crash or a user's own `pmset` setting safe. A sudoers rule or an admin prompt per use were the alternatives: worse. |
 | Agent docs | `AGENTS.md` (`CLAUDE.md` is a symlink to it) with the make targets, architecture map, threat model, and the safety rules for deletion code. | Most of the code will be written by agents. |
 
@@ -171,6 +171,30 @@ files, staging and the operations log untouched. It reads simulators and runtime
 Details and memory/timing notes: [CLEAN-PLAN-API.md](research/CLEAN-PLAN-API.md). Live app and CLI runs are
 recorded in [ACCEPTANCE.md](research/ACCEPTANCE.md#maintainer-confirmation-december-24-2026). The step-by-step #41
 checks for cancellation, expiry and Debug `--fixture` isolation have no recorded result.
+
+### Public releases
+
+`install.sh` at the repository root installs or updates Whole from the latest GitHub release. `scripts/release.sh` builds it.
+
+- **Signing.** There's no Developer ID, so releases aren't notarized. Every one is signed with the same self-signed
+  certificate, whose fingerprint is in `install.sh`: another signature is refused, before the download is copied and
+  again before the swap. The app's designated requirement is its identifier and that certificate, so macOS can keep the
+  user's permissions through updates. The private key is in its own keychain on the maintainer's Mac. It can't be
+  replaced without breaking updates and those permissions, so it needs a backup.
+- **Gatekeeper.** `curl` doesn't quarantine what it downloads, so macOS doesn't ask for a notarized app. A browser does,
+  and that copy is blocked: the zip is only for the script.
+- **No lid helper.** The app and its root helper recognize each other by Apple team, which this certificate doesn't
+  have. The download leaves the helper out, `LidHelper` is nil and the switch is disabled, so macOS never asks to allow
+  a helper that couldn't work.
+- **No debugging.** Release builds have no `get-task-allow`, and `release.sh` checks it: a debugger attached to Whole
+  would get its Full Disk Access.
+- **Limits.** The script never uses `sudo`, replaces only a copy signed with the same certificate (a build from source
+  has to be moved away first), puts the previous copy back if the swap fails and leaves other files' names alone.
+- **Checks.** The Install workflow runs the command on a clean Mac after each release: install, CLI, update over a
+  running copy, and refusal of a changed and a re-signed app.
+
+To release: set the version in `Config/Base.xcconfig` and `Whole.swift`, merge, then on `main` run
+`scripts/release.sh build` and `scripts/release.sh publish --generate-notes`.
 
 ### Disk and agent guidance
 

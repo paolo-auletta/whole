@@ -213,8 +213,8 @@ The [December 24 confirmation](#maintainer-confirmation-december-24-2026) covers
 - **A new signing identity / TCC reset** for first-time Local Network and Screen Recording consent. Existing grants
   were verified, but the current app isn't a new identity.
 - **macOS 27.3 partial FDA grants and macOS 26 runtime** — unavailable on this macOS 27.2.1 machine.
-- **GitHub Actions:** remote CI remains blocked by account/billing availability. Local `make ci` passes; it does not
-  make the remote job green.
+- **Text recognition on GitHub's Macs:** Vision can't compile its text model there, so the two recognizer tests count
+  that one error as a known issue. They stay strict in local `make ci`.
 - **M0's original terminal attribution wording:** current agent-host and direct-shell reads are verified, but a
   distinct no-FDA Terminal.app session wasn't used. Reboot persistence is still open.
 
