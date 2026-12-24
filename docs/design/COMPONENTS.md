@@ -187,7 +187,7 @@ primitives are explored first as HTML sheets with these tokens (fast to compare 
   or a green "✓ Allowed" once it's on, fading together with the hint via `WholeMotion.swap`); `MenuBarPreview` (the top
   right of a screen on the wallpaper, the ring highlighted and the panel hanging from it at 1.2 times its size, with the
   chosen tools and look and example readings; only its tabs take clicks, and no keys: `isPanelPicture`);
-  `ToolChoices` and `AppearanceChoices` (the tools' switches and the look's swatches, rows for a `SettingsCard`);
+  `ToolChoices` and `AppearanceChoices` (the tools' switches and the look's swatches, rows for `OnboardingCards`, a card each);
   `ProtectedFoldersPicture` (Messages, Mail and Safari, locked, then measured once access is there; example sizes);
   `GuidePicture` (a picture on the guides' wallpaper);
   `AppTile` (the app's icon at 32 pt and its name on an opaque tile, 48 pt tall, card corners, a hairline: one

@@ -629,6 +629,7 @@ enum SettingsGrid {
     static let rowVertical: CGFloat = 12
     /// The onboarding's rows: a symbol, a name and a control.
     static let onboardingRow: CGFloat = 54
+    static let onboardingCardGap: CGFloat = 8
 }
 
 /// Whole's colors: one set of hues, the system's a step softer (docs/design/README.md, "Color"). The gauges, the

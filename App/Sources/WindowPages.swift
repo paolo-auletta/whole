@@ -706,7 +706,7 @@ struct QuickCaptureSettingsGroup: View {
 
 /// Quick Capture's shortcut and its recorder, on its page and in the onboarding.
 struct CaptureShortcutRow: View {
-    @Environment(\.briefHints) private var brief
+    @Environment(\.inOnboardingCard) private var brief
     let capture: QuickCapture
 
     var body: some View {
@@ -750,7 +750,7 @@ struct ScreenRecordingRow: View {
     let capture: QuickCapture
     /// Allow… was clicked. macOS tells a running app about the grant only after it reopens.
     @State private var asked = false
-    @Environment(\.briefHints) private var brief
+    @Environment(\.inOnboardingCard) private var brief
 
     var body: some View {
         PermissionRow(

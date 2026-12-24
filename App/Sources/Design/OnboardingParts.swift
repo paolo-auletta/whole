@@ -136,6 +136,7 @@ struct SettingRow<Detail: View, Action: View>: View {
     @ViewBuilder var action: Action
 
     @Environment(\.inSettingsCard) private var inCard
+    @Environment(\.inOnboardingCard) private var onboarding
 
     var body: some View {
         let row = HStack(spacing: 0) {
@@ -158,7 +159,7 @@ struct SettingRow<Detail: View, Action: View>: View {
             action
         }
         Group {
-            if inCard {
+            if inCard || onboarding {
                 row
                     .padding(.horizontal, typeScale.scaled(WholeMetrics.windowCardInset))
                     .padding(.vertical, typeScale.scaled(SettingsGrid.rowVertical))
@@ -205,8 +206,9 @@ struct SettingsCard<Content: View>: View {
 }
 
 extension EnvironmentValues {
-    /// In the onboarding, whose headline already says what a permission is for: a row's hint is a few words.
-    @Entry var briefHints = false
+    /// In a card of the onboarding (`OnboardingCards`), whose headline already says what a permission is for: a
+    /// `SettingRow` drops its box and keeps its symbol, and its hint is a few words.
+    @Entry var inOnboardingCard = false
     /// Inside a `SettingsCard`: a `SettingRow` drops its box and symbol.
     @Entry var inSettingsCard = false
 }

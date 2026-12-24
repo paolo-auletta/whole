@@ -399,17 +399,17 @@ pictures and rows, with our palette, SF Pro Rounded, and filled pills.
   movable by its background. It's 600 × 460 pt for the welcome, then grows around its center to 940 × 580 pt (back to
   it, it shrinks), one thing at a time: the page fades out, the empty window moves, the next page fades in. Every page
   after the welcome has two sides: a 356 pt column on the window itself (the **page dots**, a two-line
-  headline as the window's pages have (`OnboardingTitle`: what matters, then the rest in secondary), one card of short
+  headline as the window's pages have (`OnboardingTitle`: what matters, then the rest in secondary), short
   rows, and the buttons at the bottom) beside one 484 pt picture, 12 pt in from the window's
   edges. The dots, the title and the buttons keep their places as the pages change. There are no
-  sentences: a row is a symbol, a name and its control, 54 pt tall, in one borderless `SettingsCard`, and a permission's
-  hint is a few words (`briefHints`). **Back** is a secondary pill on the left; on the
+  sentences: a row is a symbol, a name and its control, 54 pt tall, each in its own borderless card, 8 pt apart (`OnboardingCards`), and a permission's
+  hint is a few words (`inOnboardingCard`). **Back** is a secondary pill on the left; on the
   right, a quiet **Skip for Now** (on a permission's page until it's granted) and the **primary** pill with its arrow:
   **Continue →**, **Open Whole →**.
 - **Welcome:** the app icon in its tile, "Welcome to Whole / Your Mac, one click away" and **Get Started →**, centered.
 - **Pick your tools / for the menu bar:** Speed Test, Keep Awake and Quick Capture (`ToolChoices`), all on, a switch
   each: Settings' own preferences, applied at once. Beside them, the panel hangs from the ring (`MenuBarPreview`) with
-  the tools that are on. Pointing at a tool turns the headline into what it does ("Speed Test / measures your internet")
+  the tools that are on. Pointing at a tool lights its card, turns the headline into what it does ("Speed Test / measures your internet")
   and shows its tab; for Quick Capture, which has no tab, the panel's Quick Capture button lights up. The panel's tabs
   can be clicked. The rest of it is a picture with example readings, so a new Mac has something to show and nothing is
   tested or held.

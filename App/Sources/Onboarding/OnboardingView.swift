@@ -30,7 +30,7 @@ import WholeKit
 
 /// The onboarding: Welcome → Tools → Quick Capture → Full Disk Access → Appearance → You're set (only the pages
 /// needed; `OnboardingFlow`), in its own window. The welcome is a small centered page. The window then grows, and every
-/// other page is a headline (`OnboardingTitle`) over one card of short rows on the left, beside one picture as tall as
+/// other page is a headline (`OnboardingTitle`) over short rows, a card each, on the left, beside one picture as tall as
 /// the window. What leaves fades out before what's next fades in, and the dots and the buttons stay where they are.
 struct OnboardingView: View {
     let model: OnboardingModel
@@ -117,7 +117,7 @@ struct OnboardingView: View {
     private func page(_ step: OnboardingStep) -> some View {
         VStack(alignment: .leading, spacing: Self.gap) {
             OnboardingTitle(words: words(step))
-            SettingsCard {
+            OnboardingCards {
                 switch step {
                 case .welcome: EmptyView()
                 case .tools: ToolChoices(model: model)
@@ -142,9 +142,6 @@ struct OnboardingView: View {
                     OnboardingRow(symbol: "gearshape", title: "Change anything") { Keycap(["⌘", ","]) }
                 }
             }
-            .environment(\.briefHints, true)
-            // No hairline around it, as the tool pages' cards.
-            .environment(\.isLayout, true)
         }
     }
 
@@ -229,6 +226,21 @@ private struct OnboardingTitle: View {
     }
 }
 
+/// An onboarding page's rows, each in a card of its own (`SettingsCard`), without a hairline, as the tool pages' cards.
+struct OnboardingCards<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        Group(subviews: content) { rows in
+            VStack(spacing: SettingsGrid.onboardingCardGap) {
+                ForEach(rows) { row in SettingsCard { row } }
+            }
+        }
+        .environment(\.isLayout, true)
+        .environment(\.inOnboardingCard, true)
+    }
+}
+
 /// A row in an onboarding card: a symbol, a name and its control.
 private struct OnboardingRow<Control: View>: View {
     let symbol: String
@@ -253,6 +265,7 @@ private struct OnboardingRow<Control: View>: View {
 /// The three tools and a switch each: the same preferences as Settings ▸ Menu Bar. Pointing at one says what it does in
 /// the headline and shows it on the panel beside them.
 struct ToolChoices: View {
+    @Environment(\.wholeTheme) private var theme
     @Bindable var preferences = MenuBarSettingsModel.shared
     let model: OnboardingModel
 
@@ -269,6 +282,10 @@ struct ToolChoices: View {
             Toggle(tool.title, isOn: enabled)
                 .toggleStyle(.switch).controlSize(.small).labelsHidden().clickPointer()
                 .accessibilityHint(tool.does)
+        }
+        .background {
+            theme.shape(.card).fill(WholeFill.hover).opacity(model.pointed == tool ? 1 : 0)
+                .wholeAnimation(WholeMotion.hover, value: model.pointed == tool)
         }
         .pointerOver { over in
             if over {
@@ -683,7 +700,7 @@ private enum PanelExample {
 /// Full Disk Access as a `PermissionRow`, saying what's missing. Its symbol is the permission's (`symbol`, Privacy &
 /// Security's raised hand), never the drive: the Disk section has that, and a permission isn't a disk.
 struct FullDiskAccessRow: View {
-    @Environment(\.briefHints) private var brief
+    @Environment(\.inOnboardingCard) private var brief
     let status: FullDiskAccessStatus
     let allow: () -> Void
 

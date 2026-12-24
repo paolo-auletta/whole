@@ -1331,15 +1331,14 @@
                         PageDots(count: 4, current: 1)
                     }
                 }
-                Specimen("ToolChoices · AppearanceChoices, in SettingsCard") {
+                Specimen("ToolChoices · AppearanceChoices, in OnboardingCards") {
                     VStack(spacing: 12) {
-                        SettingsCard {
+                        OnboardingCards {
                             ToolChoices(
                                 preferences: GalleryOnboarding.tools, model: GalleryOnboarding.model(.tools))
                         }
-                        SettingsCard { AppearanceChoices() }
+                        OnboardingCards { AppearanceChoices() }
                     }
-                    .environment(\.isLayout, true)
                     .frame(width: WholeMetrics.onboardingColumn)
                 }
                 Specimen("ProtectedFoldersPicture: locked, measured") {
