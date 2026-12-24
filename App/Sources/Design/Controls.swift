@@ -476,6 +476,8 @@ extension ButtonStyle where Self == PillButtonStyle {
 /// `WholeInk.disabled` with no fill (only Back, at the root: a quiet link is never disabled, it's text instead).
 struct InlineButtonStyle: ButtonStyle {
     var quiet = false
+    /// Drawn as under the pointer (the onboarding points out Quick Capture's button).
+    var lit = false
     /// Draws a circular pill (`circleSize` × `circleSize`) instead of a padded row-cornered rect, for compact
     /// icon-only inline actions.
     var circular = false
@@ -486,11 +488,12 @@ struct InlineButtonStyle: ButtonStyle {
     static let circleSize: CGFloat = 24
 
     func makeBody(configuration: Configuration) -> some View {
-        Inline(quiet: quiet, circular: circular, configuration: configuration).clickPointer()
+        Inline(quiet: quiet, lit: lit, circular: circular, configuration: configuration).clickPointer()
     }
 
     private struct Inline: View {
         let quiet: Bool
+        let lit: Bool
         let circular: Bool
         let configuration: Configuration
         @State private var hovered = false
@@ -498,7 +501,7 @@ struct InlineButtonStyle: ButtonStyle {
         @Environment(\.isEnabled) private var isEnabled
 
         var body: some View {
-            let state = WholeFill.State(hovered: hovered, pressed: configuration.isPressed, enabled: isEnabled)
+            let state = WholeFill.State(hovered: hovered || lit, pressed: configuration.isPressed, enabled: isEnabled)
             if circular {
                 let shape = theme.shape(.compactControl)
                 configuration.label

@@ -28,7 +28,13 @@ enum MenuBarSettingsGrid {
 
 /// The menu bar uses real preferences with a fixed set of example readings.
 struct MenuBarSettingsCard: View {
+    @Environment(\.wholeTheme) private var theme
     @Environment(\.wholeTypeScale) private var typeScale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var displayed: MenuBarActivitySettings?
+    @State private var visible = true
+    @State private var extrasWidth: CGFloat = 0
+    @State private var sampleHeight: CGFloat = PanelGrid.width
     let preferences: MenuBarSettingsModel
     let capture: QuickCapture
 
@@ -50,7 +56,7 @@ struct MenuBarSettingsCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: AppearanceGrid.gap) {
-            MenuBarIllustration(preferences: self.preferences, capture: capture)
+            illustration
             AppearanceCard { controls }.fixedSize()
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -116,24 +122,9 @@ struct MenuBarSettingsCard: View {
                 .frame(width: MenuBarSettingsGrid.controlWidth, alignment: .leading)
         }
     }
-}
-
-/// The corner of a screen with Whole's ring and its panel, as the preferences set them, with example readings. Settings'
-/// Menu Bar card and the onboarding's Tools and Appearance pages share it.
-struct MenuBarIllustration: View {
-    @Environment(\.wholeTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var displayed: MenuBarActivitySettings?
-    @State private var visible = true
-    @State private var extrasWidth: CGFloat = 0
-    @State private var sampleHeight: CGFloat = PanelGrid.width
-    let preferences: MenuBarSettingsModel
-    let capture: QuickCapture
-    /// The panel's largest size, as a share of the real one's.
-    var maxScale: CGFloat = 0.9
 
     // Render the status glyphs once per choice. Only offsets and opacity change between frames.
-    var body: some View {
+    private var illustration: some View {
         let settings = displayed ?? preferences.settings
         let parts = MenuBarActivityContent.parts(MenuBarActivity.style(MenuBarSettingsGrid.sample, settings: settings))
         let chips = MenuBarActivityContent.image(parts, position: settings.position, includesRing: false)
@@ -151,7 +142,7 @@ struct MenuBarIllustration: View {
                     let scale = max(
                         0,
                         min(
-                            maxScale, available / sampleHeight,
+                            0.9, available / sampleHeight,
                             (screen.width - 2 * PanelPlacement.screenMargin) / PanelGrid.width))
                     let width = PanelGrid.width * scale
                     let x = screen.width - extrasWidth - 2 * MenuBarMetrics.chipGap - trailing - ring
@@ -265,11 +256,27 @@ struct MenuBarIllustration: View {
     }
 }
 
-/// No sampler, disk scan or activity clock. Onboarding still owns its live StatusPanelView.
+/// No sampler, disk scan or activity clock. The onboarding's panel is `MenuBarPreview`.
 private struct MenuBarSamplePanel: View {
     let items: [PopoverSection]
     let capture: QuickCapture
 
+    var body: some View {
+        VStack(spacing: 0) {
+            PopoverHeader(section: .constant(.monitor), items: items)
+            Divider()
+            MenuBarSampleMonitor()
+            Divider()
+            PopoverFooter(capture: capture) { _ in }
+        }
+        .frame(width: PanelGrid.width)
+        .fixedSize()
+        .environment(\.wholeTypeScale, WholeType.Scale(factor: 1))
+    }
+}
+
+/// The Monitor with example readings, without the panel's header and footer. The onboarding's panel shows it too.
+struct MenuBarSampleMonitor: View {
     private static let disk = DiskUsage(
         totalBytes: 512_000_000_000, availableBytes: 146_000_000_000, purgeableBytes: nil)
     private static let mix: DiskCategoryTotals = {
@@ -285,8 +292,6 @@ private struct MenuBarSamplePanel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PopoverHeader(section: .constant(.monitor), items: items)
-            Divider()
             HStack(spacing: PanelGrid.cardGap) {
                 gauge(.cpu, share: 0.24, temperature: 47)
                 gauge(.memory, share: 0.63)
@@ -308,15 +313,7 @@ private struct MenuBarSamplePanel: View {
             }
             .padding(.horizontal, PanelGrid.content)
             .padding(.bottom, PanelGrid.sectionPadding)
-            Divider()
-            PopoverFooter(capture: capture) { _ in }
         }
-        .frame(width: PanelGrid.width)
-        .fixedSize()
-        .environment(\.wholeTypeScale, WholeType.Scale(factor: 1))
-        // A tool turned on or off: its tab comes or goes and the others make room.
-        .wholeAnimation(WholeMotion.page, value: items)
-        .wholeAnimation(WholeMotion.swap, value: capture.settings.enabled)
     }
 
     private func gauge(_ metric: MonitorMetric, share: Double, temperature: Double? = nil) -> some View {

@@ -22,7 +22,7 @@ import WholeKit
     @ObservationIgnored let coordinator: KeepAwakeCoordinator
     @ObservationIgnored private var listening: Task<Void, Never>?
     @ObservationIgnored private let defaults: UserDefaults
-    /// A picture of one state (Debug: the Gallery, `-WholeDebugAwake`): it never follows the coordinator, and its
+    /// A picture of one state (the onboarding's; Debug: the Gallery, `-WholeDebugAwake`): it never follows the coordinator, and its
     /// actions change only the picture.
     @ObservationIgnored private var pinned = false
 
@@ -59,18 +59,16 @@ import WholeKit
         }
     }
 
-    #if DEBUG
-        /// Shows `snapshot` and nothing else (`pinned`).
-        init(pinned snapshot: KeepAwakeCoordinator.Snapshot, duration: AwakeDuration, lidClosed: Bool) {
-            coordinator = KeepAwakeCoordinator(lidHolder: nil)
-            hasLidHelper = true
-            defaults = UserDefaults(suiteName: "WholeDebugAwake") ?? .standard
-            self.snapshot = snapshot
-            self.duration = duration
-            self.lidClosed = lidClosed
-            pinned = true
-        }
-    #endif
+    /// Shows `snapshot` and nothing else (`pinned`).
+    init(pinned snapshot: KeepAwakeCoordinator.Snapshot, duration: AwakeDuration, lidClosed: Bool) {
+        coordinator = KeepAwakeCoordinator(lidHolder: nil)
+        hasLidHelper = true
+        defaults = UserDefaults(suiteName: "WholeDebugAwake") ?? .standard
+        self.snapshot = snapshot
+        self.duration = duration
+        self.lidClosed = lidClosed
+        pinned = true
+    }
 
     #if DEBUG
         /// The states the Gallery and `-WholeDebugAwake` show.

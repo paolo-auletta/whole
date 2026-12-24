@@ -62,9 +62,7 @@
                 monitor: monitor)
             private let monitor = MonitorModel()
             private lazy var onboarding = OnboardingWindowController(
-                access: access, capture: capture, monitor: monitor, network: NetworkModel(pinned: .init()),
-                awake: AwakeModel.debug("off"),
-                record: OnboardingRecord(defaults: AppDelegate.scratchDefaults()))
+                access: access, capture: capture, record: OnboardingRecord(defaults: AppDelegate.scratchDefaults()))
             private var dockIcon: DockIconController?
             private var menuBar: StatusItemController?
 
@@ -1333,10 +1331,16 @@
                         PageDots(count: 4, current: 1)
                     }
                 }
-                Specimen("ToolChoices · AppearanceChoices, in PlainRows") {
-                    ToolChoices(preferences: GalleryOnboarding.tools, capture: GalleryOnboarding.capture)
-                        .frame(width: WholeMetrics.onboardingColumn)
-                    AppearanceChoices().frame(width: WholeMetrics.onboardingColumn)
+                Specimen("ToolChoices · AppearanceChoices, in SettingsCard") {
+                    VStack(spacing: 12) {
+                        SettingsCard {
+                            ToolChoices(
+                                preferences: GalleryOnboarding.tools, model: GalleryOnboarding.model(.tools))
+                        }
+                        SettingsCard { AppearanceChoices() }
+                    }
+                    .environment(\.isLayout, true)
+                    .frame(width: WholeMetrics.onboardingColumn)
                 }
                 Specimen("ProtectedFoldersPicture: locked, measured") {
                     HStack(spacing: 8) {
@@ -1372,7 +1376,7 @@
                     .wholeSurface(.panel, in: .rect(cornerRadius: GuideCard<EmptyView>.radius))
                 }
                 Specimen("OnboardingView, live: its buttons move between the pages (onboardingPage)") {
-                    OnboardingView(model: GalleryOnboarding.live(monitor: model))
+                    OnboardingView(model: GalleryOnboarding.live)
                         .frame(
                             width: WholeMetrics.onboardingWindow.width, height: WholeMetrics.onboardingWindow.height
                         )
@@ -1381,7 +1385,7 @@
                 Specimen("OnboardingView, each page at the window's size (still)") {
                     VStack(alignment: .leading, spacing: 20) {
                         ForEach(OnboardingStep.allCases, id: \.self) { step in
-                            OnboardingView(model: GalleryOnboarding.model(step, monitor: model))
+                            OnboardingView(model: GalleryOnboarding.model(step))
                                 .frame(
                                     width: WholeMetrics.onboardingWindow.width,
                                     height: WholeMetrics.onboardingWindow.height
@@ -1456,11 +1460,10 @@
 
     /// Onboarding models on each page, with access denied (granted on "You're set").
     private enum GalleryOnboarding {
-        static func model(_ step: OnboardingStep, monitor: MonitorModel) -> OnboardingModel {
+        static func model(_ step: OnboardingStep) -> OnboardingModel {
             var flow = OnboardingFlow(startingAt: step)
             flow.update(FullDiskAccessReport(fullDiskAccess: step == .done ? .granted : .denied, roots: []))
-            return OnboardingModel(
-                flow: flow, capture: capture, monitor: monitor, network: GalleryNetwork.model, awake: GalleryAwake.off)
+            return OnboardingModel(flow: flow, capture: capture)
         }
 
         /// Throwaway preferences: the shortcut is never registered.
@@ -1471,13 +1474,13 @@
 
         /// One model whose buttons move it, made once: Get Started, Back, Skip for Now and Continue go between the pages
         /// (Allow does nothing here), and the last Continue goes back to the start.
-        static func live(monitor: MonitorModel) -> OnboardingModel {
+        static var live: OnboardingModel {
             if let liveModel { return liveModel }
-            let model = model(.welcome, monitor: monitor)
+            let model = model(.welcome)
             model.primary = { [weak model] in
                 guard let model else { return }
                 if model.flow.isLastStep {
-                    model.flow = self.model(.welcome, monitor: monitor).flow
+                    model.flow = self.model(.welcome).flow
                 } else {
                     _ = model.flow.advance()
                 }

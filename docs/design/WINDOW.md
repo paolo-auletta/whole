@@ -90,8 +90,7 @@ The window is for heavy tasks (VISION "Menu bar first"): the disk analyzer first
   - **Permissions** uses one card (`SettingsCard`) whose rows are split by hairlines inset to
     the rows' text; inside it a `SettingRow` drops its box and symbol (the group's title says what it's about): its
     name in the title style over a caption line, its control on the right, 16 pt in (`windowCardInset`, as the
-    appearance cards) and 12 pt above and below (scaled). The onboarding's rows have no box (`PlainRows`), with
-    symbols.
+    appearance cards) and 12 pt above and below (scaled).
   - **Agent access** (`AgentAccessRow`, `AgentAccess`), in Permissions and Agents: **Supervised** (`lock`, the default) or **Full
     access** (`lock.open`), set once. It picks the cleanup prompt that Disk and Agents copy, and the row's caption says what
     the agent will do. Choosing Full access opens `FullAccessDialog`, laid out as Apple's guidelines have an alert: a question,
@@ -399,32 +398,36 @@ pictures and rows, with our palette, SF Pro Rounded, and filled pills.
 - **Its own window,** not resizable, the standard window background with the traffic lights over a transparent title bar,
   movable by its background. It's 600 × 460 pt for the welcome, then grows around its center to 940 × 580 pt (back to
   it, it shrinks), one thing at a time: the page fades out, the empty window moves, the next page fades in. Every page
-  after the welcome has two sides: a 356 pt column on the window itself (the **page dots**, a title in the display style,
-  a sentence, secondary, its rows, and the buttons at the bottom) beside one 484 pt picture, 12 pt in from the window's
-  edges. The dots, the title and the buttons keep their places as the pages change. Nothing in the column sits in a
-  card: its rows are `SettingRow`s split by hairlines (`PlainRows`). **Back** is a secondary pill on the left; on the
+  after the welcome has two sides: a 356 pt column on the window itself (the **page dots**, a two-line
+  headline as the window's pages have (`OnboardingTitle`: what matters, then the rest in secondary), one card of short
+  rows, and the buttons at the bottom) beside one 484 pt picture, 12 pt in from the window's
+  edges. The dots, the title and the buttons keep their places as the pages change. There are no
+  sentences: a row is a symbol, a name and its control, 54 pt tall, in one borderless `SettingsCard`, and a permission's
+  hint is a few words (`briefHints`). **Back** is a secondary pill on the left; on the
   right, a quiet **Skip for Now** (on a permission's page until it's granted) and the **primary** pill with its arrow:
-  **Continue →**, **Finish →**.
-- **Welcome:** the app icon in its tile, "Welcome to Whole", a sentence on what it is and **Get Started →**, centered.
-- **Pick your tools:** Speed Test, Keep Awake and Quick Capture (`ToolChoices`), all on, a row and a switch each, beside
-  Settings ▸ Menu Bar's picture of the panel (`MenuBarIllustration`), which follows them. Quick Capture's row says it needs
-  Screen Recording. They're Settings' own preferences, applied at once.
-- **Copy text from anywhere** (only while Quick Capture is on): its shortcut with the recorder, and Screen Recording,
-  beside its three steps on one desktop. macOS tells a running app about that grant only after it reopens, so once Allow… is clicked the
-  row says to choose Quit & Reopen.
-- **See all of your storage:** Full Disk Access, with a picture of the folders macOS protects, locked until it's
-  granted and measured after. A partial grant names the folders Whole still can't read ("Whole still can't read Mail and
-  Safari.").
+  **Continue →**, **Open Whole →**.
+- **Welcome:** the app icon in its tile, "Welcome to Whole / Your Mac, one click away" and **Get Started →**, centered.
+- **Pick your tools / for the menu bar:** Speed Test, Keep Awake and Quick Capture (`ToolChoices`), all on, a switch
+  each: Settings' own preferences, applied at once. Beside them, the panel hangs from the ring (`MenuBarPreview`) with
+  the tools that are on. Pointing at a tool turns the headline into what it does ("Speed Test / measures your internet")
+  and shows its tab; for Quick Capture, which has no tab, the panel's Quick Capture button lights up. The panel's tabs
+  can be clicked. The rest of it is a picture with example readings, so a new Mac has something to show and nothing is
+  tested or held.
+- **Press ⌃⇧⌘O / to copy text** (only while Quick Capture is on; the headline has the current keys): its shortcut with the
+  recorder, and Screen Recording, beside its three steps on one desktop. macOS tells a running app about that grant only
+  after it reopens, so once Allow… is clicked the row says to choose Quit & Reopen.
+- **See everything / that fills your disk:** Full Disk Access, with a picture of the folders macOS protects, locked until
+  it's granted and measured after. A partial grant names the folders Whole still can't read ("Whole still can't read Mail
+  and Safari.").
 - **A permission's page:** Continue waits for the grant; when it comes, the row says "✓ Allowed" for a beat and the
   onboarding moves on by itself. Skip for Now goes on without it. A permission granted before the onboarding opened needs
   no page.
-- **Make it yours:** color scheme, corners and surface (`AppearanceChoices`), rows like the tools', with a small swatch
-  per choice in the switch's place, drawn as what it sets, and the chosen one's name or effect in the row's line. The
-  window and the panel beside them are the preview.
-- **You're set:** a row for the Mac's readings and one for each tool that's on. The picture shows the chosen row's tab on
-  the real panel, live, hanging from the ring, or Quick Capture's steps. It goes through the rows once by itself, 2.4 s
-  each, until one is clicked, and not under Reduce Motion. The panel takes no clicks or keys there. Finish closes the
-  window and opens the real popover.
+- **Make it yours / it changes as you pick:** color scheme, corners and surface (`AppearanceChoices`), a small swatch per
+  choice, drawn as what it sets. The window and the panel beside them are the preview.
+- **You're set / Whole is in your menu bar:** how to get back to it. In the picture a pointer goes to the ring and clicks
+  it, and the panel opens from it, its tabs there to click; under Reduce Motion it's simply open. The card has the three
+  things to remember: the ring, Quick Capture's keys (while it's on) and ⌘, for Settings. Open Whole closes the window
+  and opens the real popover.
 - **Allow opens System Settings on Full Disk Access with a guide over it:** a glass card on the bottom of Settings'
   list pane, 16 pt in from its right and bottom edges, or under or above the window when it's too small. "↑ Drag Whole into the Full Disk Access list above",
   a close button, and the app's tile, to drag into the list. It follows Settings' window, hides while Settings isn't in

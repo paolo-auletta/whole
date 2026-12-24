@@ -111,8 +111,6 @@ struct StatusPanelView: View {
     var section: Binding<PopoverSection> = .constant(.monitor)
     /// Visible tabs for an embedded picture of the panel.
     var headerItems = PopoverSection.allCases
-    /// Quick Capture, for a picture of the panel to leave it out of the footer while it's off.
-    var capture: QuickCapture?
     /// Whether it draws the chrome the popover's sections share itself: the header, the divider under the gauges and
     /// the footer. A picture of the panel does; in the popover, `PopoverView` draws them once for both sections, so
     /// they stay still while the sections switch (and the footer rides the panel's bottom edge).
@@ -597,7 +595,7 @@ struct StatusPanelView: View {
     }
 
     private var footer: some View {
-        PopoverFooter(capture: capture, onOpenWindow: onOpenWindow)
+        PopoverFooter(onOpenWindow: onOpenWindow)
     }
 
     nonisolated private struct DrawerMeasurement: Equatable, Sendable {
@@ -612,6 +610,8 @@ struct PopoverFooter: View {
     /// For its shortcut, in the tip; nil in a picture of the panel.
     var capture: QuickCapture?
     var onCapture: () -> Void = {}
+    /// Its button as under the pointer, in a picture of the panel.
+    var litCapture = false
     var onOpenWindow: (WindowSection) -> Void
 
     var body: some View {
@@ -637,7 +637,8 @@ struct PopoverFooter: View {
                         }
                         .font(WholeType.label)
                     }
-                    .buttonStyle(InlineButtonStyle(quiet: true))
+                    .buttonStyle(InlineButtonStyle(quiet: true, lit: litCapture))
+                    .wholeAnimation(WholeMotion.hover, value: litCapture)
                     .wholeTip("Copy text from the screen", keys: capture?.activeKeys ?? [])
                 }
             }

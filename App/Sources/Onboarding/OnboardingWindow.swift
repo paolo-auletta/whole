@@ -9,32 +9,21 @@ import WholeKit
 /// It opens on its own at the first launch, and at each launch until it's completed, on the page it reached (System
 /// Settings' "Quit & Reopen" after a grant; `OnboardingRecord`). While it's open it re-checks Full Disk Access with the
 /// shared `FullDiskAccessController`. When a permission is granted on its page, "Allowed" shows for a beat
-/// (`WholeMotion.grantBeat`) and it moves on. "You're set" has a live preview of the popover, which asks for the
-/// popover's own reads (`onPreview`) only while it's shown. That page's button completes the onboarding, closes the
-/// window and opens the menu bar panel (`onFinish`). Closing the window completes it too.
+/// (`WholeMotion.grantBeat`) and it moves on. The last page's button completes the onboarding, closes the window and
+/// opens the menu bar panel (`onFinish`). Closing the window completes it too.
 final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// Called once the window is on screen, for the Dock icon.
     var onShow: () -> Void = {}
     /// Called as the window closes.
     var onClose: () -> Void = {}
-    /// "You're set" is shown (true) or gone (false): the popover's on-open reads, counted with the popover's own.
-    var onPreview: (Bool) -> Void = { _ in }
     /// The last page's Continue, after the window has closed: open the menu bar panel.
     var onFinish: () -> Void = {}
 
     private let access: FullDiskAccessController
     private let capture: QuickCapture
-    private let monitor: MonitorModel
-    private let network: NetworkModel
-    private let awake: AwakeModel
     private let record: OnboardingRecord
     private var window: NSWindow?
     private var model: OnboardingModel?
-    private var previewing = false
-    /// The window is visible (not minimized, on another Space or covered). The preview asks for reads only while
-    /// "You're set" is the page (the flow's step, not the page view's appear and disappear, which overlap in a
-    /// transition) and the window is visible.
-    private var windowVisible = true
     private var beat: Task<Void, Never>?
     /// The window is changing size between the welcome and the other pages.
     private var crossing: Task<Void, Never>?
@@ -44,15 +33,9 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     var isOpen: Bool { window != nil }
 
-    init(
-        access: FullDiskAccessController, capture: QuickCapture, monitor: MonitorModel, network: NetworkModel,
-        awake: AwakeModel, record: OnboardingRecord
-    ) {
+    init(access: FullDiskAccessController, capture: QuickCapture, record: OnboardingRecord) {
         self.access = access
         self.capture = capture
-        self.monitor = monitor
-        self.network = network
-        self.awake = awake
         self.record = record
         super.init()
         terminationObserver = NotificationCenter.default.addObserver(
@@ -75,8 +58,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             var flow = OnboardingFlow(
                 startingAt: step, capturesText: capture.settings.enabled, screenRecording: capture.screenRecording)
             flow.update(access.report)
-            let model = OnboardingModel(
-                flow: flow, capture: capture, monitor: monitor, network: network, awake: awake)
+            let model = OnboardingModel(flow: flow, capture: capture)
             model.primary = { [weak self] in self?.primary() }
             model.back = { [weak self] in self?.back() }
             model.skip = { [weak self] in self?.skip() }
@@ -99,8 +81,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             window?.makeKeyAndOrderFront(nil)
             AppActivation.bringForward()
         }
-        if let window { windowVisible = window.occlusionState.contains(.visible) }
-        updatePreview()
         onShow()
     }
 
@@ -207,7 +187,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         record.markReached(step)
         if step != .fullDiskAccess { access.dismissGuide() }
         resize(for: step)
-        updatePreview()
     }
 
     private static func size(_ step: OnboardingStep) -> CGSize {
@@ -250,16 +229,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// The longest the menu bar panel waits for another app to come forward after the window closes.
     static let finishWait: TimeInterval = 0.6
 
-    private func updatePreview() {
-        setPreview(model?.flow.step == .done && windowVisible)
-    }
-
-    private func setPreview(_ shown: Bool) {
-        guard shown != previewing else { return }
-        previewing = shown
-        onPreview(shown)
-    }
-
     #if DEBUG
         /// `-WholeDebugGuide YES`: presses Allow as the window opens, flying from its center.
         func pressAllowForDebugging() {
@@ -274,12 +243,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     // MARK: NSWindowDelegate
 
-    func windowDidChangeOcclusionState(_ notification: Notification) {
-        guard let window else { return }
-        windowVisible = window.occlusionState.contains(.visible)
-        updatePreview()
-    }
-
     func windowWillClose(_ notification: Notification) {
         // Closing it is a way to finish; quitting isn't (it may be Settings' "Quit & Reopen").
         if !terminating { record.markCompleted() }
@@ -287,8 +250,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         beat = nil
         crossing?.cancel()
         crossing = nil
-        windowVisible = true
-        setPreview(false)
         access.removeReportHandler(for: self)
         access.viewerClosed()
         window?.delegate = nil

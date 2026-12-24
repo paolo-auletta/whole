@@ -49,7 +49,6 @@ numbers and the disk headline keep their proportions (`WholeType`):
 
 | Role | Weight | Size | Used for |
 |---|---|---|---|
-| Display | Semibold | 24 pt | Onboarding only: a page's title (`Pick your tools`) |
 | Value | Semibold | 19 pt | A gauge's percentage, free disk space |
 | Headline | Semibold | 17 pt | Window only: an empty section's title (`No Scan Yet`) |
 | Title | Semibold | 13 pt | Header and section titles, a notice's heading, a figure that leads its words (`2.8 GB purgeable`) |
@@ -296,10 +295,11 @@ feel, light/dark rendering and system Reduce Motion. No energy measurement is cl
   `Duration` for a wait.
 - **The onboarding's window** never moves with a page on it: two pages overlapping in a moving window read as a glitch.
   120 ms out, 360 ms for the empty window, then the next page in 220 ms.
-- **The onboarding hands over, never overlaps** (`AnyTransition.handover`): what leaves fades out in 100 ms, then what
-  arrives fades in over 240 ms, a page 10 pt into place from the side the user is going to. What's the same on both
-  sides stays still: the wallpaper under every picture, the panel's header and footer. The panel's height and the chosen
-  row's fill move with `WholeMotion.page` and `selection`, and its gauges are already full. The page dots' pill, the
+- **The onboarding hands over, never overlaps** (`WholeMotion.handOver`, `AnyTransition.onboardingPage`): what leaves fades out in 100 ms, then the
+  next page fades in over 240 ms, 10 pt into place from the side the user is going to. What's the same on both
+  sides stays still: the wallpaper under every picture, the panel's header and footer. The panel's height moves
+  with `WholeMotion.page`, and its gauges are already full. On "You're set" the pointer takes 0.7 s to the ring
+  (`WholeMotion.ringReach`) and the panel opens on its click. The page dots' pill, the
   buttons and their labels move with the page. Under Reduce Motion it's a plain 0.2 s cross-fade
   (`WholeMotion.crossfade`). A permission grant cross-fades its hint and Allow/"✓ Allowed" action together in place
   (`WholeMotion.swap`, 0.12 s, ease out), with no scale or layout spring. Its icon and title don't animate, though a hint that wrapped to two lines

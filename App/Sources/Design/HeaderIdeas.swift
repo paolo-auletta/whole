@@ -30,7 +30,7 @@ enum HeaderIdea: String, CaseIterable {
 
 /// A page's opening: what's true of it now, in one line.
 enum PageHead {
-    struct Words: Equatable {
+    struct Words: Hashable {
         /// What matters, then the words around it: `87.3 GB` `available of 494.4 GB`.
         var lead: String
         var rest: String

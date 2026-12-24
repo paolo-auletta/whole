@@ -10,14 +10,11 @@ import WholeKit
     var flow: OnboardingFlow
     /// Quick Capture, for its switch, its shortcut and Screen Recording.
     @ObservationIgnored let capture: QuickCapture
-    /// The popover's models, for the live preview on "You're set".
-    @ObservationIgnored let monitor: MonitorModel
-    @ObservationIgnored let network: NetworkModel
-    @ObservationIgnored let awake: AwakeModel
     /// Off while the window changes size between the welcome and the other pages, so only an empty window moves.
     var contentShown = true
-    /// What the preview on "You're set" shows.
-    var stop = TourStop.monitor
+    /// The tab the picture of the panel shows, and the tool under the pointer.
+    var section = PopoverSection.monitor
+    var pointed: ToolPage?
     @ObservationIgnored var primary: () -> Void = {}
     @ObservationIgnored var back: () -> Void = {}
     @ObservationIgnored var skip: () -> Void = {}
@@ -25,22 +22,16 @@ import WholeKit
     /// Screen Recording's state changed.
     @ObservationIgnored var recording: (ScreenRecordingAccess) -> Void = { _ in }
 
-    init(
-        flow: OnboardingFlow, capture: QuickCapture, monitor: MonitorModel, network: NetworkModel, awake: AwakeModel
-    ) {
+    init(flow: OnboardingFlow, capture: QuickCapture) {
         self.flow = flow
         self.capture = capture
-        self.monitor = monitor
-        self.network = network
-        self.awake = awake
     }
 }
 
 /// The onboarding: Welcome → Tools → Quick Capture → Full Disk Access → Appearance → You're set (only the pages
 /// needed; `OnboardingFlow`), in its own window. The welcome is a small centered page. The window then grows, and every
-/// other page has its words, its controls and the buttons in a column on the left, on the window itself, beside one
-/// picture as tall as the window. Words and pictures hand over (`AnyTransition.handover`), and the dots and the
-/// buttons stay where they are.
+/// other page is a headline (`OnboardingTitle`) over one card of short rows on the left, beside one picture as tall as
+/// the window. What leaves fades out before what's next fades in, and the dots and the buttons stay where they are.
 struct OnboardingView: View {
     let model: OnboardingModel
 
@@ -87,13 +78,7 @@ struct OnboardingView: View {
     private var welcome: some View {
         VStack(spacing: Self.gap) {
             AppIconTile(icon: NSApp.applicationIconImage)
-            TitleBlock(
-                title: "Welcome to Whole",
-                text:
-                    "Your Mac’s health, storage and a few handy tools, one click away in the menu bar. Setting it up takes a minute.",
-                centered: true
-            )
-            .frame(width: WholeMetrics.onboardingText)
+            OnboardingTitle(words: .init(lead: "Welcome to Whole", rest: "Your Mac, one click away"), centered: true)
             primaryButton(.welcome).padding(.top, WholeMetrics.boxGap)
         }
     }
@@ -120,7 +105,7 @@ struct OnboardingView: View {
                 AppearanceWallpaper().clipShape(theme.shape(.card))
                 picture(flow.step)
                     .id(pictured(flow.step))
-                    .transition(.handover(reduceMotion: reduceMotion))
+                    .transition(reduceMotion ? .opacity : WholeMotion.handOver)
             }
             // In place as the page opens: the gauges filling and the page arriving are two motions at once.
             .environment(\.fillsOnOpen, false)
@@ -131,63 +116,62 @@ struct OnboardingView: View {
 
     private func page(_ step: OnboardingStep) -> some View {
         VStack(alignment: .leading, spacing: Self.gap) {
-            switch step {
-            case .welcome: EmptyView()
-            case .tools:
-                TitleBlock(
-                    title: "Pick your tools",
-                    text:
-                        "Your Mac’s readings are always there. Add what you’ll use, and change it anytime in Settings."
-                )
-                ToolChoices(capture: model.capture)
-            case .quickCapture:
-                TitleBlock(
-                    title: "Copy text from anywhere",
-                    text:
-                        "Press the shortcut, drag over any text on your screen, and paste it. It works on videos and pictures too."
-                )
-                PlainRows {
+            OnboardingTitle(words: words(step))
+            SettingsCard {
+                switch step {
+                case .welcome: EmptyView()
+                case .tools: ToolChoices(model: model)
+                case .quickCapture:
                     CaptureShortcutRow(capture: model.capture)
                     ScreenRecordingRow(capture: model.capture)
+                case .fullDiskAccess: FullDiskAccessRow(status: model.flow.status) { model.allow() }
+                case .appearance: AppearanceChoices()
+                case .done:
+                    OnboardingRow(symbol: "menubar.rectangle", title: "Open Whole") {
+                        Image(nsImage: MenuBarIcon.image).renderingMode(.template)
+                            .frame(height: Keycap.size)
+                            .padding(.horizontal, Keycap.horizontalPadding)
+                            .background(theme.shape(.control).fill(WholeFill.selected))
+                            .accessibilityLabel("Click the ring in the menu bar")
+                    }
+                    if model.capture.settings.enabled {
+                        OnboardingRow(symbol: QuickCapture.symbol, title: "Copy text") {
+                            Keycap(model.capture.shortcutKeys)
+                        }
+                    }
+                    OnboardingRow(symbol: "gearshape", title: "Change anything") { Keycap(["⌘", ","]) }
                 }
-            case .fullDiskAccess:
-                TitleBlock(
-                    title: "See all of your storage",
-                    text:
-                        "macOS keeps some folders private. Full Disk Access lets Whole measure them too when it scans your disk."
-                )
-                PlainRows { FullDiskAccessRow(status: model.flow.status) { model.allow() } }
-            case .appearance:
-                TitleBlock(title: "Make it yours", text: "Whole changes as you choose.")
-                AppearanceChoices()
-            case .done:
-                TitleBlock(
-                    title: "You’re set", text: "Whole lives in your menu bar. Click its ring and everything’s there.")
-                TourRows(model: model)
             }
+            .environment(\.briefHints, true)
+            // No hairline around it, as the tool pages' cards.
+            .environment(\.isLayout, true)
         }
     }
 
-    /// Tools and Appearance show the same picture, which stays when they follow each other.
-    private func pictured(_ step: OnboardingStep) -> OnboardingStep { step == .appearance ? .tools : step }
+    private func words(_ step: OnboardingStep) -> PageHead.Words {
+        switch step {
+        case .welcome: .init(lead: "", rest: "")
+        case .tools:
+            model.pointed.map { .init(lead: $0.title, rest: $0.does) }
+                ?? .init(lead: "Pick your tools", rest: "for the menu bar")
+        case .quickCapture: .init(lead: "Press", rest: "to copy text", keys: model.capture.shortcutKeys)
+        case .fullDiskAccess: .init(lead: "See everything", rest: "that fills your disk")
+        case .appearance: .init(lead: "Make it yours", rest: "it changes as you pick")
+        case .done: .init(lead: "You’re set", rest: "Whole is in your menu bar")
+        }
+    }
+
+    /// The pages that show the panel share one picture, which stays as they follow each other.
+    private func pictured(_ step: OnboardingStep) -> OnboardingStep {
+        step == .appearance || step == .done ? .tools : step
+    }
 
     @ViewBuilder private func picture(_ step: OnboardingStep) -> some View {
         switch step {
         case .welcome: EmptyView()
-        case .tools, .appearance:
-            MenuBarIllustration(
-                preferences: .shared, capture: model.capture, maxScale: MenuBarPreview.illustrationScale)
+        case .tools, .appearance, .done: MenuBarPreview(model: model, opens: step == .done)
         case .quickCapture: QuickCaptureSteps(capture: model.capture, scene: true)
         case .fullDiskAccess: ProtectedFoldersPicture(measured: model.flow.status.isGranted)
-        case .done:
-            ZStack {
-                if model.stop == .capture {
-                    QuickCaptureSteps(capture: model.capture, scene: true).transition(.handover())
-                } else {
-                    MenuBarPreview(model: model).transition(.handover())
-                }
-            }
-            .wholeAnimation(WholeMotion.page, value: model.stop)
         }
     }
 
@@ -214,90 +198,122 @@ struct OnboardingView: View {
         switch step {
         case .welcome: "Get Started"
         case .tools, .quickCapture, .fullDiskAccess, .appearance: "Continue"
-        case .done: "Finish"
+        case .done: "Open Whole"
         }
     }
 }
 
-/// An onboarding page's title, in the display style, and its sentence under it, secondary.
-private struct TitleBlock: View {
-    let title: String
-    let text: String
+/// A page's headline, in the voice of the window's own (`PageHead`): what matters, then the rest under it, quieter. Two
+/// lines on every page, so what follows never moves.
+private struct OnboardingTitle: View {
+    let words: PageHead.Words
     var centered = false
 
-    /// Between the title and its sentence.
-    static let gap: CGFloat = 8
+    private static let line: CGFloat = 34
 
     var body: some View {
-        VStack(alignment: centered ? .center : .leading, spacing: Self.gap) {
-            Text(title).font(WholeType.display).accessibilityAddTraits(.isHeader)
-            Text(text)
-                .font(WholeType.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(centered ? .center : .leading)
-                .fixedSize(horizontal: false, vertical: true)
+        ZStack(alignment: centered ? .center : .leading) {
+            VStack(alignment: centered ? .center : .leading, spacing: 0) {
+                PageHead.Sentence(words: .init(lead: words.lead, rest: "", keys: words.keys))
+                    .frame(height: Self.line)
+                Text(words.rest).font(PageHead.font).foregroundStyle(.secondary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(height: Self.line)
+            }
+            .id(words)
+            .transition(WholeMotion.handOver)
         }
+        .animation(WholeMotion.swap, value: words)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// The three tools, a row and a switch each: the same preferences as Settings ▸ Menu Bar. The picture beside them
-/// follows.
+/// A row in an onboarding card: a symbol, a name and its control.
+private struct OnboardingRow<Control: View>: View {
+    let symbol: String
+    let title: String
+    @ViewBuilder let control: Control
+
+    var body: some View {
+        HStack(spacing: WholeMetrics.boxGap) {
+            Image(systemName: symbol).font(WholeType.headline).foregroundStyle(.secondary)
+                .frame(width: WholeMetrics.boxSymbol).accessibilityHidden(true)
+            Text(title).font(WholeType.title)
+            Spacer(minLength: WholeMetrics.boxGap)
+            control
+        }
+        .padding(.horizontal, WholeMetrics.windowCardInset)
+        .frame(height: SettingsGrid.onboardingRow)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// The three tools and a switch each: the same preferences as Settings ▸ Menu Bar. Pointing at one says what it does in
+/// the headline and shows it on the panel beside them.
 struct ToolChoices: View {
     @Bindable var preferences = MenuBarSettingsModel.shared
-    let capture: QuickCapture
+    let model: OnboardingModel
 
     var body: some View {
-        PlainRows {
-            row(
-                PopoverSection.network.symbol, "Speed Test", "Test your connection and see which apps use it.",
-                $preferences.popover.network)
-            row(
-                PopoverSection.awake.symbol, "Keep Awake", "Keep your Mac from sleeping, for as long as you choose.",
-                $preferences.popover.awake)
-            row(
-                QuickCapture.symbol, "Quick Capture", "Copy text from anywhere on the screen. Needs Screen Recording.",
-                Binding(get: { capture.settings.enabled }, set: capture.setEnabled))
-        }
+        row(.speed, PopoverSection.network.symbol, $preferences.popover.network)
+        row(.awake, PopoverSection.awake.symbol, $preferences.popover.awake)
+        row(
+            .capture, QuickCapture.symbol,
+            Binding(get: { model.capture.settings.enabled }, set: model.capture.setEnabled))
     }
 
-    private func row(_ symbol: String, _ title: String, _ detail: String, _ enabled: Binding<Bool>) -> some View {
-        SettingRow(symbol: symbol, title: title) {
-            Text(detail).foregroundStyle(.secondary)
-        } action: {
-            Toggle(title, isOn: enabled)
+    private func row(_ tool: ToolPage, _ symbol: String, _ enabled: Binding<Bool>) -> some View {
+        OnboardingRow(symbol: symbol, title: tool.title) {
+            Toggle(tool.title, isOn: enabled)
                 .toggleStyle(.switch).controlSize(.small).labelsHidden().clickPointer()
+                .accessibilityHint(tool.does)
+        }
+        .pointerOver { over in
+            if over {
+                model.pointed = tool
+                show(tool)
+            } else if model.pointed == tool {
+                model.pointed = nil
+            }
+        }
+        // Turned on under the pointer: its tab is there now.
+        .onChange(of: enabled.wrappedValue) { _, on in if on, model.pointed == tool { show(tool) } }
+    }
+
+    private func show(_ tool: ToolPage) {
+        switch tool {
+        case .speed: if preferences.popover.network { model.section = .network }
+        case .awake: if preferences.popover.awake { model.section = .awake }
+        case .capture: model.section = .monitor
         }
     }
 }
 
-/// Settings' three appearance choices as the tools' rows: what's chosen in the row's line, and a small swatch per
-/// choice in the switch's place, drawn as what it sets. The window and the picture beside them are the preview.
+/// Settings' three appearance choices, a small swatch per choice, drawn as what it sets. The window and the panel beside
+/// them are the preview.
 struct AppearanceChoices: View {
     var body: some View {
         @Bindable var appearance = WholeAppearance.shared
-        PlainRows {
-            row(
-                "circle.lefthalf.filled", "Color Scheme", appearance.mode.line, AppearanceMode.allCases, \.title,
-                $appearance.mode, shape: { _ in AppearanceSwatchGrid.disc }, swatch: ModeSwatch.init)
-            row(
-                "square.on.circle", "Corners", appearance.cornerStyle.line, CornerStyle.allCases, \.title,
-                $appearance.cornerStyle,
-                shape: { RoundedRectangle(cornerRadius: $0.swatchRadius, style: .continuous) },
-                swatch: { _ in WholeColors.track })
-            row(
-                "square.stack.3d.up", "Surface", appearance.surfaceStyle.line, SurfaceStyle.allCases, \.title,
-                $appearance.surfaceStyle, shape: { _ in AppearanceSwatchGrid.disc }, swatch: SurfaceSwatch.init)
-        }
+        row(
+            "circle.lefthalf.filled", "Color", AppearanceMode.allCases, \.title, $appearance.mode,
+            shape: { _ in AppearanceSwatchGrid.disc }, swatch: ModeSwatch.init)
+        row(
+            "square.on.circle", "Corners", CornerStyle.allCases, \.title, $appearance.cornerStyle,
+            shape: { RoundedRectangle(cornerRadius: $0.swatchRadius, style: .continuous) },
+            swatch: { _ in WholeColors.track })
+        row(
+            "square.stack.3d.up", "Surface", SurfaceStyle.allCases, \.title, $appearance.surfaceStyle,
+            shape: { _ in AppearanceSwatchGrid.disc }, swatch: SurfaceSwatch.init)
     }
 
     private func row<Value: Hashable, Swatch: View>(
-        _ symbol: String, _ title: String, _ line: String, _ values: [Value], _ name: @escaping (Value) -> String,
+        _ symbol: String, _ title: String, _ values: [Value], _ name: @escaping (Value) -> String,
         _ selection: Binding<Value>, shape: @escaping (Value) -> RoundedRectangle,
         swatch: @escaping (Value) -> Swatch
     ) -> some View {
-        SettingRow(symbol: symbol, title: title) {
-            Text(line).foregroundStyle(.secondary)
-        } action: {
+        OnboardingRow(symbol: symbol, title: title) {
             HStack(spacing: AppearanceSwatchGrid.gap) {
                 ForEach(values, id: \.self) { value in
                     AppearanceSwatch(
@@ -313,7 +329,7 @@ struct AppearanceChoices: View {
 }
 
 enum AppearanceSwatchGrid {
-    static let side: CGFloat = 32
+    static let side: CGFloat = 26
     /// Around a swatch, so white shows on white and dark on dark.
     static let edge = 0.16
     static let gap: CGFloat = 14
@@ -321,7 +337,7 @@ enum AppearanceSwatchGrid {
     static let ringGap: CGFloat = 2.5
     static let disc = RoundedRectangle(cornerRadius: side / 2, style: .circular)
     /// The pill on Surface's wallpaper.
-    static let pill: CGFloat = 16
+    static let pill: CGFloat = 14
 }
 
 /// One choice: its picture in its own shape, ringed when chosen, as Settings' appearance tiles.
@@ -392,34 +408,8 @@ private struct SurfaceSwatch: View {
     }
 }
 
-extension AppearanceMode {
-    fileprivate var line: String {
-        switch self {
-        case .system: "Follows your Mac."
-        case .light: "Always light."
-        case .dark: "Always dark."
-        }
-    }
-}
-
 extension CornerStyle {
-    fileprivate var line: String {
-        switch self {
-        case .squircle: "Squircle: soft and round."
-        case .geometric: "Geometric: crisp and square."
-        }
-    }
-
-    fileprivate var swatchRadius: CGFloat { self == .squircle ? 12 : 3 }
-}
-
-extension SurfaceStyle {
-    fileprivate var line: String {
-        switch self {
-        case .glass: "Liquid Glass: clear and bright."
-        case .classic: "Classic: solid and calm."
-        }
-    }
+    fileprivate var swatchRadius: CGFloat { self == .squircle ? 10 : 3 }
 }
 
 /// What Full Disk Access adds to a scan: the folders macOS protects, locked, then measured once access is there. The
@@ -479,153 +469,80 @@ struct ProtectedFoldersPicture: View {
     }
 }
 
-/// What "You're set" shows of Whole: a tab of the panel, or Quick Capture.
-enum TourStop: Hashable {
-    case monitor, network, awake, capture
-
-    /// The Mac's readings, then the tools that are on.
-    static func stops(_ tabs: [PopoverSection], capturing: Bool) -> [TourStop] {
-        tabs.map { tab in
-            switch tab {
-            case .monitor: .monitor
-            case .network: .network
-            case .awake: .awake
-            }
-        } + (capturing ? [.capture] : [])
-    }
-
-    var section: PopoverSection {
-        switch self {
-        case .monitor, .capture: .monitor
-        case .network: .network
-        case .awake: .awake
-        }
-    }
-
-    var symbol: String { self == .capture ? QuickCapture.symbol : section.symbol }
-}
-
-/// "You're set": what the user has now, a row each. The picture shows the chosen row's own panel. It goes through them
-/// once by itself, until a row is clicked.
-private struct TourRows: View {
-    @Environment(\.wholeTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hovered: TourStop?
-    @State private var picked = false
-    let model: OnboardingModel
-    var preferences = MenuBarSettingsModel.shared
-
-    private var stops: [TourStop] {
-        TourStop.stops(preferences.popover.sections, capturing: model.capture.settings.enabled)
-    }
-
-    /// The chosen row's fill, past the column's edge so its symbol stays on it.
-    private static let outset: CGFloat = 12
-
-    var body: some View {
-        VStack(spacing: WholeMetrics.rowGap) {
-            ForEach(stops, id: \.self) { stop in
-                Button {
-                    picked = true
-                    model.stop = stop
-                } label: {
-                    row(stop)
-                        .padding(.horizontal, Self.outset)
-                        .background {
-                            theme.shape(.card).fill(WholeFill.hover)
-                                .opacity(hovered == stop && model.stop != stop ? 1 : 0)
-                        }
-                        .contentShape(Rectangle())
-                }
-                .selectionBounds(stop)
-                .buttonStyle(.still)
-                .focusRing(theme.shape(.card))
-                .pointerOver { hovered = $0 ? stop : (hovered == stop ? nil : hovered) }
-                .accessibilityAddTraits(model.stop == stop ? .isSelected : [])
-            }
-        }
-        .slidingSelection(model.stop) { theme.shape(.card).fill(WholeFill.selected) }
-        .wholeAnimation(WholeMotion.hover, value: hovered)
-        .padding(.horizontal, -Self.outset)
-        .task(id: picked) {
-            guard !picked, !reduceMotion, !WholeMotion.isReduced else { return }
-            for stop in stops.dropFirst() + stops.prefix(1) {
-                do { try await Task.sleep(for: WholeMotion.tourStop) } catch { return }
-                model.stop = stop
-            }
-        }
-        .onDisappear { model.stop = .monitor }
-    }
-
-    private func row(_ stop: TourStop) -> some View {
-        SettingRow(symbol: stop.symbol, title: title(stop)) {
-            Text(detail(stop)).foregroundStyle(.secondary)
-        } action: {
-            if stop == .capture { Keycap(model.capture.shortcutKeys) }
-        }
-        .environment(\.inPlainRows, true)
-    }
-
-    private func title(_ stop: TourStop) -> String {
-        switch stop {
-        case .monitor: "Your Mac"
-        case .network: "Speed Test"
-        case .awake: "Keep Awake"
-        case .capture: "Quick Capture"
-        }
-    }
-
-    private func detail(_ stop: TourStop) -> String {
-        switch stop {
-        case .monitor: "How it’s doing, and how much space is left."
-        case .network: "How fast your connection is right now."
-        case .awake: "No sleep for an hour, a night, or until you stop."
-        case .capture:
-            model.capture.screenRecording == .granted
-                ? "Copy text from any app." : "Asks for Screen Recording the first time."
-        }
-    }
-}
-
-/// Where Whole lives, shown rather than told: the top right of a screen, with Whole's ring in the menu bar,
-/// highlighted as when it's clicked, and the real panel hanging from it on the tour's tab, fed by the app's own models,
-/// with the tools the user turned on, in the look they chose. A live picture, not a control: it takes no clicks or keys.
+/// Where Whole lives, shown rather than told: the top right of a screen, with the ring in the menu bar and its panel
+/// hanging from it, with the tools that are on, in the chosen look. Its tabs work; the rest is a picture with example
+/// readings, so a new Mac has something to show. With `opens` ("You're set") a pointer clicks the ring first, and the
+/// panel opens from it.
 struct MenuBarPreview: View {
     @Environment(\.wholeTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Each tab's height, and the panel's: the last one known while a new tab is measured.
     @State private var tabHeights: [PopoverSection: CGFloat] = [:]
     @State private var heldHeight: CGFloat = 0
-    private var tabHeight: CGFloat { tabHeights[model.stop.section] ?? heldHeight }
     /// Each tab's first row, where the divider under it goes, as `PopoverView` draws it.
     @State private var firstRow: CGFloat = 0
-    let model: OnboardingModel
+    @State private var click = Click.done
+    @Bindable var model: OnboardingModel
+    var opens = false
     var preferences = MenuBarSettingsModel.shared
 
+    /// The pointer opening the panel. `done` is the panel open with no pointer, as on the other pages.
+    private enum Click { case waiting, aiming, pressed, open, done }
+
     static let barHeight: CGFloat = 24
-    /// The panel's size on the onboarding's tall pictures (`MenuBarIllustration` too).
-    static let illustrationScale: CGFloat = 1.2
+    /// The panel's size, and the pointer's.
+    private static let scale: CGFloat = 1.2
+    private static let pointerScale: CGFloat = 1.5
+    /// Where the pointer comes from, and where on the ring it clicks.
+    private static let pointerStart = CGSize(width: -190, height: 260)
+    private static let pointerEnd = CGSize(width: 12, height: 10)
     /// Around the ring in its highlight, as the menu bar draws a clicked item.
-    static let ringPadding = CGSize(width: 6, height: 2)
+    private static let ringPadding = CGSize(width: 6, height: 2)
     /// The strip and the panel over the wallpaper: enough of it shows for the glass, and the words stay readable.
-    static let opacity = 0.84
+    private static let opacity = 0.84
+
+    private var isOpen: Bool { click == .open || click == .done }
+    private var section: PopoverSection { preferences.popover.restored(model.section) }
+    private var tabHeight: CGFloat { tabHeights[section] ?? heldHeight }
 
     var body: some View {
         Color.clear
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .topTrailing) {
                 VStack(alignment: .trailing, spacing: PanelPlacement.gap) {
-                    strip
+                    strip.zIndex(1)
                     panel
-                        .scaleEffect(Self.illustrationScale, anchor: .topTrailing)
+                        .scaleEffect(Self.scale, anchor: .topTrailing)
                         .padding(.trailing, PanelPlacement.screenMargin)
+                        .opacity(isOpen ? 1 : 0)
+                        .wholeAnimation(WholeMotion.swap, value: isOpen)
                 }
             }
             .background { AppearanceWallpaper() }
             .clipShape(theme.shape(.card))
-            .allowsHitTesting(false)
             .environment(\.isPanelPicture, true)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Whole’s menu bar panel")
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Whole’s menu bar panel, with example readings")
+            .task(id: opens) { await openFromRing() }
+    }
+
+    private func openFromRing() async {
+        guard opens, !reduceMotion, !WholeMotion.isReduced else {
+            click = .done
+            return
+        }
+        model.section = .monitor
+        click = .waiting
+        do {
+            try await Task.sleep(for: WholeMotion.ringWait)
+            click = .aiming
+            try await Task.sleep(for: WholeMotion.ringReachWait)
+            click = .pressed
+            try await Task.sleep(for: WholeMotion.ringPress)
+            click = .open
+            try await Task.sleep(for: WholeMotion.ringLeave)
+            click = .done
+        } catch { return }
     }
 
     private var strip: some View {
@@ -636,7 +553,12 @@ struct MenuBarPreview: View {
                 .foregroundStyle(.primary)
                 .padding(.horizontal, Self.ringPadding.width)
                 .padding(.vertical, Self.ringPadding.height)
-                .background(Capsule().fill(WholeFill.selected))
+                .background {
+                    Capsule().fill(WholeFill.selected)
+                        .opacity(isOpen || click == .pressed ? 1 : 0)
+                        .wholeAnimation(WholeMotion.hover, value: click)
+                }
+                .overlay(alignment: .topLeading) { pointer }
             HStack(spacing: MenuBarMetrics.chipGap) {
                 ForEach(MenuBarSettingsGrid.wideExtras, id: \.self) { Image(systemName: $0) }
                 Text("9:41").monospacedDigit()
@@ -648,13 +570,25 @@ struct MenuBarPreview: View {
         .frame(height: MenuBarSettingsGrid.stripHeight)
         .frame(maxWidth: .infinity)
         .background(WholeSurface.panel.opacity(Self.opacity))
+        .allowsHitTesting(false)
+    }
+
+    private var pointer: some View {
+        Image(nsImage: NSCursor.arrow.image)
+            .scaleEffect(Self.pointerScale * (click == .pressed ? WholeMotion.pressScale : 1), anchor: .topLeading)
+            .fixedSize()
+            .offset(click == .waiting ? Self.pointerStart : Self.pointerEnd)
+            .animation(click == .aiming ? WholeMotion.ringReach : nil, value: click)
+            .opacity(click == .done ? 0 : 1)
+            .animation(WholeMotion.swap, value: click == .done)
+            .accessibilityHidden(true)
     }
 
     private var panel: some View {
         let shape = theme.shape(.panel)
-        let section = model.stop.section
         return VStack(spacing: 0) {
-            PopoverHeader(section: .constant(section), items: preferences.popover.sections)
+            PopoverHeader(
+                section: Binding(get: { section }, set: { model.section = $0 }), items: preferences.popover.sections)
             Divider()
             // The panel grows and shrinks around its tabs, whose contents hand over in place, clipped to it.
             Color.clear
@@ -667,16 +601,19 @@ struct MenuBarPreview: View {
                                 if height > 0 { tabHeights[section] = height }
                             }
                             .id(section)
-                            .transition(.handover())
+                            .transition(WholeMotion.handOver)
                     }
                 }
                 .clipped()
-                .overlay(alignment: .top) { if firstRow > 0 { Divider().offset(y: firstRow) } }
+                .overlay(alignment: .top) { if section != .monitor, firstRow > 0 { Divider().offset(y: firstRow) } }
+                .allowsHitTesting(false)
             Divider()
-            PopoverFooter(capture: model.capture) { _ in }
+            PopoverFooter(capture: model.capture, litCapture: model.pointed == .capture) { _ in }
+                .allowsHitTesting(false)
         }
         .frame(width: PanelGrid.width)
         .fixedSize()
+        .environment(\.wholeTypeScale, WholeType.Scale(factor: 1))
         .onChange(of: tabHeight) { _, height in heldHeight = height }
         .background {
             shape.fill(WholeSurface.panel.opacity(Self.opacity))
@@ -685,30 +622,83 @@ struct MenuBarPreview: View {
                 .shadow(
                     color: WholeColors.shadow, radius: WholeMetrics.raisedShadowRadius, y: WholeMetrics.raisedShadowY)
         }
+        .wholeAnimation(WholeMotion.swap, value: section)
         // The footer, the background and the shadow move with the height, not only what's between them.
         .wholeAnimation(tabHeights.count > 1 ? WholeMotion.page : nil, value: tabHeight)
+        // A tool turned on or off: its tab comes or goes and the others make room.
+        .wholeAnimation(WholeMotion.page, value: preferences.popover.sections)
     }
 
     @ViewBuilder private func tab(_ section: PopoverSection) -> some View {
-        let measure: (CGFloat) -> Void = { if $0 > 0 { firstRow = $0 } }
         switch section {
-        case .monitor: StatusPanelView(model: model.monitor, showsChrome: false, onFirstRow: measure)
-        case .network: NetworkPanelView(model: model.monitor, network: model.network, onFirstRow: measure)
-        case .awake: AwakePanelView(awake: model.awake, onFirstRow: measure)
+        case .monitor: MenuBarSampleMonitor()
+        case .network:
+            NetworkPanelView(
+                model: PanelExample.monitor, network: PanelExample.network,
+                onFirstRow: { if $0 > 0 { firstRow = $0 } })
+        case .awake: AwakePanelView(awake: PanelExample.awake, onFirstRow: { if $0 > 0 { firstRow = $0 } })
         }
     }
+}
+
+/// Example readings for the panel's Network and Awake tabs, made once. Nothing here reads, tests or holds.
+private enum PanelExample {
+    static let network = NetworkModel(
+        pinned: .init(
+            last: .init(
+                testedAt: .now, durationMs: 15_800, downloadBitsPerSecond: 348_000_000,
+                uploadBitsPerSecond: 70_800_000, idleLatencyMs: 26, interface: nil)))
+
+    /// Two hours, 36 minutes in.
+    static let awake: AwakeModel = {
+        let start = Date.now - 36 * 60
+        return AwakeModel(
+            pinned: .init(
+                session: .init(startedAt: start, endsAt: start + 7200, duration: .minutes(120), lidClosed: false)),
+            duration: .minutes(120), lidClosed: false)
+    }()
+
+    /// Three minutes of traffic: a quiet line with a few downloads.
+    static let monitor: MonitorModel = {
+        let model = MonitorModel()
+        let step = Duration.seconds(3)
+        let count = 60
+        for index in 0..<count {
+            let x = Double(index)
+            func bump(_ center: Double, _ width: Double) -> Double { exp(-pow((x - center) / width, 2)) }
+            let time = ContinuousClock.now - step * (count - 1 - index)
+            let rate = NetworkRate(
+                download: 1e6 * (3 + sin(x / 2) + 46 * bump(16, 3) + 82 * bump(37, 4) + 30 * bump(51, 2.5)),
+                upload: 1e6 * (1 + 0.4 * sin(x / 3) + 9 * bump(24, 3) + 17 * bump(44, 3.5)))
+            guard
+                let ticket = model.state.beginTick(
+                    at: time, cadence: .init(focused: step, base: step), readCPU: { nil })
+            else { continue }
+            _ = model.state.finish(ticket, readings: .init(temperatures: nil, network: rate, measuredAt: time))
+        }
+        return model
+    }()
 }
 
 /// Full Disk Access as a `PermissionRow`, saying what's missing. Its symbol is the permission's (`symbol`, Privacy &
 /// Security's raised hand), never the drive: the Disk section has that, and a permission isn't a disk.
 struct FullDiskAccessRow: View {
+    @Environment(\.briefHints) private var brief
     let status: FullDiskAccessStatus
     let allow: () -> Void
 
     var body: some View {
         PermissionRow(
-            symbol: Self.symbol, title: "Full Disk Access", hint: Self.hint(status), granted: status.isGranted,
+            symbol: Self.symbol, title: "Full Disk Access", hint: hint, granted: status.isGranted,
             allow: allow)
+    }
+
+    private var hint: PermissionRow.Hint {
+        switch status {
+        case .denied where brief: .note("You turn it on in System Settings")
+        case .granted where brief: .note("Every folder counts")
+        default: Self.hint(status)
+        }
     }
 
     /// Full Disk Access's symbol wherever it's shown (the onboarding, Settings, the Gallery).

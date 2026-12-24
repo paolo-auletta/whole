@@ -706,6 +706,7 @@ struct QuickCaptureSettingsGroup: View {
 
 /// Quick Capture's shortcut and its recorder, on its page and in the onboarding.
 struct CaptureShortcutRow: View {
+    @Environment(\.briefHints) private var brief
     let capture: QuickCapture
 
     var body: some View {
@@ -737,7 +738,7 @@ struct CaptureShortcutRow: View {
         } else {
             Text(
                 capture.settings.enabled
-                    ? "Works in any app. Click to change it."
+                    ? brief ? "Click to change it" : "Works in any app. Click to change it."
                     : "Choose the shortcut to use when you turn Quick Capture on."
             )
             .foregroundStyle(.secondary)
@@ -749,6 +750,7 @@ struct ScreenRecordingRow: View {
     let capture: QuickCapture
     /// Allow… was clicked. macOS tells a running app about the grant only after it reopens.
     @State private var asked = false
+    @Environment(\.briefHints) private var brief
 
     var body: some View {
         PermissionRow(
@@ -766,6 +768,9 @@ struct ScreenRecordingRow: View {
 
     private var permissionHint: PermissionRow.Hint {
         switch capture.screenRecording {
+        case .granted where brief: .note("Ready to read text")
+        case .denied where brief:
+            asked ? .action("Turn it on, then Quit & Reopen") : .note("Nothing is recorded or kept")
         case .granted: .note("Lets \(AppIdentity.name) read the text you select. Nothing is recorded or kept.")
         case .denied where asked:
             .action("Turn on \(AppIdentity.name) in System Settings, then choose Quit & Reopen.")

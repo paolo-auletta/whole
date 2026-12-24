@@ -13,9 +13,6 @@ import WholeKit
 /// A weight is never set by hand: a style that needs another weight is a style of its own here (`emphasis`, `strong`,
 /// `chevron`).
 enum WholeType {
-    /// An onboarding page's title ("Pick your tools"; 24 pt, semibold). The onboarding only: it's the one
-    /// place a page leads with a sentence.
-    static let display = font(24, .semibold)
     /// The numbers a view is about: a gauge's percentage and the free disk space (19 pt, semibold).
     static let value = Scale().value
     /// The title of an empty section in a window (`ContentUnavailableView`'s, "No Scan Yet"; 17 pt, semibold). Window
@@ -81,7 +78,6 @@ enum WholeType {
 
     /// Every style, largest first, with a sample of what it sets, for the Gallery's Type page.
     static let catalog: [(name: String, font: Font, sample: String)] = [
-        ("display · 24 semibold", display, "Pick your tools"),
         ("value · 19 semibold", value, "35.8 GB"),
         ("headline · 17 semibold", headline, "No Scan Yet"),
         ("title · 13 semibold", title, "Alex’s MacBook Air · 2.8 GB"),
@@ -449,10 +445,9 @@ enum WholeMetrics {
     /// The onboarding window: small for the welcome, then wide, with a page's words and controls beside its picture.
     static let onboardingWelcome = CGSize(width: 600, height: 460)
     static let onboardingWindow = CGSize(width: 940, height: 580)
-    /// A page's column of words and controls, the welcome's sentence, and the picture, which sits `onboardingInset`
+    /// A page's column of words and controls, and the picture, which sits `onboardingInset`
     /// in from the window's edges.
     static let onboardingColumn: CGFloat = 356
-    static let onboardingText: CGFloat = 400
     static let onboardingPicture: CGFloat = 484
     static let onboardingInset: CGFloat = 12
     /// The traffic lights' center line, down from the window's top edge (measured on macOS 27: the lights are 14 pt
@@ -632,8 +627,8 @@ enum SettingsGrid {
     static let pickerGap: CGFloat = 20
     /// Inside a row, above and below its text.
     static let rowVertical: CGFloat = 12
-    /// The same in a row without a box (`PlainRows`).
-    static let plainRowVertical: CGFloat = 16
+    /// The onboarding's rows: a symbol, a name and a control.
+    static let onboardingRow: CGFloat = 54
 }
 
 /// Whole's colors: one set of hues, the system's a step softer (docs/design/README.md, "Color"). The gauges, the

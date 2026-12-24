@@ -36,9 +36,13 @@ These are kept so they aren't tried again without a reason:
 - **An onboarding that only asked for Full Disk Access:** nobody was told about the tools or the look, and Quick
   Capture asked for Screen Recording at its first use. The tools, their permission and the appearance have a page each.
 - **Cards and tiles in the onboarding** (a tall picture per tool, Settings' appearance cards at 560 pt): boxes inside
-  boxes, clumped, and nothing showed what a choice changed. The pages have plain rows beside one large picture that follows them.
+  boxes, clumped, and nothing showed what a choice changed. The pages have one card of short rows beside one large picture that follows them.
 - **Segmented controls for the look in the onboarding:** a form. Swatches show each choice as what it is.
-- **A last page of tips** ("Click the ring", "Open Settings"): generic. It shows what the user turned on, on the real panel.
+- **A last page of tips** ("Click the ring", "Open Settings"): generic.
+- **A last page touring the tools on the live panel:** a second Tools page, empty on a new Mac. It shows the one thing to
+  remember: a click on the ring opens the panel.
+- **A sentence under every onboarding title and row:** too much to read. The headline says it, and changes with the tool
+  under the pointer.
 - **Apple's blue default button and a plain cross-fade for the onboarding:** too stock. Its
   primary is a contrast pill with an arrow.
 - **Onboarding pages that blur over each other, in a window growing with them:** two pages readable at once. One leaves,

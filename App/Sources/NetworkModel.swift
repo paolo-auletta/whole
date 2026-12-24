@@ -10,7 +10,7 @@ import WholeKit
     @ObservationIgnored var onActivityChange: () -> Void = {}
     @ObservationIgnored let coordinator: SpeedTestCoordinator
     @ObservationIgnored private var listening: Task<Void, Never>?
-    /// A picture of one state (Debug: the Gallery, `-WholeDebugSpeedTest`): it never follows the coordinator, and
+    /// A picture of one state (the onboarding's; Debug: the Gallery, `-WholeDebugSpeedTest`): it never follows the coordinator, and
     /// Test speed and Stop do nothing, so no real test runs behind it.
     @ObservationIgnored private var pinned = false
 
@@ -24,14 +24,14 @@ import WholeKit
         }
     }
 
-    #if DEBUG
-        /// Shows `snapshot` and nothing else (`pinned`).
-        init(pinned snapshot: SpeedTestCoordinator.Snapshot) {
-            coordinator = SpeedTestCoordinator()
-            speedTest = snapshot
-            pinned = true
-        }
+    /// Shows `snapshot` and nothing else (`pinned`).
+    init(pinned snapshot: SpeedTestCoordinator.Snapshot) {
+        coordinator = SpeedTestCoordinator()
+        speedTest = snapshot
+        pinned = true
+    }
 
+    #if DEBUG
         /// Shows `snapshot` on a pinned model (the Gallery's `simulate`).
         func show(_ snapshot: SpeedTestCoordinator.Snapshot) {
             guard pinned, snapshot != speedTest else { return }
