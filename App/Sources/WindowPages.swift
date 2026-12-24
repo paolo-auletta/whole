@@ -16,16 +16,7 @@ struct SettingsSection: View {
         WindowScrollPage(title: WindowSection.settings.title) {
             VStack(alignment: .leading, spacing: typeScale.scaled(SettingsGrid.groupGap)) {
                 SettingsGroup("Appearance") {
-                    // Three cards, each with its title inside: what changes the whole window across the column, then
-                    // what changes the components' look, side by side.
-                    VStack(spacing: AppearanceGrid.gap) {
-                        AppearanceCard("Color Scheme") { AppearanceModePicker() }
-                        HStack(alignment: .top, spacing: AppearanceGrid.gap) {
-                            AppearanceCard("Corners") { CornerAppearancePicker() }
-                            AppearanceCard("Surface") { SurfaceAppearancePicker() }
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
+                    AppearanceCards()
                     SettingsCard { ReduceMotionRow() }
                 }
                 SettingsGroup("Menu Bar") {
@@ -387,29 +378,30 @@ struct QuickCaptureSteps: View {
     private var plays: Bool { capture.settings.enabled && !reduced && !WholeMotion.isReduced }
     private var stage: CaptureBeat { plays ? beat : .pasted }
     let capture: QuickCapture
+    /// The three steps on one tall desktop, top to bottom, without their lines (the onboarding's picture).
+    var scene = false
 
     var body: some View {
-        GuideStrip(enabled: capture.settings.enabled) {
-            GuideStep(1, title: "Press the shortcut") { CaptureStepKeys(keys: capture.shortcutKeys, stage: stage) }
-            GuideStep(2, title: "Drag over any text") { CaptureStepWindow(pasted: false, stage: stage) }
-            GuideStep(3, title: "Paste it anywhere") {
-                ZStack(alignment: .top) {
-                    CaptureStepWindow(pasted: true, stage: stage).padding(.top, CaptureStepGrid.pastedTop)
-                    HStack(spacing: CaptureStepGrid.toastGap) {
-                        Image(systemName: "doc.on.clipboard").foregroundStyle(.secondary)
-                        Text("Copied to the clipboard")
+        Group {
+            if scene {
+                GuidePicture(enabled: capture.settings.enabled, height: nil) {
+                    VStack(spacing: CaptureStepGrid.sceneGap) {
+                        CaptureStepKeys(keys: capture.shortcutKeys, stage: stage)
+                        CaptureStepWindow(pasted: false, stage: stage)
+                        pasted
                     }
-                    .font(WholeType.caption)
-                    .padding(.horizontal, CaptureStepGrid.toastPadding.width)
-                    .padding(.vertical, CaptureStepGrid.toastPadding.height)
-                    .wholeSurface(.panel, in: theme.shape(.control))
-                    .padding(.top, CaptureStepGrid.toastTop)
-                    .opacity(stage >= .copied ? 1 : 0)
-                    .offset(y: stage >= .copied ? 0 : -WholeMetrics.edgeInset)
-                    .wholeAnimation(plays ? WholeMotion.selection : nil, value: stage >= .copied)
+                    .scaleEffect(CaptureStepGrid.sceneScale)
                 }
-                .fixedSize()
-                .frame(height: typeScale.scaled(AppearanceGrid.tileHeight), alignment: .top)
+            } else {
+                GuideStrip(enabled: capture.settings.enabled) {
+                    GuideStep(1, title: "Press the shortcut") {
+                        CaptureStepKeys(keys: capture.shortcutKeys, stage: stage)
+                    }
+                    GuideStep(2, title: "Drag over any text") { CaptureStepWindow(pasted: false, stage: stage) }
+                    GuideStep(3, title: "Paste it anywhere") {
+                        pasted.frame(height: typeScale.scaled(AppearanceGrid.tileHeight), alignment: .top)
+                    }
+                }
             }
         }
         .accessibilityElement(children: .ignore)
@@ -424,6 +416,25 @@ struct QuickCaptureSteps: View {
         .accessibilityLabel("Press \(capture.shortcutDisplay), drag over any text, and paste it anywhere")
     }
 
+    /// The toast that confirms the copy, over the window it's pasted in.
+    private var pasted: some View {
+        ZStack(alignment: .top) {
+            CaptureStepWindow(pasted: true, stage: stage).padding(.top, CaptureStepGrid.pastedTop)
+            HStack(spacing: CaptureStepGrid.toastGap) {
+                Image(systemName: "doc.on.clipboard").foregroundStyle(.secondary)
+                Text("Copied to the clipboard")
+            }
+            .font(WholeType.caption)
+            .padding(.horizontal, CaptureStepGrid.toastPadding.width)
+            .padding(.vertical, CaptureStepGrid.toastPadding.height)
+            .wholeSurface(.panel, in: theme.shape(.control))
+            .padding(.top, CaptureStepGrid.toastTop)
+            .opacity(stage >= .copied ? 1 : 0)
+            .offset(y: stage >= .copied ? 0 : -WholeMetrics.edgeInset)
+            .wholeAnimation(plays ? WholeMotion.selection : nil, value: stage >= .copied)
+        }
+        .fixedSize()
+    }
 }
 
 extension EnvironmentValues {
@@ -442,9 +453,33 @@ struct GuideStrip<Content: View>: View {
     }
 }
 
+/// A picture on the guides' wallpaper, grayed while its tool is off.
+struct GuidePicture<Picture: View>: View {
+    @Environment(\.wholeTheme) private var theme
+    @Environment(\.wholeTypeScale) private var typeScale
+    var enabled = true
+    /// Nil fills the room it's given.
+    var height: CGFloat? = AppearanceGrid.tileHeight
+    @ViewBuilder let picture: Picture
+
+    var body: some View {
+        ZStack {
+            AppearanceWallpaper()
+            picture.allowsHitTesting(false).accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height.map(typeScale.scaled))
+        .clipShape(theme.shape(.card))
+        // Flatten the opaque windows against their wallpaper before dimming the whole tile.
+        .saturation(enabled ? 1 : 0)
+        .drawingGroup()
+        .opacity(enabled ? 1 : WholeOpacity.unpicked)
+        .wholeAnimation(WholeMotion.hover, value: enabled)
+    }
+}
+
 struct GuideStep<Picture: View>: View {
     @Environment(\.guideEnabled) private var enabled
-    @Environment(\.wholeTheme) private var theme
     @Environment(\.wholeTypeScale) private var typeScale
     let number: Int
     let title: String
@@ -458,18 +493,7 @@ struct GuideStep<Picture: View>: View {
 
     var body: some View {
         VStack(spacing: typeScale.scaled(AppearanceGrid.labelGap)) {
-            ZStack {
-                AppearanceWallpaper()
-                picture.allowsHitTesting(false).accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: typeScale.scaled(AppearanceGrid.tileHeight))
-            .clipShape(theme.shape(.card))
-            // Flatten the opaque windows against their wallpaper before dimming the whole tile.
-            .saturation(enabled ? 1 : 0)
-            .drawingGroup()
-            .opacity(enabled ? 1 : WholeOpacity.unpicked)
-            .wholeAnimation(WholeMotion.hover, value: enabled)
+            GuidePicture(enabled: enabled) { picture }
             Text("\(Text("\(number).").foregroundStyle(.secondary)) \(title)")
                 .font(AppearanceGrid.tileLabel(typeScale))
                 .lineLimit(1)
@@ -645,13 +669,7 @@ struct QuickCaptureSettingsGroup: View {
                     .controlSize(.small)
                     .labelsHidden()
                 }
-                SettingRow(symbol: "keyboard", title: "Shortcut") {
-                    shortcutHint
-                } action: {
-                    ShortcutRecorder(
-                        keys: capture.shortcutKeys, recording: capture.isRecording,
-                        held: capture.recordingHeld.symbols, toggle: capture.toggleRecording)
-                }
+                CaptureShortcutRow(capture: capture)
                 ScreenRecordingRow(capture: capture)
             }
             SettingsCard {
@@ -683,6 +701,22 @@ struct QuickCaptureSettingsGroup: View {
                 }
             }
         }
+    }
+}
+
+/// Quick Capture's shortcut and its recorder, on its page and in the onboarding.
+struct CaptureShortcutRow: View {
+    @Environment(\.inOnboardingCard) private var brief
+    let capture: QuickCapture
+
+    var body: some View {
+        SettingRow(symbol: "keyboard", title: "Shortcut") {
+            shortcutHint
+        } action: {
+            ShortcutRecorder(
+                keys: capture.shortcutKeys, recording: capture.isRecording,
+                held: capture.recordingHeld.symbols, toggle: capture.toggleRecording)
+        }
         .onDisappear(perform: capture.endRecording)
     }
 
@@ -704,23 +738,28 @@ struct QuickCaptureSettingsGroup: View {
         } else {
             Text(
                 capture.settings.enabled
-                    ? "Works in any app. Click to change it."
+                    ? brief ? "Click to change it" : "Works in any app. Click to change it."
                     : "Choose the shortcut to use when you turn Quick Capture on."
             )
             .foregroundStyle(.secondary)
         }
     }
-
 }
 
 struct ScreenRecordingRow: View {
     let capture: QuickCapture
+    /// Allow… was clicked. macOS tells a running app about the grant only after it reopens.
+    @State private var asked = false
+    @Environment(\.inOnboardingCard) private var brief
 
     var body: some View {
         PermissionRow(
             symbol: "rectangle.dashed.badge.record", title: "Screen Recording", hint: permissionHint,
-            granted: capture.screenRecording == .granted, allow: capture.requestPermission
-        )
+            granted: capture.screenRecording == .granted
+        ) {
+            asked = true
+            capture.requestPermission()
+        }
         .onAppear(perform: capture.refreshPermission)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             capture.refreshPermission()
@@ -729,7 +768,12 @@ struct ScreenRecordingRow: View {
 
     private var permissionHint: PermissionRow.Hint {
         switch capture.screenRecording {
+        case .granted where brief: .note("Ready to read text")
+        case .denied where brief:
+            asked ? .action("Turn it on, then Quit & Reopen") : .note("Nothing is recorded or kept")
         case .granted: .note("Lets \(AppIdentity.name) read the text you select. Nothing is recorded or kept.")
+        case .denied where asked:
+            .action("Turn on \(AppIdentity.name) in System Settings, then choose Quit & Reopen.")
         case .denied: .action("Needed to read the text you select. Nothing is recorded or kept.")
         case .unknown: .pending("Checking…")
         }

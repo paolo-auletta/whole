@@ -610,6 +610,8 @@ struct PopoverFooter: View {
     /// For its shortcut, in the tip; nil in a picture of the panel.
     var capture: QuickCapture?
     var onCapture: () -> Void = {}
+    /// Its button as under the pointer, in a picture of the panel.
+    var litCapture = false
     var onOpenWindow: (WindowSection) -> Void
 
     var body: some View {
@@ -635,7 +637,8 @@ struct PopoverFooter: View {
                         }
                         .font(WholeType.label)
                     }
-                    .buttonStyle(InlineButtonStyle(quiet: true))
+                    .buttonStyle(InlineButtonStyle(quiet: true, lit: litCapture))
+                    .wholeAnimation(WholeMotion.hover, value: litCapture)
                     .wholeTip("Copy text from the screen", keys: capture?.activeKeys ?? [])
                 }
             }

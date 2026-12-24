@@ -17,7 +17,7 @@ struct MenuBarItemIllustration: View {
     }
 }
 
-private enum MenuBarSettingsGrid {
+enum MenuBarSettingsGrid {
     static let stripHeight: CGFloat = 28
     static let stripOpacity = 0.84
     static let controlWidth: CGFloat = 240
@@ -256,11 +256,27 @@ struct MenuBarSettingsCard: View {
     }
 }
 
-/// No sampler, disk scan or activity clock. Onboarding still owns its live StatusPanelView.
+/// No sampler, disk scan or activity clock. The onboarding's panel is `MenuBarPreview`.
 private struct MenuBarSamplePanel: View {
     let items: [PopoverSection]
     let capture: QuickCapture
 
+    var body: some View {
+        VStack(spacing: 0) {
+            PopoverHeader(section: .constant(.monitor), items: items)
+            Divider()
+            MenuBarSampleMonitor()
+            Divider()
+            PopoverFooter(capture: capture) { _ in }
+        }
+        .frame(width: PanelGrid.width)
+        .fixedSize()
+        .environment(\.wholeTypeScale, WholeType.Scale(factor: 1))
+    }
+}
+
+/// The Monitor with example readings, without the panel's header and footer. The onboarding's panel shows it too.
+struct MenuBarSampleMonitor: View {
     private static let disk = DiskUsage(
         totalBytes: 512_000_000_000, availableBytes: 146_000_000_000, purgeableBytes: nil)
     private static let mix: DiskCategoryTotals = {
@@ -276,8 +292,6 @@ private struct MenuBarSamplePanel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PopoverHeader(section: .constant(.monitor), items: items)
-            Divider()
             HStack(spacing: PanelGrid.cardGap) {
                 gauge(.cpu, share: 0.24, temperature: 47)
                 gauge(.memory, share: 0.63)
@@ -299,12 +313,7 @@ private struct MenuBarSamplePanel: View {
             }
             .padding(.horizontal, PanelGrid.content)
             .padding(.bottom, PanelGrid.sectionPadding)
-            Divider()
-            PopoverFooter(capture: capture) { _ in }
         }
-        .frame(width: PanelGrid.width)
-        .fixedSize()
-        .environment(\.wholeTypeScale, WholeType.Scale(factor: 1))
     }
 
     private func gauge(_ metric: MonitorMetric, share: Double, temperature: Double? = nil) -> some View {

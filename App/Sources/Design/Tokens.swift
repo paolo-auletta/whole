@@ -13,9 +13,6 @@ import WholeKit
 /// A weight is never set by hand: a style that needs another weight is a style of its own here (`emphasis`, `strong`,
 /// `chevron`).
 enum WholeType {
-    /// An onboarding page's title ("Include protected folders?"; 24 pt, semibold). The onboarding only: it's the one
-    /// place a page leads with a sentence.
-    static let display = font(24, .semibold)
     /// The numbers a view is about: a gauge's percentage and the free disk space (19 pt, semibold).
     static let value = Scale().value
     /// The title of an empty section in a window (`ContentUnavailableView`'s, "No Scan Yet"; 17 pt, semibold). Window
@@ -81,7 +78,6 @@ enum WholeType {
 
     /// Every style, largest first, with a sample of what it sets, for the Gallery's Type page.
     static let catalog: [(name: String, font: Font, sample: String)] = [
-        ("display · 24 semibold", display, "Include protected folders?"),
         ("value · 19 semibold", value, "35.8 GB"),
         ("headline · 17 semibold", headline, "No Scan Yet"),
         ("title · 13 semibold", title, "Alex’s MacBook Air · 2.8 GB"),
@@ -446,10 +442,14 @@ enum WholeMetrics {
     static let barFade: CGFloat = barClearance + 36
     /// Between the bar's two pieces when one fills the room the other leaves.
     static let barGap: CGFloat = 10
-    /// The onboarding's column: its title, its sentence and its permission rows.
-    static let onboardingWidth: CGFloat = 420
-    /// The onboarding window: fixed, with room for the popover's preview on its last page.
-    static let onboardingWindow = CGSize(width: 560, height: 440)
+    /// The onboarding window: small for the welcome, then wide, with a page's words and controls beside its picture.
+    static let onboardingWelcome = CGSize(width: 600, height: 460)
+    static let onboardingWindow = CGSize(width: 940, height: 580)
+    /// A page's column of words and controls, and the picture, which sits `onboardingInset`
+    /// in from the window's edges.
+    static let onboardingColumn: CGFloat = 356
+    static let onboardingPicture: CGFloat = 484
+    static let onboardingInset: CGFloat = 12
     /// The traffic lights' center line, down from the window's top edge (measured on macOS 27: the lights are 14 pt
     /// buttons centered 26 pt down, with the title bar 66 pt tall over the empty unified toolbar, 32 pt without it).
     /// The line a window section's header is centered on, until the window measures it (`WindowState`). Not the title bar's height: that's the top safe area, read from the window.
@@ -611,6 +611,9 @@ enum CaptureStepGrid {
     static let toastPadding = CGSize(width: 10, height: 5)
     /// From the tile's top to the window under the toast, which runs off the tile's bottom.
     static let pastedTop: CGFloat = 46
+    /// The three steps on one desktop: how much larger, and between two of them.
+    static let sceneScale: CGFloat = 1.65
+    static let sceneGap: CGFloat = 26
 }
 
 /// Settings' page (`SettingsSection`): one column of groups, each a title over a card whose
@@ -624,6 +627,9 @@ enum SettingsGrid {
     static let pickerGap: CGFloat = 20
     /// Inside a row, above and below its text.
     static let rowVertical: CGFloat = 12
+    /// The onboarding's rows: a symbol, a name and a control.
+    static let onboardingRow: CGFloat = 54
+    static let onboardingCardGap: CGFloat = 8
 }
 
 /// Whole's colors: one set of hues, the system's a step softer (docs/design/README.md, "Color"). The gauges, the

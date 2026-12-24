@@ -120,8 +120,11 @@ enum WholeMotion {
     static var cleaning: Animation? { isReduced || ReduceMotion.isOn ? nil : Animation.easeInOut(duration: 1.2) }
     /// A toast appearing and going (`Toast`).
     static let toast = Animation.easeOut(duration: 0.2)
-    /// The onboarding's page changing (`PageTransition`): the old page blurs and fades out as the new one comes in over
-    /// it, and the page dots' pill and the buttons' labels move with it (a grant's "Allowed" cross-fades in `swap`). A critically damped
+    /// An onboarding page leaving, then the next one arriving, a moment after it's gone, and how far it comes from.
+    static let pageOut = Animation.easeOut(duration: 0.1)
+    static let pageIn = Animation.easeOut(duration: 0.24).delay(0.09)
+    static let pageShift: CGFloat = 10
+    /// The onboarding's page changing (`AnyTransition.onboardingPage`): the page dots' pill and the buttons' labels move with it (a grant's "Allowed" cross-fades in `swap`). A critically damped
     /// spring.
     static var page: Animation { isReduced ? shortReveal : Animation.smooth(duration: 0.35) }
     /// A piece of the window's bar growing and shrinking (`WindowBarPiece`), with the least of a settle at the end, and
@@ -207,6 +210,21 @@ enum WholeMotion {
     static let barResult = Duration.seconds(2.6)
     /// How long "Allowed" shows on the Full Disk Access page before the onboarding moves on by itself.
     static let grantBeat = Duration.seconds(1.2)
+    /// "You're set": the pointer waiting, going to the ring, and its click, before the panel opens.
+    static let ringWait = Duration.seconds(0.5)
+    static let ringReach = Animation.smooth(duration: 0.7)
+    static let ringReachWait = Duration.seconds(0.75)
+    static let ringPress = Duration.seconds(0.14)
+    static let ringLeave = Duration.seconds(0.9)
+    /// The onboarding's window changing size after the welcome and back to it, one thing at a time: the old page fades
+    /// out, the empty window moves, and the new page fades in as it settles.
+    static let windowContentOut = Animation.easeOut(duration: 0.12)
+    static let windowContentIn = Animation.easeOut(duration: 0.22)
+    static let windowGrow: TimeInterval = 0.36
+    static let windowGrowCurve: (Float, Float, Float, Float) = (0.4, 0, 0.1, 1)
+    /// From the fade out to the window moving, and from there to the new page.
+    static let windowGrowDelay = Duration.seconds(0.12)
+    static let windowContentDelay = Duration.seconds(0.28)
     /// How long the pointer rests on something before its tip shows (`wholeTip`), as a system tooltip waits.
     static let tipDelay = Duration.seconds(0.5)
     /// How long the capture's toast stays: text copied, then a short notice (no text found), then one with something

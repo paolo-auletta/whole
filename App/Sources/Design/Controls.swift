@@ -150,6 +150,9 @@ struct ShortcutButton: View {
         self.action = action
     }
 
+    /// In a picture of the panel the keycaps show and the keys do nothing.
+    @Environment(\.isPanelPicture) private var isPicture
+
     /// Between the name and its keycaps, and between two keycaps.
     static let keyGap: CGFloat = 6
 
@@ -164,7 +167,7 @@ struct ShortcutButton: View {
             .font(typeScale.label)
         }
         .buttonStyle(ShortcutButtonStyle())
-        .keyboardShortcut(shortcutEnabled && bindsShortcut ? shortcut : nil)
+        .keyboardShortcut(shortcutEnabled && bindsShortcut && !isPicture ? shortcut : nil)
         .accessibilityLabel(title)
     }
 
@@ -182,6 +185,11 @@ struct ShortcutButton: View {
             }
         return modifiers.filter { shortcut.modifiers.contains($0.0) }.map(\.1) + [key]
     }
+}
+
+extension EnvironmentValues {
+    /// Inside a picture of the menu bar panel (the onboarding's), which takes no keys.
+    @Entry var isPanelPicture = false
 }
 
 extension KeyEquivalent {
@@ -468,6 +476,8 @@ extension ButtonStyle where Self == PillButtonStyle {
 /// `WholeInk.disabled` with no fill (only Back, at the root: a quiet link is never disabled, it's text instead).
 struct InlineButtonStyle: ButtonStyle {
     var quiet = false
+    /// Drawn as under the pointer (the onboarding points out Quick Capture's button).
+    var lit = false
     /// Draws a circular pill (`circleSize` × `circleSize`) instead of a padded row-cornered rect, for compact
     /// icon-only inline actions.
     var circular = false
@@ -478,11 +488,12 @@ struct InlineButtonStyle: ButtonStyle {
     static let circleSize: CGFloat = 24
 
     func makeBody(configuration: Configuration) -> some View {
-        Inline(quiet: quiet, circular: circular, configuration: configuration).clickPointer()
+        Inline(quiet: quiet, lit: lit, circular: circular, configuration: configuration).clickPointer()
     }
 
     private struct Inline: View {
         let quiet: Bool
+        let lit: Bool
         let circular: Bool
         let configuration: Configuration
         @State private var hovered = false
@@ -490,7 +501,7 @@ struct InlineButtonStyle: ButtonStyle {
         @Environment(\.isEnabled) private var isEnabled
 
         var body: some View {
-            let state = WholeFill.State(hovered: hovered, pressed: configuration.isPressed, enabled: isEnabled)
+            let state = WholeFill.State(hovered: hovered || lit, pressed: configuration.isPressed, enabled: isEnabled)
             if circular {
                 let shape = theme.shape(.compactControl)
                 configuration.label
@@ -621,8 +632,7 @@ struct SectionSwitcher<Section: Hashable>: View {
 
     var body: some View {
         HStack(spacing: Self.gap) {
-            ForEach(items.indices, id: \.self) { index in
-                let item = items[index]
+            ForEach(Array(items.enumerated()), id: \.element.section) { index, item in
                 let selected = item.section == selection
                 Button {
                     selection = item.section

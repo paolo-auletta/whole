@@ -107,6 +107,22 @@ struct AppearanceCard<Content: View>: View {
     }
 }
 
+/// The three appearance choices, a card each with its title inside: what changes the whole window across the column,
+/// then what changes the components' look, side by side.
+struct AppearanceCards: View {
+    var body: some View {
+        VStack(spacing: AppearanceGrid.gap) {
+            AppearanceCard("Color Scheme") { AppearanceModePicker() }
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .top, spacing: AppearanceGrid.gap) {
+                AppearanceCard("Corners") { CornerAppearancePicker() }
+                AppearanceCard("Surface") { SurfaceAppearancePicker() }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// Light, dark or the system's (`AppearanceMode`): a small window on the wallpaper, System's split on the diagonal.
 struct AppearanceModePicker: View {
     var body: some View {

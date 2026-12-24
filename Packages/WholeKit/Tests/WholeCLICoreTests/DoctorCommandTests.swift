@@ -374,7 +374,7 @@ private func doctorReport(_ outcome: CLIOutcome) throws -> DoctorEnvelope.Data {
             arguments: ["doctor"], context: doctorContext(client: client, flavor: .release))
         #expect(outcome.exitCode == 0)
         #expect(outcome.stderr.isEmpty)
-        #expect(outcome.stdout.contains("App                OK       Whole 0.1.0"))
+        #expect(outcome.stdout.contains("App                OK       Whole \(Whole.version)"))
         #expect(
             outcome.stdout.contains(
                 "Full Disk Access   WARNING  Partially granted.\n                   → Allow Whole in System Settings"

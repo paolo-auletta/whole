@@ -13,7 +13,7 @@
         /// Whether the app was launched for the gallery (`-WholeDebugGallery light|dark`), for the main window alone
         /// (`-WholeDebugWindow light|dark`, with `-WholeDebugWindowSection agents|tools|settings` for another
         /// page, `-WholeDebugWindowSize 900x700` for a size that isn't saved), or for the onboarding window alone (`-WholeDebugOnboarding light|dark`,
-        /// with `-WholeDebugOnboardingStep fullDiskAccess|done` for a later page, `-WholeDebugAccess denied` to pin
+        /// with `-WholeDebugOnboardingStep tools|quickCapture|fullDiskAccess|appearance|done` for a later page, `-WholeDebugAccess denied` to pin
         /// the access it shows, `-WholeDebugGrantIn 3` to grant it later, `-WholeDebugGuide YES` to press Allow at
         /// once and `-WholeDebugOnboardingAdvance 2` to press the primary button every 2 s). Alone, the onboarding has
         /// no status item: `-WholeDebugOnboardingStep done` without `-WholeDebugOnboarding` opens it in the full app,
@@ -62,7 +62,7 @@
                 monitor: monitor)
             private let monitor = MonitorModel()
             private lazy var onboarding = OnboardingWindowController(
-                access: access, monitor: monitor, record: OnboardingRecord(defaults: AppDelegate.scratchDefaults()))
+                access: access, capture: capture, record: OnboardingRecord(defaults: AppDelegate.scratchDefaults()))
             private var dockIcon: DockIconController?
             private var menuBar: StatusItemController?
 
@@ -1324,13 +1324,29 @@
                 Specimen("AppIconTile") {
                     AppIconTile(icon: NSApp.applicationIconImage)
                 }
-                Specimen("PageDots: three pages and two, the pill on the current one") {
+                Specimen("PageDots: six pages and four, the pill on the current one") {
                     HStack(spacing: 40) {
-                        PageDots(count: 3, current: 0)
-                        PageDots(count: 3, current: 1)
-                        PageDots(count: 3, current: 2)
-                        PageDots(count: 2, current: 1)
+                        PageDots(count: 6, current: 0)
+                        PageDots(count: 6, current: 3)
+                        PageDots(count: 4, current: 1)
                     }
+                }
+                Specimen("ToolChoices · AppearanceChoices, in OnboardingCards") {
+                    VStack(spacing: 12) {
+                        OnboardingCards {
+                            ToolChoices(
+                                preferences: GalleryOnboarding.tools, model: GalleryOnboarding.model(.tools))
+                        }
+                        OnboardingCards { AppearanceChoices() }
+                    }
+                    .frame(width: WholeMetrics.onboardingColumn)
+                }
+                Specimen("ProtectedFoldersPicture: locked, measured") {
+                    HStack(spacing: 8) {
+                        ProtectedFoldersPicture(measured: false)
+                        ProtectedFoldersPicture(measured: true)
+                    }
+                    .frame(width: 2 * WholeMetrics.onboardingPicture, height: 260)
                 }
                 Specimen("Permission grant: hint and action fade together, click again to interrupt") {
                     PermissionGrantSpecimen()
@@ -1341,7 +1357,7 @@
                             FullDiskAccessRow(status: statuses[index].1) {}
                         }
                     }
-                    .frame(width: WholeMetrics.onboardingWidth)
+                    .frame(width: WholeMetrics.onboardingColumn)
                 }
                 Specimen("FullDiskAccessBanner (the Disk section): denied, partial") {
                     VStack(spacing: 8) {
@@ -1358,8 +1374,8 @@
                     .frame(width: GuideCard<EmptyView>.width)
                     .wholeSurface(.panel, in: .rect(cornerRadius: GuideCard<EmptyView>.radius))
                 }
-                Specimen("OnboardingView, live: its buttons move between the pages (PageTransition)") {
-                    OnboardingView(model: GalleryOnboarding.live(monitor: model))
+                Specimen("OnboardingView, live: its buttons move between the pages (onboardingPage)") {
+                    OnboardingView(model: GalleryOnboarding.live)
                         .frame(
                             width: WholeMetrics.onboardingWindow.width, height: WholeMetrics.onboardingWindow.height
                         )
@@ -1368,7 +1384,7 @@
                 Specimen("OnboardingView, each page at the window's size (still)") {
                     VStack(alignment: .leading, spacing: 20) {
                         ForEach(OnboardingStep.allCases, id: \.self) { step in
-                            OnboardingView(model: GalleryOnboarding.model(step, monitor: model))
+                            OnboardingView(model: GalleryOnboarding.model(step))
                                 .frame(
                                     width: WholeMetrics.onboardingWindow.width,
                                     height: WholeMetrics.onboardingWindow.height
@@ -1437,29 +1453,33 @@
                     .buttonStyle(.capsule(.secondary))
                 FullDiskAccessRow(status: granted ? .granted : .denied) { granted = true }
             }
-            .frame(width: WholeMetrics.onboardingWidth)
+            .frame(width: WholeMetrics.onboardingColumn)
         }
     }
 
     /// Onboarding models on each page, with access denied (granted on "You're set").
     private enum GalleryOnboarding {
-        static func model(_ step: OnboardingStep, monitor: MonitorModel) -> OnboardingModel {
+        static func model(_ step: OnboardingStep) -> OnboardingModel {
             var flow = OnboardingFlow(startingAt: step)
             flow.update(FullDiskAccessReport(fullDiskAccess: step == .done ? .granted : .denied, roots: []))
-            return OnboardingModel(flow: flow, monitor: monitor)
+            return OnboardingModel(flow: flow, capture: capture)
         }
+
+        /// Throwaway preferences: the shortcut is never registered.
+        static let capture = QuickCapture(defaults: AppDelegate.scratchDefaults(name: "dev.whole.debug.capture"))
+        static let tools = MenuBarSettingsModel(defaults: AppDelegate.scratchDefaults(name: "dev.whole.debug.tools"))
 
         private static var liveModel: OnboardingModel?
 
         /// One model whose buttons move it, made once: Get Started, Back, Skip for Now and Continue go between the pages
         /// (Allow does nothing here), and the last Continue goes back to the start.
-        static func live(monitor: MonitorModel) -> OnboardingModel {
+        static var live: OnboardingModel {
             if let liveModel { return liveModel }
-            let model = model(.welcome, monitor: monitor)
+            let model = model(.welcome)
             model.primary = { [weak model] in
                 guard let model else { return }
                 if model.flow.isLastStep {
-                    model.flow = self.model(.welcome, monitor: monitor).flow
+                    model.flow = self.model(.welcome).flow
                 } else {
                     _ = model.flow.advance()
                 }

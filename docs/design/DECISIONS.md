@@ -32,9 +32,22 @@ These are kept so they aren't tried again without a reason:
 - **Moving the glass into SwiftUI** to fix the expand animation: not needed. Pinning the content to the top at
   the panel's height fixed it.
 - **The onboarding inside the main window** (its sidebar hidden, at the main window's size): too big and empty for
-  three short pages. It has its own small window.
+  a few short pages. It has its own small window.
+- **An onboarding that only asked for Full Disk Access:** nobody was told about the tools or the look, and Quick
+  Capture asked for Screen Recording at its first use. The tools, their permission and the appearance have a page each.
+- **Cards and tiles in the onboarding** (a tall picture per tool, Settings' appearance cards at 560 pt): boxes inside
+  boxes, clumped, and nothing showed what a choice changed. The pages have short rows, a card each, beside one large picture that follows them.
+- **Segmented controls for the look in the onboarding:** a form. Swatches show each choice as what it is.
+- **A last page of tips** ("Click the ring", "Open Settings"): generic.
+- **A last page touring the tools on the live panel:** a second Tools page, empty on a new Mac. It shows the one thing to
+  remember: a click on the ring opens the panel.
+- **One card around all of an onboarding page's rows:** each row is a choice of its own, so each has its own card.
+- **A sentence under every onboarding title and row:** too much to read. The headline says it, and changes with the tool
+  under the pointer.
 - **Apple's blue default button and a plain cross-fade for the onboarding:** too stock. Its
-  primary is a contrast pill with an arrow, and pages blur as they move.
+  primary is a contrast pill with an arrow.
+- **Onboarding pages that blur over each other, in a window growing with them:** two pages readable at once. One leaves,
+  then the next arrives.
 - **A hero card for a window's state** (a lit gradient card, a glassy orb, a round glowing button): loud and not native. Empty sections are `ContentUnavailableView`; a scan shows its progress in place.
 - **A big tick ring as the scan's progress:** acceptable but disliked. The disk bar fills (`DiskSection.Scan`).
 - **A disk bar that stays used / purgeable / free after a scan** (the M3 decision, #35): a category split was put

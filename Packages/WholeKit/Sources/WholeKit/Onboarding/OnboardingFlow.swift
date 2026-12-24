@@ -1,14 +1,23 @@
 import Foundation
 
-/// A page of the onboarding window: only the steps that are actually needed (docs/design/README.md, "Onboarding").
+/// A page of the onboarding window, in order (docs/design/WINDOW.md, "Onboarding").
 public enum OnboardingStep: String, Sendable, Equatable, CaseIterable {
     /// What Whole is, in one sentence.
     case welcome
+    /// Which of the three tools (Speed Test, Keep Awake, Quick Capture) are on.
+    case tools
+    /// Quick Capture's shortcut and Screen Recording, the one permission a tool needs. Only while the tool is on.
+    case quickCapture
     /// Why Whole needs Full Disk Access, its state, and the button that opens System Settings.
     case fullDiskAccess
+    /// Light or dark, the corners and the surface.
+    case appearance
     /// "You're set": where Whole lives (the menu bar) and its popover, live. Its Continue ends the onboarding and opens
     /// the popover.
     case done
+
+    /// Whether the page asks for a permission, so it can be skipped.
+    public var asksPermission: Bool { self == .quickCapture || self == .fullDiskAccess }
 }
 
 /// What the Full Disk Access row says, from the latest `ProtectedRootsAccessProbe` report.
@@ -51,102 +60,128 @@ public enum FullDiskAccessStatus: Sendable, Equatable {
 }
 
 /// The onboarding's pages and where the user is in them. Pure state: the window shows it and the app feeds it each
-/// Full Disk Access report.
+/// permission's state and whether Quick Capture is on.
 ///
-/// Welcome → Full Disk Access → You're set. The Full Disk Access page is dropped when the first report already says
-/// `granted` while the user is still on the welcome, so a Mac that granted access earlier sees two pages. After that
-/// the pages never change, so the page dots don't jump while the user is on them.
+/// Welcome → Tools → Quick Capture → Full Disk Access → Appearance → You're set. Quick Capture's page is there while
+/// the tool is on. A permission granted before the onboarding opened needs no page. Granted later, its page stays, so
+/// the page dots don't jump while the user is on them.
 public struct OnboardingFlow: Sendable, Equatable {
-    public private(set) var steps: [OnboardingStep] = OnboardingStep.allCases
-    public private(set) var index = 0
+    public private(set) var step: OnboardingStep
     public private(set) var status: FullDiskAccessStatus = .checking
+    public private(set) var screenRecording: ScreenRecordingAccess
+    /// Whether the Quick Capture tool is on.
+    public var capturesText: Bool
     /// +1 after a move forward, -1 after a move back: the page transition's direction.
     public private(set) var direction = 1
-    /// Whether the pages are settled: after the first report, or once the user leaves the welcome.
+    /// The pages that aren't needed, as their permission was there from the start.
+    private var dropped: Set<OnboardingStep> = []
+    /// Whether the Full Disk Access page is settled: after the first report, or once the user leaves the welcome.
     private var settled = false
 
-    /// Starts on `step`: the welcome, or a later page when a relaunch picks the onboarding up again.
-    public init(startingAt step: OnboardingStep = .welcome) {
-        index = steps.firstIndex(of: step) ?? 0
-        settled = index > 0
+    /// Starts on `step`: the welcome, or a later page when a relaunch picks the onboarding up again, which keeps every
+    /// page.
+    public init(
+        startingAt step: OnboardingStep = .welcome, capturesText: Bool = true,
+        screenRecording: ScreenRecordingAccess = .denied
+    ) {
+        self.step = step
+        self.capturesText = capturesText
+        self.screenRecording = screenRecording
+        settled = step != .welcome
+        if step == .welcome, screenRecording == .granted { dropped.insert(.quickCapture) }
     }
 
-    public var step: OnboardingStep { steps[index] }
-    public var isLastStep: Bool { index == steps.count - 1 }
-    public var canGoBack: Bool { index > 0 }
-
-    /// Whether the primary button is enabled: on the Full Disk Access page once access is granted, or when Whole can't
-    /// tell (`unknown`: a home it doesn't probe, say), so it never holds the user there; always elsewhere.
-    public var canContinue: Bool {
-        step != .fullDiskAccess || status.isGranted || status == .unknown
+    /// The pages, the current one always among them.
+    public var steps: [OnboardingStep] {
+        OnboardingStep.allCases.filter { page in
+            page == step || !(dropped.contains(page) || page == .quickCapture && !capturesText)
+        }
     }
 
-    /// Whether the quiet "Not Now" shows: on the Full Disk Access page while access is known to be missing (or still
-    /// being checked).
-    public var canSkip: Bool { step == .fullDiskAccess && !status.isGranted && status != .unknown }
+    public var index: Int { steps.firstIndex(of: step) ?? 0 }
+    public var isLastStep: Bool { step == .done }
+    public var canGoBack: Bool { step != .welcome }
 
-    /// Takes a new report. Returns true when access has just become granted (it wasn't before): on the Full Disk Access
-    /// page, the app shows "Allowed" for a beat and then calls `advanceAfterGrant()`.
+    /// Whether the current page's permission is known to be missing, or still being checked. When Whole can't tell
+    /// (`unknown`), it never holds the user there.
+    private var waitsForPermission: Bool {
+        switch step {
+        case .quickCapture: screenRecording == .denied
+        case .fullDiskAccess: !status.isGranted && status != .unknown
+        case .welcome, .tools, .appearance, .done: false
+        }
+    }
+
+    /// Whether the primary button is enabled: on a permission's page once it's granted, or when Whole can't tell;
+    /// always elsewhere.
+    public var canContinue: Bool { !waitsForPermission }
+
+    /// Whether the quiet "Skip for Now" shows, in the primary button's place while it's disabled.
+    public var canSkip: Bool { waitsForPermission }
+
+    /// Takes a new Full Disk Access report. Returns true when access has just become granted (it wasn't before): on its
+    /// page, the app shows "Allowed" for a beat and then calls `advanceAfterGrant(on:)`.
     @discardableResult public mutating func update(_ report: FullDiskAccessReport?) -> Bool {
         let was = status
         status = FullDiskAccessStatus(report)
         if !settled, report != nil {
             settled = true
-            if status.isGranted, index == 0 { steps.removeAll { $0 == .fullDiskAccess } }
+            if status.isGranted { dropped.insert(.fullDiskAccess) }
         }
         return status.isGranted && !was.isGranted
+    }
+
+    /// Takes Screen Recording's state. Returns true when it has just been granted, as `update(_:)`.
+    @discardableResult public mutating func update(_ access: ScreenRecordingAccess) -> Bool {
+        let was = screenRecording
+        screenRecording = access
+        return access == .granted && was != .granted
     }
 
     /// Goes to the next page. Returns true when the user finished the last one.
     public mutating func advance() -> Bool {
         settled = true
-        guard !isLastStep else { return true }
-        index += 1
+        let steps = steps
+        guard let next = steps.firstIndex(of: step).map({ $0 + 1 }), next < steps.count else { return true }
+        step = steps[next]
         direction = 1
         return false
     }
 
     public mutating func back() {
-        guard index > 0 else { return }
-        index -= 1
+        let steps = steps
+        guard let index = steps.firstIndex(of: step), index > 0 else { return }
+        step = steps[index - 1]
         direction = -1
     }
 
-    /// "Not Now" on the Full Disk Access page: on to "You're set", which still says where Whole lives.
+    /// "Skip for Now" on a permission's page: on to the next one, without it.
     public mutating func skip() {
-        guard canSkip, let done = steps.firstIndex(of: .done) else { return }
-        settled = true
-        index = done
-        direction = 1
+        guard canSkip else { return }
+        _ = advance()
     }
 
-    /// After the grant's beat: on to "You're set", if the user is still on the Full Disk Access page and access is
-    /// still granted. Returns whether it moved.
-    @discardableResult public mutating func advanceAfterGrant() -> Bool {
-        guard step == .fullDiskAccess, status.isGranted else { return false }
-        return !advance()
+    /// After the grant's beat on `page`: on to the next one, if the user is still there and the permission is still
+    /// granted. Returns whether it moved.
+    @discardableResult public mutating func advanceAfterGrant(on page: OnboardingStep) -> Bool {
+        guard step == page, page.asksPermission, canContinue else { return false }
+        _ = advance()
+        return true
     }
 }
 
 /// What Whole remembers about the onboarding, in `UserDefaults`.
 ///
-/// The onboarding opens on its own at the first launch. It's completed only by the last page's Continue, by Not Now,
-/// or by closing its window; until then the page reached is remembered, with the time of the last thing the user did
-/// in it that can relaunch Whole: the click on Allow, or reaching "You're set" (System Settings offers "Quit & Reopen"
-/// after a grant, and the user may take it on either page). A launch within `resumeWindow` of that, with the
-/// onboarding not completed, opens it again: on "You're set" if access is granted by then, on Full Disk Access if not.
+/// The onboarding opens on its own at the first launch. The last page's Continue or closing its window completes it.
+/// Until then the page reached is remembered, and each launch opens it again there: granting a permission makes System
+/// Settings offer "Quit & Reopen", and a quit or an update may come in the middle too.
 public struct OnboardingRecord {
     public static let shownKey = "OnboardingShown"
     /// A launch argument (`-WholeLaunchedInBackground YES`) the CLI passes when it starts the app without activating
-    /// it: such a launch doesn't open the first-launch onboarding over whatever the user is doing.
+    /// it: such a launch doesn't open the onboarding over whatever the user is doing.
     public static let backgroundLaunchKey = "WholeLaunchedInBackground"
     public static let completedKey = "OnboardingCompleted"
     public static let stepKey = "OnboardingStep"
-    public static let activityAtKey = "OnboardingActivityAt"
-    /// Written by the first build, which marked the onboarding completed on a grant. Removed on every write.
-    static let legacyAllowedAtKey = "OnboardingAllowedAt"
-    /// How long after the last onboarding activity a relaunch picks the onboarding up again.
-    public static let resumeWindow: TimeInterval = 10 * 60
 
     private let defaults: UserDefaults
 
@@ -157,66 +192,28 @@ public struct OnboardingRecord {
     public var wasShown: Bool { defaults.bool(forKey: Self.shownKey) }
     public var isCompleted: Bool { defaults.bool(forKey: Self.completedKey) }
     public var step: OnboardingStep? { defaults.string(forKey: Self.stepKey).flatMap(OnboardingStep.init(rawValue:)) }
-    /// The last activity. A record from the first build has only its click on Allow (`legacyAllowedAtKey`), which counts
-    /// until the onboarding is completed or reaches a page here.
-    public var activityAt: Date? {
-        (defaults.object(forKey: Self.activityAtKey) ?? defaults.object(forKey: Self.legacyAllowedAtKey)) as? Date
+
+    /// The page the onboarding opens on now, or nil when it's been completed.
+    public var dueStep: OnboardingStep? {
+        guard wasShown else { return .welcome }
+        return isCompleted ? nil : step ?? .welcome
     }
 
-    /// Whether a launch now may resume the onboarding, so it's worth checking access before deciding
-    /// (`launchStep(access:now:)`).
-    public func mayResume(now: Date = Date()) -> Bool {
-        wasShown && !isCompleted && Self.isRecent(activityAt, now: now)
-    }
-
-    /// The page the onboarding window opens on at launch, or nil when launching doesn't open it. `access` is the
-    /// check made at launch; it matters only for a resume.
-    public func launchStep(access: FullDiskAccess?, now: Date = Date()) -> OnboardingStep? {
-        Self.launchStep(
-            shown: wasShown, completed: isCompleted, activityAt: activityAt, access: access, now: now)
-    }
-
-    public static func launchStep(
-        shown: Bool, completed: Bool, activityAt: Date?, access: FullDiskAccess?, now: Date
-    ) -> OnboardingStep? {
-        guard shown else { return .welcome }
-        guard !completed, isRecent(activityAt, now: now) else { return nil }
-        return access == .granted ? .done : .fullDiskAccess
-    }
-
-    static func isRecent(_ date: Date?, now: Date) -> Bool {
-        guard let date else { return false }
-        let elapsed = now.timeIntervalSince(date)
-        return elapsed >= 0 && elapsed < resumeWindow
-    }
-
-    public func markShown() {
+    /// The window opened on `step`.
+    public func markShown(on step: OnboardingStep) {
         defaults.set(true, forKey: Self.shownKey)
-    }
-
-    /// The user reached `step`. Reaching "You're set" counts as activity: Settings' "Quit & Reopen" may come next.
-    public func markReached(_ step: OnboardingStep, at date: Date = Date()) {
-        defaults.set(step.rawValue, forKey: Self.stepKey)
-        // Only new activity replaces the first build's Allow: going back to an earlier page keeps it.
-        guard step == .done else { return }
-        defaults.set(date, forKey: Self.activityAtKey)
-        defaults.removeObject(forKey: Self.legacyAllowedAtKey)
-    }
-
-    /// The click on Allow, which opens System Settings. It reopens a completed onboarding (Not Now, then Back and
-    /// Allow), so "Quit & Reopen" resumes it.
-    public func markAllowRequested(at date: Date = Date()) {
         defaults.removeObject(forKey: Self.completedKey)
-        defaults.set(OnboardingStep.fullDiskAccess.rawValue, forKey: Self.stepKey)
-        defaults.set(date, forKey: Self.activityAtKey)
-        defaults.removeObject(forKey: Self.legacyAllowedAtKey)
+        markReached(step)
     }
 
-    /// The last page's Continue, Not Now, or the window closed: nothing to resume.
+    /// The user reached `step`.
+    public func markReached(_ step: OnboardingStep) {
+        defaults.set(step.rawValue, forKey: Self.stepKey)
+    }
+
+    /// The last page's Continue, or the window closed: nothing to resume.
     public func markCompleted() {
         defaults.set(true, forKey: Self.completedKey)
         defaults.removeObject(forKey: Self.stepKey)
-        defaults.removeObject(forKey: Self.activityAtKey)
-        defaults.removeObject(forKey: Self.legacyAllowedAtKey)
     }
 }

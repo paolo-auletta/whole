@@ -90,8 +90,7 @@ The window is for heavy tasks (VISION "Menu bar first"): the disk analyzer first
   - **Permissions** uses one card (`SettingsCard`) whose rows are split by hairlines inset to
     the rows' text; inside it a `SettingRow` drops its box and symbol (the group's title says what it's about): its
     name in the title style over a caption line, its control on the right, 16 pt in (`windowCardInset`, as the
-    appearance cards) and 12 pt above and below (scaled). The onboarding keeps the boxed rows with
-    symbols.
+    appearance cards) and 12 pt above and below (scaled).
   - **Agent access** (`AgentAccessRow`, `AgentAccess`), in Permissions and Agents: **Supervised** (`lock`, the default) or **Full
     access** (`lock.open`), set once. It picks the cleanup prompt that Disk and Agents copy, and the row's caption says what
     the agent will do. Choosing Full access opens `FullAccessDialog`, laid out as Apple's guidelines have an alert: a question,
@@ -141,7 +140,7 @@ The window is for heavy tasks (VISION "Menu bar first"): the disk analyzer first
   stays above Rescan. After a stop it reads “Scan stopped” and the tip dates the last completed scan. The action explains the missing data on hover. Only a click opens the guide.
   The original window uses a banner below its header.
 - It's opened with the popover's Open Whole (⌘↩), a row of the disk drawer (at that folder), or by opening Whole again
-  while it runs (Spotlight, a launcher, Finder, the Dock): on the page it was last on, or the onboarding if that's open.
+  while it runs (Spotlight, a launcher, Finder, the Dock): on the page it was last on, or the onboarding until it's finished.
   The `whole` command never opens it. The Dock icon, the app menu and ⌘Tab come with it and go when
   it closes.
 
@@ -393,29 +392,50 @@ Markdown, a list whose text matches its Markdown, fallback without a button, and
 
 ### Onboarding
 
-Only the pages that are needed (#34), on Apple's controls with a little more character: our palette, SF Pro Rounded, the popover's glass, filled pills, and pages that blur
-as they move.
+What Whole does, what to turn on, what that needs, and how it looks, in that order. Built from the window's own
+pictures and rows, with our palette, SF Pro Rounded, and filled pills.
 
-- **Its own window,** 560 × 440 pt, not resizable, the standard window background with
-  the traffic lights over a transparent title bar, movable by its background. Each page is a centered 420 pt column:
-  a title in the display style and a sentence or two, secondary. The bottom bar, 24 pt from the edges: **Back** on the
-  left (a secondary pill), the **page dots** centered, and on the right a quiet **Skip for Now** (on the access page until
-  it's granted) and the **primary** pill with its arrow: **Get Started →**, **Continue →**.
-- **Welcome:** the app icon in its tile, "Welcome to Whole", one sentence on what it is.
-- **Full Disk Access:** "Include protected folders?" explains optional measurement of Mail, Messages and
-  Safari data, with a way to grant access later in Settings. A partial grant names the folders Whole still
-  can't read ("Whole still can't read Mail and Safari."). Continue waits for the grant; when it comes, the row says
-  "✓ Allowed" for a beat and the onboarding moves on by itself. The page is dropped when the first check already says
-  granted. Skip for Now goes on to You're set (it still says where Whole lives).
-- **You're set:** "Whole lives in your menu bar. Click its ring at the top right of your screen to open it.", and the
-  popover itself, live, hanging from a strip of menu bar under its ring, fading out at the bottom. Continue closes
-  the window and opens the real popover.
+- **Its own window,** not resizable, the standard window background with the traffic lights over a transparent title bar,
+  movable by its background. It's 600 × 460 pt for the welcome, then grows around its center to 940 × 580 pt (back to
+  it, it shrinks), one thing at a time: the page fades out, the empty window moves, the next page fades in. Every page
+  after the welcome has two sides: a 356 pt column on the window itself (the **page dots**, a two-line
+  headline as the window's pages have (`OnboardingTitle`: what matters, then the rest in secondary), short
+  rows, and the buttons at the bottom) beside one 484 pt picture, 12 pt in from the window's
+  edges. The dots, the title and the buttons keep their places as the pages change. There are no
+  sentences: a row is a symbol, a name and its control, 54 pt tall, each in its own borderless card, 8 pt apart (`OnboardingCards`), and a permission's
+  hint is a few words (`inOnboardingCard`). **Back** is a secondary pill on the left; on the
+  right, a quiet **Skip for Now** (on a permission's page until it's granted) and the **primary** pill with its arrow:
+  **Continue →**, **Open Whole →**.
+- **Welcome:** the app icon in its tile, "Welcome to Whole / Your Mac, one click away" and **Get Started →**, centered.
+- **Pick your tools / for the menu bar:** Speed Test, Keep Awake and Quick Capture (`ToolChoices`), all on, a switch
+  each: Settings' own preferences, applied at once. Beside them, the panel hangs from the ring (`MenuBarPreview`) with
+  the tools that are on. Pointing at a tool lights its card, turns the headline into what it does ("Speed Test / measures your internet")
+  and shows its tab; for Quick Capture, which has no tab, the panel's Quick Capture button lights up. The panel's tabs
+  can be clicked. The rest of it is a picture with example readings, so a new Mac has something to show and nothing is
+  tested or held.
+- **Press ⌃⇧⌘O / to copy text** (only while Quick Capture is on; the headline has the current keys): its shortcut with the
+  recorder, and Screen Recording, beside its three steps on one desktop. macOS tells a running app about that grant only
+  after it reopens, so once Allow… is clicked the row says to choose Quit & Reopen.
+- **See everything / that fills your disk:** Full Disk Access, with a picture of the folders macOS protects, locked until
+  it's granted and measured after. A partial grant names the folders Whole still can't read ("Whole still can't read Mail
+  and Safari.").
+- **A permission's page:** Continue waits for the grant; when it comes, the row says "✓ Allowed" for a beat and the
+  onboarding moves on by itself. Skip for Now goes on without it. A permission granted before the onboarding opened needs
+  no page.
+- **Make it yours / it changes as you pick:** color scheme, corners and surface (`AppearanceChoices`), a small swatch per
+  choice, drawn as what it sets. The window and the panel beside them are the preview.
+- **You're set / Whole is in your menu bar:** how to get back to it. In the picture a pointer goes to the ring and clicks
+  it, and the panel opens from it, its tabs there to click; under Reduce Motion it's simply open. The card has the three
+  things to remember: the ring, Quick Capture's keys (while it's on) and ⌘, for Settings. Open Whole closes the window
+  and opens the real popover.
 - **Allow opens System Settings on Full Disk Access with a guide over it:** a glass card on the bottom of Settings'
   list pane, 16 pt in from its right and bottom edges, or under or above the window when it's too small. "↑ Drag Whole into the Full Disk Access list above",
   a close button, and the app's tile, to drag into the list. It follows Settings' window, hides while Settings isn't in
   front or a sheet or a prompt covers it (so it never sits over a confirmation), stays where the user moves it, and
   goes when Settings closes. When access is granted it closes and the onboarding comes back in front.
-- **Quit & Reopen:** Settings offers to relaunch Whole after a grant. Whole comes back on You're set (or on the access
-  page if access still isn't there), in front, as long as it's within 10 minutes and the onboarding wasn't finished.
-- It opens on its own at the first launch only (a menu bar app has nothing else that says it started), and later
+- **Quit & Reopen:** Settings offers to relaunch Whole after a grant. Until the onboarding is finished, or its window
+  closed, each launch opens it again on the page it reached, so a grant, a quit or an update never loses it.
+- It opens on its own at the first launch only (a menu bar app has nothing else that says it started). When the
+  `whole` command starts Whole in the background first, it waits until the user opens Whole. `install.sh` starts it over
+  when there was no copy of Whole to update, even if Whole was on that Mac before; an update never does. Later,
   access is the Disk section's banner.

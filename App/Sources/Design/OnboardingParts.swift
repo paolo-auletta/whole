@@ -52,39 +52,15 @@ struct PageDots: View {
     }
 }
 
-/// How an onboarding page comes and goes: the old page fades out, blurring and shrinking a little,
-/// while the new one comes in over it from the side the user is going to, sharpening as it settles, so the two overlap
-/// for a moment. `WholeMotion.page` drives it; under Reduce Motion it's a plain cross-fade. The outgoing page doesn't
-/// move sideways: SwiftUI keeps the transition it had when it was last drawn, which doesn't know the new direction.
-struct PageTransition: ViewModifier {
-    /// 0 for the page in place, 1 for one fully in or out.
-    let amount: CGFloat
-    /// +1 when coming in going forward, -1 going back, 0 for the outgoing page.
-    let offset: CGFloat
-
-    static let blur: CGFloat = 8
-    static let scale: CGFloat = 0.97
-    static let shift: CGFloat = 18
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(1 - amount)
-            .blur(radius: Self.blur * amount)
-            .scaleEffect(1 - (1 - Self.scale) * amount)
-            .offset(x: Self.shift * offset * amount)
-    }
-}
-
 extension AnyTransition {
-    /// The onboarding's page transition, for a move in `direction` (+1 forward, -1 back).
+    /// The onboarding's page change, for a move in `direction` (+1 forward, -1 back): the old page fades out, then the
+    /// new one fades in, a few points into place from that side. The two are never readable at once.
     static func onboardingPage(direction: Int, reduceMotion: Bool) -> AnyTransition {
-        guard !reduceMotion else { return .opacity }
-        let sign = CGFloat(direction >= 0 ? 1 : -1)
+        guard !reduceMotion, !WholeMotion.isReduced else { return .opacity }
+        let shift = direction >= 0 ? WholeMotion.pageShift : -WholeMotion.pageShift
         return .asymmetric(
-            insertion: .modifier(
-                active: PageTransition(amount: 1, offset: sign), identity: PageTransition(amount: 0, offset: sign)),
-            removal: .modifier(
-                active: PageTransition(amount: 1, offset: 0), identity: PageTransition(amount: 0, offset: 0)))
+            insertion: .opacity.combined(with: .offset(x: shift)).animation(WholeMotion.pageIn),
+            removal: .opacity.animation(WholeMotion.pageOut))
     }
 }
 
@@ -160,6 +136,7 @@ struct SettingRow<Detail: View, Action: View>: View {
     @ViewBuilder var action: Action
 
     @Environment(\.inSettingsCard) private var inCard
+    @Environment(\.inOnboardingCard) private var onboarding
 
     var body: some View {
         let row = HStack(spacing: 0) {
@@ -182,7 +159,7 @@ struct SettingRow<Detail: View, Action: View>: View {
             action
         }
         Group {
-            if inCard {
+            if inCard || onboarding {
                 row
                     .padding(.horizontal, typeScale.scaled(WholeMetrics.windowCardInset))
                     .padding(.vertical, typeScale.scaled(SettingsGrid.rowVertical))
@@ -229,6 +206,9 @@ struct SettingsCard<Content: View>: View {
 }
 
 extension EnvironmentValues {
+    /// In a card of the onboarding (`OnboardingCards`), whose headline already says what a permission is for: a
+    /// `SettingRow` drops its box and keeps its symbol, and its hint is a few words.
+    @Entry var inOnboardingCard = false
     /// Inside a `SettingsCard`: a `SettingRow` drops its box and symbol.
     @Entry var inSettingsCard = false
 }

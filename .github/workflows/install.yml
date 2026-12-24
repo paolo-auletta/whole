@@ -40,6 +40,9 @@ jobs:
           ~/.local/bin/whole doctor --json || true
           test -f ~/.claude/skills/whole/SKILL.md
 
+      - name: The first open shows the onboarding
+        run: test "$(defaults read dev.whole.app OnboardingShown)" = 1
+
       - name: Keep Awake says the lid mode isn't there, and asks for nothing
         run: |
           ~/.local/bin/whole awake start --for 5m --lid-closed --json | tee awake.json
@@ -52,6 +55,20 @@ jobs:
           sleep 5
           ~/.local/bin/whole status --json > /dev/null
           test "$(pgrep -x Whole | wc -l)" -eq 1
+
+      - name: An update keeps the onboarding finished, a new install starts it again
+        run: |
+          pkill -x Whole
+          defaults write dev.whole.app OnboardingCompleted -bool true
+          cat install.sh | bash
+          sleep 5
+          test "$(defaults read dev.whole.app OnboardingCompleted)" = 1
+          pkill -x Whole
+          rm -rf /Applications/Whole.app
+          cat install.sh | bash
+          sleep 5
+          test "$(defaults read dev.whole.app OnboardingShown)" = 1
+          ! defaults read dev.whole.app OnboardingCompleted
 
       - name: A changed download is refused
         run: |

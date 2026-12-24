@@ -119,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let defaults = UserDefaults.standard
         #endif
         onboarding = OnboardingWindowController(
-            access: access, monitor: model, record: OnboardingRecord(defaults: defaults))
+            access: access, capture: capture, record: OnboardingRecord(defaults: defaults))
     }
 
     /// Takes the single-instance lock before any UI exists: a second copy exits here, before it can add a status item.
@@ -192,7 +192,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let dockIcon = DockIconController()
         mainWindow.onShow = { dockIcon.update() }
         onboarding.onShow = { dockIcon.update() }
-        onboarding.onPreview = { [weak self] shown in shown ? self?.detailOpened() : self?.detailClosed() }
         onboarding.onFinish = { [weak statusItem] in statusItem?.open() }
         access.onGranted = { [weak self] in
             guard let self else { return }
@@ -239,11 +238,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Whole opened again while it runs, from Spotlight, a launcher, Finder, `open` or its Dock icon: the window comes
-    /// forward, as the menu bar icon alone would look as if nothing happened. The onboarding first while it's open.
+    /// forward, as the menu bar icon alone would look as if nothing happened. The onboarding first until it's completed.
     /// Login and the `whole` command don't come through here (`WorkspaceLauncher` leaves a running app alone).
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         statusItem?.closePanel()
-        if onboarding.isOpen { onboarding.show() } else { mainWindow.show() }
+        if !onboarding.showIfDue() { mainWindow.show() }
         return false
     }
 
@@ -391,12 +390,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// A fresh install opens the onboarding (Whole is a menu bar app, so nothing else would say it started), unless the
-    /// CLI started it in the background, and a
-    /// relaunch soon after Allow or "You're set" (System Settings' "Quit & Reopen") picks it up again, on "You're set"
-    /// if access is granted by then, in front of Settings. Deciding a resume takes one access check first.
+    /// A fresh install opens the onboarding (Whole is a menu bar app, so nothing else would say it started), and so
+    /// does each launch until it's completed, on the page it reached: System Settings' "Quit & Reopen" after a grant.
     private func openOnboardingIfDue() {
-        let record = OnboardingRecord(defaults: .standard)
         #if DEBUG
             if let step = Self.debugOnboardingStep {
                 onboarding.show(at: step)
@@ -410,19 +406,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 return
             }
         #endif
-        // A launch the CLI started in the background never opens the onboarding over the user's work, first or
-        // resumed: it's left for the next launch the user (or login, or Settings' "Quit & Reopen") starts.
-        guard !UserDefaults.standard.bool(forKey: OnboardingRecord.backgroundLaunchKey) else { return }
-        if !record.wasShown { return onboarding.show(at: .welcome) }
-        // One launch time for both decisions: a slow check doesn't push a launch just inside the window out of it.
-        let launchedAt = Date()
-        guard record.mayResume(now: launchedAt) else { return }
-        let probe = accessProbe
-        Task { [weak self] in
-            let report = await probe.check()
-            guard let self, let step = record.launchStep(access: report.fullDiskAccess, now: launchedAt) else { return }
-            self.onboarding.show(at: step)
-        }
+        // A launch the CLI started in the background never opens it over the user's work: it's left for the next
+        // launch, or for when the user opens Whole (`applicationShouldHandleReopen`).
+        guard !StatusItemController.hidden, !UserDefaults.standard.bool(forKey: OnboardingRecord.backgroundLaunchKey)
+        else { return }
+        onboarding.showIfDue()
     }
 
     #if DEBUG

@@ -2,46 +2,40 @@ import AppKit
 import SwiftUI
 import WholeKit
 
-/// The onboarding's own window: small and fixed (`WholeMetrics.onboardingWindow`), with the traffic
-/// lights over a transparent title bar and the window movable by its background. It's a real window for the Dock icon,
+/// The onboarding's own window: small for the welcome (`WholeMetrics.onboardingWelcome`), then wide
+/// (`onboardingWindow`), with the traffic lights over a transparent title bar and the window movable by its background. It's a real window for the Dock icon,
 /// like the main one (`DockIconController`). Built when it opens and released when it closes.
 ///
-/// It opens on its own at the first launch, and again at launch to pick the onboarding up after System Settings'
-/// "Quit & Reopen" (`OnboardingRecord`). While it's open it re-checks Full Disk Access with the shared
-/// `FullDiskAccessController`. When access is granted on the Full Disk Access page, "Allowed" shows for a beat
-/// (`WholeMotion.grantBeat`) and it moves on to "You're set", whose live preview of the popover asks for the popover's
-/// own reads (`onPreview`) only while it's shown. That page's Continue completes the onboarding, closes the window and
-/// opens the menu bar panel (`onFinish`). Skip for Now and closing the window complete it too.
+/// It opens on its own at the first launch, and at each launch until it's completed, on the page it reached (System
+/// Settings' "Quit & Reopen" after a grant; `OnboardingRecord`). While it's open it re-checks Full Disk Access with the
+/// shared `FullDiskAccessController`. When a permission is granted on its page, "Allowed" shows for a beat
+/// (`WholeMotion.grantBeat`) and it moves on. The last page's button completes the onboarding, closes the window and
+/// opens the menu bar panel (`onFinish`). Closing the window completes it too.
 final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// Called once the window is on screen, for the Dock icon.
     var onShow: () -> Void = {}
     /// Called as the window closes.
     var onClose: () -> Void = {}
-    /// "You're set" is shown (true) or gone (false): the popover's on-open reads, counted with the popover's own.
-    var onPreview: (Bool) -> Void = { _ in }
     /// The last page's Continue, after the window has closed: open the menu bar panel.
     var onFinish: () -> Void = {}
 
     private let access: FullDiskAccessController
-    private let monitor: MonitorModel
+    private let capture: QuickCapture
     private let record: OnboardingRecord
     private var window: NSWindow?
     private var model: OnboardingModel?
-    private var previewing = false
-    /// The window is visible (not minimized, on another Space or covered). The preview asks for reads only while
-    /// "You're set" is the page (the flow's step, not the page view's appear and disappear, which overlap in a
-    /// transition) and the window is visible.
-    private var windowVisible = true
     private var beat: Task<Void, Never>?
+    /// The window is changing size between the welcome and the other pages.
+    private var crossing: Task<Void, Never>?
     /// Set as the app quits (Settings' "Quit & Reopen"): a window closed by quitting doesn't complete the onboarding.
     private var terminating = false
     private var terminationObserver: NSObjectProtocol?
 
     var isOpen: Bool { window != nil }
 
-    init(access: FullDiskAccessController, monitor: MonitorModel, record: OnboardingRecord) {
+    init(access: FullDiskAccessController, capture: QuickCapture, record: OnboardingRecord) {
         self.access = access
-        self.monitor = monitor
+        self.capture = capture
         self.record = record
         super.init()
         terminationObserver = NotificationCenter.default.addObserver(
@@ -49,28 +43,44 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         ) { [weak self] _ in MainActor.assumeIsolated { self?.terminating = true } }
     }
 
+    /// Brings the window forward, or opens it on the page it reached while the onboarding isn't completed. Returns
+    /// whether it's showing.
+    @discardableResult func showIfDue() -> Bool {
+        guard let step = isOpen ? .welcome : record.dueStep else { return false }
+        show(at: step)
+        return true
+    }
+
     /// Opens the window on `step`, or brings it forward if it's open.
     func show(at step: OnboardingStep = .welcome) {
         if window == nil {
-            var flow = OnboardingFlow(startingAt: step)
+            capture.refreshPermission()
+            var flow = OnboardingFlow(
+                startingAt: step, capturesText: capture.settings.enabled, screenRecording: capture.screenRecording)
             flow.update(access.report)
-            let model = OnboardingModel(flow: flow, monitor: monitor)
+            let model = OnboardingModel(flow: flow, capture: capture)
             model.primary = { [weak self] in self?.primary() }
             model.back = { [weak self] in self?.back() }
             model.skip = { [weak self] in self?.skip() }
             model.allow = { [weak self] in self?.allow() }
+            model.recording = { [weak self] access in self?.reported(access) }
             self.model = model
             window = makeWindow(model)
-            record.markShown()
-            // Opened straight on "You're set" (a resume after "Quit & Reopen"): arriving there is fresh activity.
-            if flow.step == .done { reached(.done) }
+            record.markShown(on: flow.step)
             access.addReportHandler(for: self) { [weak self] report in self?.reported(report) }
             access.viewerOpened()
         }
-        window?.makeKeyAndOrderFront(nil)
-        AppActivation.bringForward()
-        if let window { windowVisible = window.occlusionState.contains(.visible) }
-        updatePreview()
+        if StatusItemController.hidden, let window {
+            // Behind the desktop picture, as the hidden main window.
+            window.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopWindow)) - 1)
+            window.orderFrontRegardless()
+            #if DEBUG
+                DebugPointer.shared.run(in: window)
+            #endif
+        } else {
+            window?.makeKeyAndOrderFront(nil)
+            AppActivation.bringForward()
+        }
         onShow()
     }
 
@@ -91,7 +101,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
         window.collectionBehavior = [.fullScreenNone]
-        window.setContentSize(WholeMetrics.onboardingWindow)
+        window.setContentSize(Self.size(model.flow.step))
         window.standardWindowButton(.zoomButton)?.isEnabled = false
         // Named in the Window menu, Mission Control and ⌘Tab's window list.
         window.title = "Welcome to Whole"
@@ -104,49 +114,107 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     private func reported(_ report: FullDiskAccessReport) {
         guard let model else { return }
-        guard model.flow.update(report), model.flow.step == .fullDiskAccess else { return }
-        // "Allowed" for a beat, then on to "You're set".
+        if model.flow.update(report) { granted(on: .fullDiskAccess) }
+    }
+
+    private func reported(_ access: ScreenRecordingAccess) {
+        guard let model else { return }
+        if model.flow.update(access) { granted(on: .quickCapture) }
+    }
+
+    /// A permission was granted: on its page, "Allowed" for a beat, then on to the next one.
+    private func granted(on page: OnboardingStep) {
+        guard model?.flow.step == page else { return }
         beat?.cancel()
         beat = Task { [weak self] in
             guard (try? await Task.sleep(for: WholeMotion.grantBeat)) != nil, let self, let model = self.model else {
                 return
             }
-            if model.flow.advanceAfterGrant() { self.reached(model.flow.step) }
-            self.updatePreview()
+            if model.flow.advanceAfterGrant(on: page) { self.moved() }
         }
     }
 
     private func primary() {
-        guard let model else { return }
-        let leaving = model.flow.step
+        guard let model, crossing == nil else { return }
+        if model.flow.step == .welcome { return cross { _ = $0.advance() } }
         if model.flow.advance() { return finish() }
-        // Past Full Disk Access without a grant (Continue when access is unknown): the guide goes too.
-        if leaving == .fullDiskAccess { access.dismissGuide() }
-        reached(model.flow.step)
-        updatePreview()
+        moved()
     }
 
     private func back() {
-        model?.flow.back()
-        updatePreview()
+        guard let model, crossing == nil else { return }
+        if model.flow.index == 1 { return cross { $0.back() } }
+        model.flow.back()
+        moved()
     }
 
-    /// Skip for Now: the onboarding is complete, without access, and still shows "You're set".
+    /// Between the welcome and the wide pages, one thing at a time: the page fades out, the empty window changes size,
+    /// and the next page fades in as it settles.
+    private func cross(_ change: @escaping (inout OnboardingFlow) -> Void) {
+        guard let model else { return }
+        guard animates else {
+            change(&model.flow)
+            return moved()
+        }
+        model.contentShown = false
+        crossing = Task { [weak self] in
+            guard (try? await Task.sleep(for: WholeMotion.windowGrowDelay)) != nil, let self else { return }
+            change(&model.flow)
+            self.moved()
+            guard (try? await Task.sleep(for: WholeMotion.windowContentDelay)) != nil else { return }
+            model.contentShown = true
+            self.crossing = nil
+        }
+    }
+
+    private var animates: Bool {
+        !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && !WholeMotion.isReduced
+    }
+
+    /// Skip for Now: on without the permission.
     private func skip() {
-        record.markCompleted()
-        access.dismissGuide()
         model?.flow.skip()
-        updatePreview()
+        moved()
     }
 
     private func allow() {
-        record.markAllowRequested()
         access.requestAccess(flyingFrom: AppActivation.click(in: window))
     }
 
-    private func reached(_ step: OnboardingStep) {
-        guard !record.isCompleted else { return }
+    /// On another page: a relaunch comes back to it, and the guide over System Settings goes with its own.
+    private func moved() {
+        guard let step = model?.flow.step else { return }
         record.markReached(step)
+        if step != .fullDiskAccess { access.dismissGuide() }
+        resize(for: step)
+    }
+
+    private static func size(_ step: OnboardingStep) -> CGSize {
+        step == .welcome ? WholeMetrics.onboardingWelcome : WholeMetrics.onboardingWindow
+    }
+
+    /// Grows after the welcome, and shrinks back to it, around the window's center and inside its screen.
+    private func resize(for step: OnboardingStep) {
+        guard let window else { return }
+        let size = window.frameRect(forContentRect: CGRect(origin: .zero, size: Self.size(step))).size
+        guard size != window.frame.size else { return }
+        var frame = CGRect(
+            x: (window.frame.midX - size.width / 2).rounded(), y: (window.frame.midY - size.height / 2).rounded(),
+            width: size.width, height: size.height)
+        if let screen = window.screen?.visibleFrame {
+            frame.origin.x = max(screen.minX, min(frame.minX, screen.maxX - size.width))
+            frame.origin.y = max(screen.minY, min(frame.minY, screen.maxY - size.height))
+        }
+        guard animates else {
+            window.setFrame(frame, display: true)
+            return
+        }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = WholeMotion.windowGrow
+            let curve = WholeMotion.windowGrowCurve
+            context.timingFunction = CAMediaTimingFunction(controlPoints: curve.0, curve.1, curve.2, curve.3)
+            window.animator().setFrame(frame, display: true)
+        }
     }
 
     /// The last page's Continue: complete, close, and open the menu bar panel once the app has stepped back. Closing
@@ -161,20 +229,9 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// The longest the menu bar panel waits for another app to come forward after the window closes.
     static let finishWait: TimeInterval = 0.6
 
-    private func updatePreview() {
-        setPreview(model?.flow.step == .done && windowVisible)
-    }
-
-    private func setPreview(_ shown: Bool) {
-        guard shown != previewing else { return }
-        previewing = shown
-        onPreview(shown)
-    }
-
     #if DEBUG
         /// `-WholeDebugGuide YES`: presses Allow as the window opens, flying from its center.
         func pressAllowForDebugging() {
-            record.markAllowRequested()
             access.requestAccess(flyingFrom: window.map { NSPoint(x: $0.frame.midX, y: $0.frame.midY) })
         }
 
@@ -186,19 +243,13 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     // MARK: NSWindowDelegate
 
-    func windowDidChangeOcclusionState(_ notification: Notification) {
-        guard let window else { return }
-        windowVisible = window.occlusionState.contains(.visible)
-        updatePreview()
-    }
-
     func windowWillClose(_ notification: Notification) {
         // Closing it is a way to finish; quitting isn't (it may be Settings' "Quit & Reopen").
         if !terminating { record.markCompleted() }
         beat?.cancel()
         beat = nil
-        windowVisible = true
-        setPreview(false)
+        crossing?.cancel()
+        crossing = nil
         access.removeReportHandler(for: self)
         access.viewerClosed()
         window?.delegate = nil
