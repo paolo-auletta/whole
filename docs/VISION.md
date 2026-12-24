@@ -43,4 +43,4 @@ See [agent cleanup](CLI.md#agent-cleanup-workflow) and [the shipped rules](../Sk
 ## Distribution
 
 The personal installation uses a stable team signature. The [website](https://whole.paolo.sh/) demonstrates the app with sample data.
-A public app release still needs Developer ID signing, notarization and a distribution workflow. The intended release pipeline signs and notarizes a DMG, publishes a Sparkle appcast and updates the Homebrew cask from one tag. See [roadmap](ROADMAP.md) and [ideas](IDEAS.md).
+Public releases install with one command and are signed with Whole's own certificate, without a Developer ID or notarization ([how](STACK.md#public-releases)). The download leaves out the lid helper. A Homebrew tap may follow. See [roadmap](ROADMAP.md) and [ideas](IDEAS.md).

@@ -26,8 +26,21 @@
 Whole is a native menu bar app with a command-line tool. Both read the same running app, so you and your agent see the
 same numbers and go through the same safety checks.
 
-> **Early release.** There is no signed download yet: [build it from source](#build-from-source). The screenshots and
-> the website use sample data.
+## Install
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/paolo-auletta/whole/main/install.sh | bash
+```
+
+Needs a Mac with Apple silicon and macOS 26 or later. Run it again to update. [The script](install.sh) checks that the
+app was signed with Whole’s own certificate, installs it without `sudo`, and links the `whole` command and the agent
+skills. Whole then asks for the permissions it needs.
+
+> **Early release.** Whole isn’t notarized by Apple, so macOS blocks a copy downloaded with a browser: use the command
+> above. Staying awake with the lid closed isn’t in the download yet. The screenshots and the website use sample data.
+
+To uninstall, quit Whole, then delete `Whole.app` from Applications and `~/.local/bin/whole`. The skills are links named
+`whole…` in `~/.claude/skills` and `~/.agents/skills`.
 
 ## The toolkit
 
@@ -38,7 +51,7 @@ same numbers and go through the same safety checks.
 | **Network** | Live throughput, per-app traffic, sequential speed tests, Wi-Fi, DNS, VPN, proxy, firewall, and latency diagnosis |
 | **Disk** | Fast `getattrlistbulk` scans, persistent analysis, categories, protected-root handling, list and sunburst views |
 | **Quick Clean** | Permanently removes app and developer caches that are rebuilt when needed, from a reviewed list. Development builds only do a dry run |
-| **Keep Awake** | Timed or indefinite wakefulness, plus an optional lid-closed hold through a narrowly scoped privileged helper |
+| **Keep Awake** | Timed or indefinite wakefulness, plus an optional lid-closed hold through a narrowly scoped privileged helper (builds from source only, for now) |
 | **Quick Capture** | A configurable global shortcut that copies selected on-screen text with ScreenCaptureKit and Vision OCR |
 
 Heavy reads happen only when you open something, and a sensor that can’t be read shows as missing, never as zero.

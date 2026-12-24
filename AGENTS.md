@@ -21,6 +21,7 @@ make design-live  # compare production CSS with the native tokens
 make ci         # the full checks on a clean, unsigned checkout of HEAD
 make run        # build and launch Debug through LaunchServices
 make install    # signed Release to /Applications, CLI + skills links
+scripts/release.sh build    # the public download, maintainer only (docs/STACK.md, "Public releases")
 ```
 
 For installation, copy `Config/Signing.local.xcconfig.example` to `Config/Signing.local.xcconfig` and set a team.
@@ -144,6 +145,7 @@ session UI or workflows are retired.
   apps: each is its own revalidated target, asked once. Those that stay open are skipped, and a fresh plan follows the
   quits. Dry runs and `whole clean` quit nothing.
 - Permission probes must not prompt. Screen Recording and FDA are requested only for a deliberate user action.
+- `install.sh` refuses any app not signed with the pinned release certificate. Never change that fingerprint or weaken the check.
 - The root helper only manages the lid-closed hold via same-team XPC. Never add another root operation.
 - Don't commit signing files, credentials, private scan data, captured user text, or generated Xcode projects.
 

@@ -72,7 +72,7 @@ For `lidClosed.state`, use these meanings. `state: on` alone doesn't mean the Ma
 | `holding` | The Mac stays awake with the lid closed. |
 | `starting` | The helper hasn't answered yet. Don't promise the lid hold. Read `whole awake --json` once more after a few seconds; if still starting, say it isn't confirmed. |
 | `needs-approval` | The Mac still sleeps when the lid closes. Ask the user to allow Whole's helper in System Settings › General › Login Items & Extensions, then to open Whole's menu bar popover on its Awake tab, which retries the hold without restarting the run. Then read the state again; claim the lid hold only once it says `holding`. |
-| `unavailable` | Whole couldn't reach the lid helper. Don't promise the Mac will stay awake with the lid closed: tell the user to keep the lid open. Don't retry or reach for another tool. |
+| `unavailable` | Whole couldn't reach the lid helper, or this version of Whole doesn't include one. Don't promise the Mac will stay awake with the lid closed: tell the user to keep the lid open. Don't retry or reach for another tool. |
 | `low-battery` | On battery at or below 10%, Whole released the lid hold so the closed Mac can sleep. Tell the user to connect power; read the state again before claiming the hold resumed. |
 | `off` | No lid hold is active. Closing the lid can sleep the Mac. |
 | Anything else, null or missing | Treat it as unavailable: don't promise a lid hold, tell the user to keep the lid open, and don't retry. |

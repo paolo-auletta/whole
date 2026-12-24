@@ -79,14 +79,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let speedTest = SpeedTestCoordinator(store: .defaults(.standard))
         self.speedTest = speedTest
         network = NetworkModel(coordinator: speedTest)
-        let lidHelper = Bundle.main.bundleIdentifier.map { LidHelper(appBundleID: $0) }
+        let lidHelper = Bundle.main.bundleIdentifier.flatMap { LidHelper(appBundleID: $0) }
         let keepAwake = KeepAwakeCoordinator(lidHolder: lidHelper)
         lidHelper?.setOnHoldLost { [weak keepAwake] in Task { await keepAwake?.lidHoldLost() } }
         self.keepAwake = keepAwake
         #if DEBUG
-            awake = Self.debugAwake() ?? AwakeModel(coordinator: keepAwake)
+            awake = Self.debugAwake() ?? AwakeModel(coordinator: keepAwake, hasLidHelper: lidHelper != nil)
         #else
-            awake = AwakeModel(coordinator: keepAwake)
+            awake = AwakeModel(coordinator: keepAwake, hasLidHelper: lidHelper != nil)
         #endif
         let cleanPlans: CleanPlanService? = flavor.map { flavor in
             CleanPlanService(

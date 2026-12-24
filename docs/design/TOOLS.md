@@ -124,6 +124,7 @@ keeps it awake with the lid closed. One `KeepAwakeCoordinator` for the app, shar
     hours, so a habit shouldn't stop it.
 - **The lid row** (`SwitchRow`) has 10 pt above and below, with the icon, on the lists' 24 pt `IconTile`, and
   the switch on the content edges and 2 pt between the title and its caption. It shows `laptopcomputer`, **Stay awake with the lid closed**, and the system's small switch.
+  In a build without the lid helper (the public download) it's off and disabled, and the line is `Not in this version of Whole yet.`
   Remembered; while Keep awake runs it holds or lets go at once. Its line says what happens now: `Closing the lid
   sleeps the Mac.`, `Closing the lid sleeps the Mac until started.` (off, with the preference remembered), `Lid hold on. Display idle sleep blocked.`, `Battery at or below
   10%: lid sleeps Mac.`, `Whole’s helper couldn’t be reached.`, or, when the helper needs allowing, `Allow Whole in

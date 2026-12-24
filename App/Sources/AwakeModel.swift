@@ -16,6 +16,9 @@ import WholeKit
     /// Whether a start keeps the Mac awake with the lid closed too.
     private(set) var lidClosed: Bool
 
+    /// Whether this build ships a lid helper it can trust. Without one the lid choice is off and can't be turned on.
+    let hasLidHelper: Bool
+
     @ObservationIgnored let coordinator: KeepAwakeCoordinator
     @ObservationIgnored private var listening: Task<Void, Never>?
     @ObservationIgnored private let defaults: UserDefaults
@@ -41,12 +44,13 @@ import WholeKit
     private static let durationKey = "WholeAwakeDuration"
     private static let lidKey = "WholeAwakeLidClosed"
 
-    init(coordinator: KeepAwakeCoordinator, defaults: UserDefaults = .standard) {
+    init(coordinator: KeepAwakeCoordinator, hasLidHelper: Bool, defaults: UserDefaults = .standard) {
         self.coordinator = coordinator
+        self.hasLidHelper = hasLidHelper
         self.defaults = defaults
         presets = AwakePresets(saved: defaults.dictionary(forKey: Self.presetsKey) as? [String: [String]] ?? [:])
         duration = defaults.string(forKey: Self.durationKey).flatMap(AwakeDuration.init(token:)) ?? .standard
-        lidClosed = defaults.bool(forKey: Self.lidKey)
+        lidClosed = hasLidHelper && defaults.bool(forKey: Self.lidKey)
         listening = Task { [weak self] in
             for await snapshot in await coordinator.updates() {
                 guard let self else { return }
@@ -59,6 +63,7 @@ import WholeKit
         /// Shows `snapshot` and nothing else (`pinned`).
         init(pinned snapshot: KeepAwakeCoordinator.Snapshot, duration: AwakeDuration, lidClosed: Bool) {
             coordinator = KeepAwakeCoordinator(lidHolder: nil)
+            hasLidHelper = true
             defaults = UserDefaults(suiteName: "WholeDebugAwake") ?? .standard
             self.snapshot = snapshot
             self.duration = duration
@@ -135,6 +140,7 @@ import WholeKit
 
     /// Turns the lid choice on or off, for the running Keep awake too.
     func setLidClosed(_ lidClosed: Bool) {
+        guard hasLidHelper || !lidClosed else { return }
         guard lidClosed != activeLidClosed || lidClosed != self.lidClosed else { return }
         self.lidClosed = lidClosed
         defaults.set(lidClosed, forKey: Self.lidKey)
@@ -206,9 +212,15 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
     private var epoch = 0
     private var onHoldLost: (@Sendable () -> Void)?
 
-    init(appBundleID: String) {
+    /// Nil when this build has no helper, or no team signature the app and the helper could check each other by (an
+    /// unsigned build, the public download): macOS would ask the user to allow a helper that can never answer.
+    init?(appBundleID: String) {
         label = LidHelperIdentity.label(appBundleID: appBundleID)
         plistName = LidHelperIdentity.plistName(appBundleID: appBundleID)
+        let plist = Bundle.main.bundleURL.appending(path: "Contents/Library/LaunchDaemons").appending(path: plistName)
+        guard FileManager.default.fileExists(atPath: plist.path), Self.helperRequirement(label: label) != nil else {
+            return nil
+        }
     }
 
     func setOnHoldLost(_ handler: @escaping @Sendable () -> Void) {
