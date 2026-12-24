@@ -1665,7 +1665,7 @@ it; all three answer with this shape.
 | `remainingSeconds` | Whole seconds left, rounded up; `null` while off or until stopped |
 | `duration` | Its length as `--for` takes it (`30m`, `2h`) or `indefinitely`; `null` while off |
 | `lidClosed.requested` | Whether it was asked to keep the Mac awake with the lid closed |
-| `lidClosed.state` | `off`, `starting` (the helper hasn't answered within 3 s), `holding`, `needs-approval` (the user hasn't allowed Whole's helper in System Settings › General › Login Items & Extensions; the Mac still sleeps when its lid closes), `unavailable` (the helper couldn't be reached, or this build has none, as in the public download and an unsigned build) or `low-battery` (on battery at or below 10 %: let go so a closed Mac can sleep, held again on power). Extensible: treat an unknown value as `unavailable`. |
+| `lidClosed.state` | `off`, `starting` (the helper hasn't answered within 3 s), `holding`, `needs-approval` (the user hasn't allowed Whole's helper in System Settings › General › Login Items & Extensions; the Mac still sleeps when its lid closes), `unavailable` (the helper couldn't be reached, or this build has none, as in an unsigned build) or `low-battery` (on battery at or below 10 %: let go so a closed Mac can sleep, held again on power). Extensible: treat an unknown value as `unavailable`. |
 
 Keep awake holds two power assertions (`pmset -g assertions` lists them as `Whole: Keep awake`): the Mac and its
 display don't sleep when idle. Choosing sleep from the Apple menu still sleeps it, and so does closing the lid unless

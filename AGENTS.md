@@ -146,7 +146,7 @@ session UI or workflows are retired.
   quits. Dry runs and `whole clean` quit nothing.
 - Permission probes must not prompt. Screen Recording and FDA are requested only for a deliberate user action.
 - `install.sh` refuses any app not signed with the pinned release certificate. Never change that fingerprint or weaken the check.
-- The root helper only manages the lid-closed hold via same-team XPC. Never add another root operation.
+- The root helper only manages the lid-closed hold via XPC with the app signed the same way (same team, or the release certificate). Never add another root operation.
 - Don't commit signing files, credentials, private scan data, captured user text, or generated Xcode projects.
 
 ## Documentation map
