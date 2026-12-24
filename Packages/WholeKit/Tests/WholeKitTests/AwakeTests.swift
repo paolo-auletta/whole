@@ -841,3 +841,31 @@ private final class GuardFakes {
         #expect(try JSONDecoder().decode(LidAwakeState.self, from: data) == .unavailable)
     }
 }
+
+// MARK: How the app and the lid helper trust each other
+
+@Suite struct LidHelperTrustTests {
+    @Test func aTeamBuildChecksItsTeam() {
+        let requirement = LidHelperTrust.requirement(
+            identifier: "dev.whole.app", teamID: "ABCDE12345", leafCertificate: Data([1, 2, 3]))
+        #expect(
+            requirement
+                == "identifier \"dev.whole.app\" and anchor apple generic and certificate leaf[subject.OU] = \"ABCDE12345\""
+        )
+    }
+
+    @Test func theReleaseChecksItsExactCertificate() {
+        // SHA-1 of "abc", as `certificate leaf = H"…"` takes it.
+        let requirement = LidHelperTrust.requirement(
+            identifier: "dev.whole.app.awake-helper", teamID: "", leafCertificate: Data("abc".utf8))
+        #expect(
+            requirement
+                == "identifier \"dev.whole.app.awake-helper\" and certificate leaf = H\"A9993E364706816ABA3E25717850C26C9CD0D89D\""
+        )
+    }
+
+    @Test func anUnsignedOrAdHocBuildTrustsNothing() {
+        #expect(LidHelperTrust.requirement(identifier: "dev.whole.app", teamID: nil, leafCertificate: nil) == nil)
+        #expect(LidHelperTrust.requirement(identifier: "dev.whole.app", teamID: nil, leafCertificate: Data()) == nil)
+    }
+}

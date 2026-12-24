@@ -3,7 +3,7 @@ import IOKit
 
 /// The XPC interface of the lid helper (`whole-awake-helper`, a launch daemon the app registers with
 /// `SMAppService.daemon`): the one thing it does as root is turn the system's `SleepDisabled` setting on while the app
-/// holds it, and back off. Only the app, signed by the same team, may connect. A hold lasts as long as the connection
+/// holds it, and back off. Only the app, signed the same way (`LidHelperTrust`), may connect. A hold lasts as long as the connection
 /// that asked for it: when the app quits or crashes, the helper lets go on its own.
 @objc public protocol LidHelperXPC {
     /// Holds the Mac awake with the lid closed for this connection. Replies whether it's held.

@@ -210,8 +210,8 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
     private var epoch = 0
     private var onHoldLost: (@Sendable () -> Void)?
 
-    /// Nil when this build has no helper, or no team signature the app and the helper could check each other by (an
-    /// unsigned build, the public download): macOS would ask the user to allow a helper that can never answer.
+    /// Nil when this build has no helper, or no signature the app and the helper could check each other by (an unsigned
+    /// or ad hoc build): macOS would ask the user to allow a helper that can never answer.
     init?(appBundleID: String) {
         label = LidHelperIdentity.label(appBundleID: appBundleID)
         plistName = LidHelperIdentity.plistName(appBundleID: appBundleID)
@@ -420,19 +420,9 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
         return timedOut.0
     }
 
-    /// The helper this app trusts: its identifier, signed by the app's own team. Nil for an unsigned build.
+    /// The helper this app trusts: its identifier, signed like the app (`LidHelperTrust`). Nil for an unsigned build.
     private static func helperRequirement(label: String) -> String? {
-        var code: SecCode?
-        guard SecCodeCopySelf([], &code) == errSecSuccess, let code else { return nil }
-        var staticCode: SecStaticCode?
-        guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode else { return nil }
-        var info: CFDictionary?
-        guard
-            SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info)
-                == errSecSuccess,
-            let team = (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String, !team.isEmpty
-        else { return nil }
-        return "identifier \"\(label)\" and anchor apple generic and certificate leaf[subject.OU] = \"\(team)\""
+        LidHelperTrust.requirement(identifier: label)
     }
 
     /// Resumes a continuation once: XPC may call both the reply and the error handler.
