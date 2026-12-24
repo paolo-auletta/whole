@@ -235,8 +235,8 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
         }
         if await tryHold() { return .held }
         // Another build of Whole (one from source, signed by a team, then the download, or the other way round) can
-        // leave a record that says enabled while launchd has no helper of this build's to answer. Register this
-        // build's helper again, once per launch, and try once more.
+        // leave a record that says enabled while launchd has no helper of this build's to answer. Registering again
+        // loads this build's, once per launch. Unregistering first would turn Whole off in Login Items.
         guard
             lock.withLock({ () -> Bool in
                 defer { reregistered = true }
@@ -244,10 +244,10 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
             })
         else { return .unavailable }
         Self.log.notice("Lid helper didn't answer; registering it again")
-        await unregister()
-        switch await registered() {
+        switch await registered(again: true) {
         case .enabled: break
-        case .requiresApproval: return .needsApproval
+        // Refused: Whole is off in Login Items, where the user can turn it back on.
+        case .requiresApproval, .notRegistered: return .needsApproval
         default: return .unavailable
         }
         return await tryHold() ? .held : .unavailable
@@ -273,17 +273,6 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
         return held
     }
 
-    private func unregister() async {
-        do {
-            try await SMAppService.daemon(plistName: plistName).unregister()
-        } catch {
-            let nsError = error as NSError
-            Self.log.error(
-                "Lid helper unregistration failed (\(nsError.domain, privacy: .public) \(nsError.code)): \(nsError.localizedDescription, privacy: .public)"
-            )
-        }
-    }
-
     func release() async {
         let connection = lock.withLock {
             holding = false
@@ -301,8 +290,8 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
     }
 
     /// The daemon's state, registering it first when it isn't: the first registration asks the user to allow it in
-    /// System Settings, so it's `requiresApproval` until they do.
-    private func registered() async -> SMAppService.Status {
+    /// System Settings, so it's `requiresApproval` until they do. `again` registers even when it says it is.
+    private func registered(again: Bool = false) async -> SMAppService.Status {
         let plistName = plistName
         return await withCheckedContinuation { continuation in
             LaunchAtLogin.queue.async {
@@ -311,7 +300,7 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
                 Self.log.info("Lid helper status before registration: \(Self.status(before), privacy: .public)")
                 // macOS BTM reports `.notFound` (record not found, -95) for a LaunchDaemon that has never been
                 // registered before, not `.notRegistered`. Register in both cases.
-                if before == .notRegistered || before == .notFound {
+                if again || before == .notRegistered || before == .notFound {
                     do {
                         try service.register()
                     } catch {

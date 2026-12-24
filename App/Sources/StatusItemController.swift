@@ -496,6 +496,15 @@ final class StatusItemController: NSObject {
         }
     }
 
+    /// Whether the icon is in the menu bar: not while the onboarding is open (`AppDelegate`).
+    var isShown: Bool {
+        get { item.isVisible }
+        set {
+            if !newValue { closePanel() }
+            item.isVisible = newValue
+        }
+    }
+
     func closePanel() {
         guard let panel else { return }
         self.panel = nil
