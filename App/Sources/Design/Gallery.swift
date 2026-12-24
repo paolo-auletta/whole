@@ -62,7 +62,8 @@
                 monitor: monitor)
             private let monitor = MonitorModel()
             private lazy var onboarding = OnboardingWindowController(
-                access: access, capture: capture, monitor: monitor,
+                access: access, capture: capture, monitor: monitor, network: NetworkModel(pinned: .init()),
+                awake: AwakeModel.debug("off"),
                 record: OnboardingRecord(defaults: AppDelegate.scratchDefaults()))
             private var dockIcon: DockIconController?
             private var menuBar: StatusItemController?
@@ -1332,16 +1333,17 @@
                         PageDots(count: 4, current: 1)
                     }
                 }
-                Specimen("ToolChoices: the whole card is the switch, its picture grays when it's off") {
+                Specimen("ToolChoices · AppearanceChoices, in PlainRows") {
                     ToolChoices(preferences: GalleryOnboarding.tools, capture: GalleryOnboarding.capture)
-                        .frame(width: WholeMetrics.onboardingWidth)
+                        .frame(width: WholeMetrics.onboardingColumn)
+                    AppearanceChoices().frame(width: WholeMetrics.onboardingColumn)
                 }
                 Specimen("ProtectedFoldersPicture: locked, measured") {
-                    VStack(spacing: 8) {
+                    HStack(spacing: 8) {
                         ProtectedFoldersPicture(measured: false)
                         ProtectedFoldersPicture(measured: true)
                     }
-                    .frame(width: WholeMetrics.onboardingWidth)
+                    .frame(width: 2 * WholeMetrics.onboardingPicture, height: 260)
                 }
                 Specimen("Permission grant: hint and action fade together, click again to interrupt") {
                     PermissionGrantSpecimen()
@@ -1352,7 +1354,7 @@
                             FullDiskAccessRow(status: statuses[index].1) {}
                         }
                     }
-                    .frame(width: WholeMetrics.onboardingWidth)
+                    .frame(width: WholeMetrics.onboardingColumn)
                 }
                 Specimen("FullDiskAccessBanner (the Disk section): denied, partial") {
                     VStack(spacing: 8) {
@@ -1448,7 +1450,7 @@
                     .buttonStyle(.capsule(.secondary))
                 FullDiskAccessRow(status: granted ? .granted : .denied) { granted = true }
             }
-            .frame(width: WholeMetrics.onboardingWidth)
+            .frame(width: WholeMetrics.onboardingColumn)
         }
     }
 
@@ -1457,7 +1459,8 @@
         static func model(_ step: OnboardingStep, monitor: MonitorModel) -> OnboardingModel {
             var flow = OnboardingFlow(startingAt: step)
             flow.update(FullDiskAccessReport(fullDiskAccess: step == .done ? .granted : .denied, roots: []))
-            return OnboardingModel(flow: flow, capture: capture, monitor: monitor)
+            return OnboardingModel(
+                flow: flow, capture: capture, monitor: monitor, network: GalleryNetwork.model, awake: GalleryAwake.off)
         }
 
         /// Throwaway preferences: the shortcut is never registered.

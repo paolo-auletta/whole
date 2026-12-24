@@ -28,7 +28,7 @@ primitives are explored first as HTML sheets with these tokens (fast to compare 
   shortcut button's padding; 10 and 10 pt header and footer padding; 2 pt between list rows, bar items and
   crumbs, and between a line and the quieter one under it; 10 pt between a section's lines; a quiet box's padding,
   gap and symbol column; tips' and toasts' padding; a 0.5 pt hairline and a 1 pt focus ring; the window bar's
-  44 pt height, 34 pt items and 24 pt from the bottom; the window's 52 pt title bar; the onboarding's 560 pt column and its
+  44 pt height, 34 pt items and 24 pt from the bottom; the window's 52 pt title bar; the onboarding's 356 pt column and its
   640 × 548 pt window), `WholeMotion` and `ReduceMotion` (§8). Each catalog (`WholeType.catalog`,
   `WholeType.Mono.catalog`, `WholeColors.catalog`, `WholeFill.catalog`) drives its Gallery page, so a new token shows
   there.
@@ -185,11 +185,12 @@ primitives are explored first as HTML sheets with these tokens (fast to compare 
   (laid out as a `Banner`: the permission's symbol, its name in the title style, a caption hint in the warning's text
   step while there's something to do, `WholeColors.errorText` via `.error` when access couldn't be checked, and Allow…,
   or a green "✓ Allowed" once it's on, fading together with the hint via `WholeMotion.swap`); `MenuBarPreview` (the top
-  right of a screen on the wallpaper, the ring highlighted and the real popover hanging from it at its own size, with the
-  chosen tools and look, no hit testing); `ToolChoices` (a card per tool, the whole card its switch: `ToolPicture`, a scene
-  from the tool's guide that grays while it's off, its name and switch, what it does and what it needs);
+  right of a screen on the wallpaper, the ring highlighted and the real popover's tab hanging from it at 1.2 times its
+  size, with the chosen tools and look, no clicks or keys: `isPanelPicture`); `PlainRows` (`SettingRow`s on the page
+  itself, split by hairlines); `ToolChoices` and `AppearanceChoices` (the tools' switches and the look's swatches, in
+  `PlainRows`);
   `ProtectedFoldersPicture` (Messages, Mail and Safari, locked, then measured once access is there; example sizes);
-  `AppearanceCards` (Settings' three cards, shared); `GuidePicture` (a picture on the guides' wallpaper);
+  `GuidePicture` (a picture on the guides' wallpaper);
   `AppTile` (the app's icon at 32 pt and its name on an opaque tile, 48 pt tall, card corners, a hairline: one
   object in the guide, in flight and as the drag image); `GuideCard` (the System Settings card: `↑` and the
   instruction in the title style, a close `×` (a quiet icon-only capsule), and the tile `edgeInset` from its sides, so

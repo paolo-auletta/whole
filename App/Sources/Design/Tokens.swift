@@ -446,11 +446,15 @@ enum WholeMetrics {
     static let barFade: CGFloat = barClearance + 36
     /// Between the bar's two pieces when one fills the room the other leaves.
     static let barGap: CGFloat = 10
-    /// The onboarding's column: its pictures, cards and permission rows, and, narrower, a page's sentence.
-    static let onboardingWidth: CGFloat = 560
-    static let onboardingText: CGFloat = 420
-    /// The onboarding window: fixed, with room for the appearance cards and the popover's preview.
-    static let onboardingWindow = CGSize(width: 640, height: 548)
+    /// The onboarding window: small for the welcome, then wide, with a page's words and controls beside its picture.
+    static let onboardingWelcome = CGSize(width: 600, height: 460)
+    static let onboardingWindow = CGSize(width: 940, height: 580)
+    /// A page's column of words and controls, the welcome's sentence, and the picture, which sits `onboardingInset`
+    /// in from the window's edges.
+    static let onboardingColumn: CGFloat = 356
+    static let onboardingText: CGFloat = 400
+    static let onboardingPicture: CGFloat = 484
+    static let onboardingInset: CGFloat = 12
     /// The traffic lights' center line, down from the window's top edge (measured on macOS 27: the lights are 14 pt
     /// buttons centered 26 pt down, with the title bar 66 pt tall over the empty unified toolbar, 32 pt without it).
     /// The line a window section's header is centered on, until the window measures it (`WindowState`). Not the title bar's height: that's the top safe area, read from the window.
@@ -513,9 +517,6 @@ enum PanelGrid {
 enum AppearanceGrid {
     /// A tile's height, before the window grid's scale: the same in every card, so the two rows line up.
     static let tileHeight: CGFloat = 92
-    /// The onboarding's pictures: a tool's, and the protected folders'.
-    static let toolPicture: CGFloat = 172
-    static let foldersPicture: CGFloat = 216
     /// Between two tiles.
     static let gap: CGFloat = 14
     /// Between a tile and its name, and between a card's title and its tiles.
@@ -615,6 +616,9 @@ enum CaptureStepGrid {
     static let toastPadding = CGSize(width: 10, height: 5)
     /// From the tile's top to the window under the toast, which runs off the tile's bottom.
     static let pastedTop: CGFloat = 46
+    /// The three steps on one desktop: how much larger, and between two of them.
+    static let sceneScale: CGFloat = 1.65
+    static let sceneGap: CGFloat = 26
 }
 
 /// Settings' page (`SettingsSection`): one column of groups, each a title over a card whose
@@ -628,6 +632,8 @@ enum SettingsGrid {
     static let pickerGap: CGFloat = 20
     /// Inside a row, above and below its text.
     static let rowVertical: CGFloat = 12
+    /// The same in a row without a box (`PlainRows`).
+    static let plainRowVertical: CGFloat = 16
 }
 
 /// Whole's colors: one set of hues, the system's a step softer (docs/design/README.md, "Color"). The gauges, the

@@ -108,7 +108,7 @@ struct AppearanceCard<Content: View>: View {
 }
 
 /// The three appearance choices, a card each with its title inside: what changes the whole window across the column,
-/// then what changes the components' look, side by side. Settings and the onboarding share it.
+/// then what changes the components' look, side by side.
 struct AppearanceCards: View {
     var body: some View {
         VStack(spacing: AppearanceGrid.gap) {

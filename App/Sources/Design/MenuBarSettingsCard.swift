@@ -17,7 +17,7 @@ struct MenuBarItemIllustration: View {
     }
 }
 
-private enum MenuBarSettingsGrid {
+enum MenuBarSettingsGrid {
     static let stripHeight: CGFloat = 28
     static let stripOpacity = 0.84
     static let controlWidth: CGFloat = 240
@@ -28,13 +28,7 @@ private enum MenuBarSettingsGrid {
 
 /// The menu bar uses real preferences with a fixed set of example readings.
 struct MenuBarSettingsCard: View {
-    @Environment(\.wholeTheme) private var theme
     @Environment(\.wholeTypeScale) private var typeScale
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var displayed: MenuBarActivitySettings?
-    @State private var visible = true
-    @State private var extrasWidth: CGFloat = 0
-    @State private var sampleHeight: CGFloat = PanelGrid.width
     let preferences: MenuBarSettingsModel
     let capture: QuickCapture
 
@@ -56,7 +50,7 @@ struct MenuBarSettingsCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: AppearanceGrid.gap) {
-            illustration
+            MenuBarIllustration(preferences: self.preferences, capture: capture)
             AppearanceCard { controls }.fixedSize()
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -122,9 +116,24 @@ struct MenuBarSettingsCard: View {
                 .frame(width: MenuBarSettingsGrid.controlWidth, alignment: .leading)
         }
     }
+}
+
+/// The corner of a screen with Whole's ring and its panel, as the preferences set them, with example readings. Settings'
+/// Menu Bar card and the onboarding's Tools and Appearance pages share it.
+struct MenuBarIllustration: View {
+    @Environment(\.wholeTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var displayed: MenuBarActivitySettings?
+    @State private var visible = true
+    @State private var extrasWidth: CGFloat = 0
+    @State private var sampleHeight: CGFloat = PanelGrid.width
+    let preferences: MenuBarSettingsModel
+    let capture: QuickCapture
+    /// The panel's largest size, as a share of the real one's.
+    var maxScale: CGFloat = 0.9
 
     // Render the status glyphs once per choice. Only offsets and opacity change between frames.
-    private var illustration: some View {
+    var body: some View {
         let settings = displayed ?? preferences.settings
         let parts = MenuBarActivityContent.parts(MenuBarActivity.style(MenuBarSettingsGrid.sample, settings: settings))
         let chips = MenuBarActivityContent.image(parts, position: settings.position, includesRing: false)
@@ -142,7 +151,7 @@ struct MenuBarSettingsCard: View {
                     let scale = max(
                         0,
                         min(
-                            0.9, available / sampleHeight,
+                            maxScale, available / sampleHeight,
                             (screen.width - 2 * PanelPlacement.screenMargin) / PanelGrid.width))
                     let width = PanelGrid.width * scale
                     let x = screen.width - extrasWidth - 2 * MenuBarMetrics.chipGap - trailing - ring

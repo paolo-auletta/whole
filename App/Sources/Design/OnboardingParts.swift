@@ -160,6 +160,7 @@ struct SettingRow<Detail: View, Action: View>: View {
     @ViewBuilder var action: Action
 
     @Environment(\.inSettingsCard) private var inCard
+    @Environment(\.inPlainRows) private var plain
 
     var body: some View {
         let row = HStack(spacing: 0) {
@@ -182,7 +183,9 @@ struct SettingRow<Detail: View, Action: View>: View {
             action
         }
         Group {
-            if inCard {
+            if plain {
+                row.padding(.vertical, SettingsGrid.plainRowVertical)
+            } else if inCard {
                 row
                     .padding(.horizontal, typeScale.scaled(WholeMetrics.windowCardInset))
                     .padding(.vertical, typeScale.scaled(SettingsGrid.rowVertical))
@@ -228,7 +231,28 @@ struct SettingsCard<Content: View>: View {
     }
 }
 
+/// The onboarding's rows (`SettingRow`): on the page itself, split by hairlines, each with its symbol and no box.
+struct PlainRows<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        Group(subviews: content) { rows in
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                    if index > 0 {
+                        Rectangle().fill(WholeColors.hairline).frame(height: WholeMetrics.hairlineWidth)
+                    }
+                    row
+                }
+            }
+        }
+        .environment(\.inPlainRows, true)
+    }
+}
+
 extension EnvironmentValues {
+    /// Inside `PlainRows`: a `SettingRow` drops its box.
+    @Entry var inPlainRows = false
     /// Inside a `SettingsCard`: a `SettingRow` drops its box and symbol.
     @Entry var inSettingsCard = false
 }

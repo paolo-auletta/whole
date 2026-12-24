@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 import WholeKit
 
-/// The onboarding's own window: small and fixed (`WholeMetrics.onboardingWindow`), with the traffic
-/// lights over a transparent title bar and the window movable by its background. It's a real window for the Dock icon,
+/// The onboarding's own window: small for the welcome (`WholeMetrics.onboardingWelcome`), then wide
+/// (`onboardingWindow`), with the traffic lights over a transparent title bar and the window movable by its background. It's a real window for the Dock icon,
 /// like the main one (`DockIconController`). Built when it opens and released when it closes.
 ///
 /// It opens on its own at the first launch, and at each launch until it's completed, on the page it reached (System
@@ -25,6 +25,8 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private let access: FullDiskAccessController
     private let capture: QuickCapture
     private let monitor: MonitorModel
+    private let network: NetworkModel
+    private let awake: AwakeModel
     private let record: OnboardingRecord
     private var window: NSWindow?
     private var model: OnboardingModel?
@@ -41,11 +43,14 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     var isOpen: Bool { window != nil }
 
     init(
-        access: FullDiskAccessController, capture: QuickCapture, monitor: MonitorModel, record: OnboardingRecord
+        access: FullDiskAccessController, capture: QuickCapture, monitor: MonitorModel, network: NetworkModel,
+        awake: AwakeModel, record: OnboardingRecord
     ) {
         self.access = access
         self.capture = capture
         self.monitor = monitor
+        self.network = network
+        self.awake = awake
         self.record = record
         super.init()
         terminationObserver = NotificationCenter.default.addObserver(
@@ -68,7 +73,8 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             var flow = OnboardingFlow(
                 startingAt: step, capturesText: capture.settings.enabled, screenRecording: capture.screenRecording)
             flow.update(access.report)
-            let model = OnboardingModel(flow: flow, capture: capture, monitor: monitor)
+            let model = OnboardingModel(
+                flow: flow, capture: capture, monitor: monitor, network: network, awake: awake)
             model.primary = { [weak self] in self?.primary() }
             model.back = { [weak self] in self?.back() }
             model.skip = { [weak self] in self?.skip() }
@@ -113,7 +119,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
         window.collectionBehavior = [.fullScreenNone]
-        window.setContentSize(WholeMetrics.onboardingWindow)
+        window.setContentSize(Self.size(model.flow.step))
         window.standardWindowButton(.zoomButton)?.isEnabled = false
         // Named in the Window menu, Mission Control and ⌘Tab's window list.
         window.title = "Welcome to Whole"
@@ -172,7 +178,35 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         guard let step = model?.flow.step else { return }
         record.markReached(step)
         if step != .fullDiskAccess { access.dismissGuide() }
+        resize(for: step)
         updatePreview()
+    }
+
+    private static func size(_ step: OnboardingStep) -> CGSize {
+        step == .welcome ? WholeMetrics.onboardingWelcome : WholeMetrics.onboardingWindow
+    }
+
+    /// Grows after the welcome, and shrinks back to it, around the window's center and inside its screen.
+    private func resize(for step: OnboardingStep) {
+        guard let window else { return }
+        let size = window.frameRect(forContentRect: CGRect(origin: .zero, size: Self.size(step))).size
+        guard size != window.frame.size else { return }
+        var frame = CGRect(
+            x: (window.frame.midX - size.width / 2).rounded(), y: (window.frame.midY - size.height / 2).rounded(),
+            width: size.width, height: size.height)
+        if let screen = window.screen?.visibleFrame {
+            frame.origin.x = max(screen.minX, min(frame.minX, screen.maxX - size.width))
+            frame.origin.y = max(screen.minY, min(frame.minY, screen.maxY - size.height))
+        }
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, !WholeMotion.isReduced else {
+            window.setFrame(frame, display: true)
+            return
+        }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = WholeMotion.windowGrow
+            context.timingFunction = CAMediaTimingFunction(controlPoints: 0.32, 0.72, 0, 1)
+            window.animator().setFrame(frame, display: true)
+        }
     }
 
     /// The last page's Continue: complete, close, and open the menu bar panel once the app has stepped back. Closing

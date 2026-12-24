@@ -119,7 +119,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let defaults = UserDefaults.standard
         #endif
         onboarding = OnboardingWindowController(
-            access: access, capture: capture, monitor: model, record: OnboardingRecord(defaults: defaults))
+            access: access, capture: capture, monitor: model, network: network, awake: awake,
+            record: OnboardingRecord(defaults: defaults))
     }
 
     /// Takes the single-instance lock before any UI exists: a second copy exits here, before it can add a status item.

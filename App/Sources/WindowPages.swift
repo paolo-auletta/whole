@@ -378,29 +378,30 @@ struct QuickCaptureSteps: View {
     private var plays: Bool { capture.settings.enabled && !reduced && !WholeMotion.isReduced }
     private var stage: CaptureBeat { plays ? beat : .pasted }
     let capture: QuickCapture
+    /// The three steps on one tall desktop, top to bottom, without their lines (the onboarding's picture).
+    var scene = false
 
     var body: some View {
-        GuideStrip(enabled: capture.settings.enabled) {
-            GuideStep(1, title: "Press the shortcut") { CaptureStepKeys(keys: capture.shortcutKeys, stage: stage) }
-            GuideStep(2, title: "Drag over any text") { CaptureStepWindow(pasted: false, stage: stage) }
-            GuideStep(3, title: "Paste it anywhere") {
-                ZStack(alignment: .top) {
-                    CaptureStepWindow(pasted: true, stage: stage).padding(.top, CaptureStepGrid.pastedTop)
-                    HStack(spacing: CaptureStepGrid.toastGap) {
-                        Image(systemName: "doc.on.clipboard").foregroundStyle(.secondary)
-                        Text("Copied to the clipboard")
+        Group {
+            if scene {
+                GuidePicture(enabled: capture.settings.enabled, height: nil) {
+                    VStack(spacing: CaptureStepGrid.sceneGap) {
+                        CaptureStepKeys(keys: capture.shortcutKeys, stage: stage)
+                        CaptureStepWindow(pasted: false, stage: stage)
+                        pasted
                     }
-                    .font(WholeType.caption)
-                    .padding(.horizontal, CaptureStepGrid.toastPadding.width)
-                    .padding(.vertical, CaptureStepGrid.toastPadding.height)
-                    .wholeSurface(.panel, in: theme.shape(.control))
-                    .padding(.top, CaptureStepGrid.toastTop)
-                    .opacity(stage >= .copied ? 1 : 0)
-                    .offset(y: stage >= .copied ? 0 : -WholeMetrics.edgeInset)
-                    .wholeAnimation(plays ? WholeMotion.selection : nil, value: stage >= .copied)
+                    .scaleEffect(CaptureStepGrid.sceneScale)
                 }
-                .fixedSize()
-                .frame(height: typeScale.scaled(AppearanceGrid.tileHeight), alignment: .top)
+            } else {
+                GuideStrip(enabled: capture.settings.enabled) {
+                    GuideStep(1, title: "Press the shortcut") {
+                        CaptureStepKeys(keys: capture.shortcutKeys, stage: stage)
+                    }
+                    GuideStep(2, title: "Drag over any text") { CaptureStepWindow(pasted: false, stage: stage) }
+                    GuideStep(3, title: "Paste it anywhere") {
+                        pasted.frame(height: typeScale.scaled(AppearanceGrid.tileHeight), alignment: .top)
+                    }
+                }
             }
         }
         .accessibilityElement(children: .ignore)
@@ -415,8 +416,25 @@ struct QuickCaptureSteps: View {
         .accessibilityLabel("Press \(capture.shortcutDisplay), drag over any text, and paste it anywhere")
     }
 
-    /// The second step alone, once the rectangle is drawn.
-    static var selection: some View { CaptureStepWindow(pasted: false, stage: .pasted) }
+    /// The toast that confirms the copy, over the window it's pasted in.
+    private var pasted: some View {
+        ZStack(alignment: .top) {
+            CaptureStepWindow(pasted: true, stage: stage).padding(.top, CaptureStepGrid.pastedTop)
+            HStack(spacing: CaptureStepGrid.toastGap) {
+                Image(systemName: "doc.on.clipboard").foregroundStyle(.secondary)
+                Text("Copied to the clipboard")
+            }
+            .font(WholeType.caption)
+            .padding(.horizontal, CaptureStepGrid.toastPadding.width)
+            .padding(.vertical, CaptureStepGrid.toastPadding.height)
+            .wholeSurface(.panel, in: theme.shape(.control))
+            .padding(.top, CaptureStepGrid.toastTop)
+            .opacity(stage >= .copied ? 1 : 0)
+            .offset(y: stage >= .copied ? 0 : -WholeMetrics.edgeInset)
+            .wholeAnimation(plays ? WholeMotion.selection : nil, value: stage >= .copied)
+        }
+        .fixedSize()
+    }
 }
 
 extension EnvironmentValues {
@@ -440,7 +458,8 @@ struct GuidePicture<Picture: View>: View {
     @Environment(\.wholeTheme) private var theme
     @Environment(\.wholeTypeScale) private var typeScale
     var enabled = true
-    var height = AppearanceGrid.tileHeight
+    /// Nil fills the room it's given.
+    var height: CGFloat? = AppearanceGrid.tileHeight
     @ViewBuilder let picture: Picture
 
     var body: some View {
@@ -449,7 +468,7 @@ struct GuidePicture<Picture: View>: View {
             picture.allowsHitTesting(false).accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: typeScale.scaled(height))
+        .frame(height: height.map(typeScale.scaled))
         .clipShape(theme.shape(.card))
         // Flatten the opaque windows against their wallpaper before dimming the whole tile.
         .saturation(enabled ? 1 : 0)

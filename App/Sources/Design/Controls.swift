@@ -150,6 +150,9 @@ struct ShortcutButton: View {
         self.action = action
     }
 
+    /// In a picture of the panel the keycaps show and the keys do nothing.
+    @Environment(\.isPanelPicture) private var isPicture
+
     /// Between the name and its keycaps, and between two keycaps.
     static let keyGap: CGFloat = 6
 
@@ -164,7 +167,7 @@ struct ShortcutButton: View {
             .font(typeScale.label)
         }
         .buttonStyle(ShortcutButtonStyle())
-        .keyboardShortcut(shortcutEnabled && bindsShortcut ? shortcut : nil)
+        .keyboardShortcut(shortcutEnabled && bindsShortcut && !isPicture ? shortcut : nil)
         .accessibilityLabel(title)
     }
 
@@ -182,6 +185,11 @@ struct ShortcutButton: View {
             }
         return modifiers.filter { shortcut.modifiers.contains($0.0) }.map(\.1) + [key]
     }
+}
+
+extension EnvironmentValues {
+    /// Inside a picture of the menu bar panel (the onboarding's), which takes no keys.
+    @Entry var isPanelPicture = false
 }
 
 extension KeyEquivalent {

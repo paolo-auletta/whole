@@ -35,6 +35,10 @@ These are kept so they aren't tried again without a reason:
   a few short pages. It has its own small window.
 - **An onboarding that only asked for Full Disk Access:** nobody was told about the tools or the look, and Quick
   Capture asked for Screen Recording at its first use. The tools, their permission and the appearance have a page each.
+- **Cards and tiles in the onboarding** (a tall picture per tool, Settings' appearance cards at 560 pt): boxes inside
+  boxes, clumped, and nothing showed what a choice changed. The pages have plain rows beside one large picture that follows them.
+- **Segmented controls for the look in the onboarding:** a form. Swatches show each choice as what it is.
+- **A last page of tips** ("Click the ring", "Open Settings"): generic. It shows what the user turned on, on the real panel.
 - **Apple's blue default button and a plain cross-fade for the onboarding:** too stock. Its
   primary is a contrast pill with an arrow, and pages blur as they move.
 - **A hero card for a window's state** (a lit gradient card, a glassy orb, a round glowing button): loud and not native. Empty sections are `ContentUnavailableView`; a scan shows its progress in place.

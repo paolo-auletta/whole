@@ -207,6 +207,10 @@ enum WholeMotion {
     static let barResult = Duration.seconds(2.6)
     /// How long "Allowed" shows on the Full Disk Access page before the onboarding moves on by itself.
     static let grantBeat = Duration.seconds(1.2)
+    /// How long "You're set" stays on each tool as it goes through them.
+    static let tourStop = Duration.seconds(2.4)
+    /// The onboarding's window growing after the welcome.
+    static let windowGrow: TimeInterval = 0.45
     /// How long the pointer rests on something before its tip shows (`wholeTip`), as a system tooltip waits.
     static let tipDelay = Duration.seconds(0.5)
     /// How long the capture's toast stays: text copied, then a short notice (no text found), then one with something
