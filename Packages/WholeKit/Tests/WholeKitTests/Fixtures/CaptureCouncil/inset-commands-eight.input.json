@@ -1,0 +1,223 @@
+{
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.034883724527717215,
+        0.91757575804787939,
+        0.46366278754340279,
+        0.028541516390713673
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.034883724527717215,
+            0.91757575804787939,
+            0.46366278754340279,
+            0.028541516390713673
+          ],
+          "text" : "Install the command line tools"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Install the command line tools"
+    },
+    {
+      "box" : [
+        0.034883702527092546,
+        0.82242424265793801,
+        0.6889535183376736,
+        0.050909090909090793
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.036337209234419368,
+            0.85090909115525193,
+            0.6875,
+            0.022424242424242347
+          ],
+          "text" : "Run the following commands in Terminal to install the package, enable its background"
+        },
+        {
+          "box" : [
+            0.034883714157439273,
+            0.82242424264547254,
+            0.29505815294053817,
+            0.022266724326393761
+          ],
+          "text" : "service, and verify that it is listening."
+        }
+      ],
+      "title" : false,
+      "transcript" : "Run the following commands in Terminal to install the package, enable its background service, and verify that it is listening."
+    },
+    {
+      "box" : [
+        0.043604647778747806,
+        0.72107765512072597,
+        0.24127907647026911,
+        0.068145798191879714
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.043604650327031605,
+            0.77179080838960457,
+            0.17441860622829863,
+            0.017432646317915523
+          ],
+          "text" : "brew install redis"
+        },
+        {
+          "box" : [
+            0.043604647778747771,
+            0.74787878808564157,
+            0.24127907647026914,
+            0.016060606060605997
+          ],
+          "text" : "brew services start redis"
+        },
+        {
+          "box" : [
+            0.043604652183168204,
+            0.72107765473546648,
+            0.13517441643608943,
+            0.019017432241728915
+          ],
+          "text" : "redis-cli ping"
+        }
+      ],
+      "title" : false,
+      "transcript" : "brew install redis brew services start redis redis-cli ping"
+    },
+    {
+      "box" : [
+        0.034883712560490367,
+        0.63545454607306606,
+        0.67441860622829863,
+        0.047588242039535933
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.036337223392823845,
+            0.66242424273336953,
+            0.67296508789062504,
+            0.020618546225807832
+          ],
+          "text" : "If the service is running, the final command prints PONG. You can now connect your"
+        },
+        {
+          "box" : [
+            0.034883720065830473,
+            0.63545454522649059,
+            0.29941860622829863,
+            0.019090909090909047
+          ],
+          "text" : "application to the new local instance."
+        }
+      ],
+      "title" : false,
+      "transcript" : "If the service is running, the final command prints PONG. You can now connect your application to the new local instance."
+    },
+    {
+      "box" : [
+        0.036337209811992816,
+        0.57363636373255189,
+        0.24418604532877605,
+        0.023939393939393927
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.036337209811992816,
+            0.57363636373255189,
+            0.24418604532877605,
+            0.023939393939393927
+          ],
+          "text" : "Remove the service"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Remove the service"
+    },
+    {
+      "box" : [
+        0.036258701076737967,
+        0.51270633646815011,
+        0.56703542073567703,
+        0.023864734534061349
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.036258701076737967,
+            0.51270633646815011,
+            0.56703542073567703,
+            0.023864734534061349
+          ],
+          "text" : "Run this command to stop the service before uninstalling the package."
+        }
+      ],
+      "title" : false,
+      "transcript" : "Run this command to stop the service before uninstalling the package."
+    },
+    {
+      "box" : [
+        0.043604651721637362,
+        0.43727272723912225,
+        0.23255813598632813,
+        0.041332661021839523
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.043604652906383747,
+            0.45958795583898771,
+            0.23255813598632816,
+            0.019017432241728804
+          ],
+          "text" : "brew services stop redis"
+        },
+        {
+          "box" : [
+            0.043604650536891006,
+            0.4372727274193674,
+            0.19331395467122398,
+            0.016060606060606109
+          ],
+          "text" : "brew uninstall redis"
+        }
+      ],
+      "title" : false,
+      "transcript" : "brew services stop redis brew uninstall redis"
+    },
+    {
+      "box" : [
+        0.034883724527717215,
+        0.91757575804787939,
+        0.46366278754340279,
+        0.028541516390713673
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.034883724527717215,
+            0.91757575804787939,
+            0.46366278754340279,
+            0.028541516390713673
+          ],
+          "text" : "Install the command line tools"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Install the command line tools"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

@@ -1,0 +1,331 @@
+{
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.018895347341078016,
+        0.9448484851777873,
+        0.10610465397910467,
+        0.026732331478234395
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.018895347341078016,
+            0.9448484851777873,
+            0.10610465397910467,
+            0.026732331478234395
+          ],
+          "text" : "Getting started"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Getting started"
+    },
+    {
+      "box" : [
+        0.01744185981348996,
+        0.90230905906698056,
+        0.078488372621082117,
+        0.028419182517311792
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.01744185981348996,
+            0.90230905906698056,
+            0.078488372621082117,
+            0.028419182517311792
+          ],
+          "text" : "Installation"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Installation"
+    },
+    {
+      "box" : [
+        0.018873722719583028,
+        0.86133980939677623,
+        0.095973484099857398,
+        0.026876331676136345
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.018873722719583028,
+            0.86133980939677623,
+            0.095973484099857398,
+            0.026876331676136345
+          ],
+          "text" : "Configuration"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Configuration"
+    },
+    {
+      "box" : [
+        0.018871916563286024,
+        0.81694383267633863,
+        0.087256166670057506,
+        0.028634537205551647
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.018871916563286024,
+            0.81694383267633863,
+            0.087256166670057506,
+            0.028634537205551647
+          ],
+          "text" : "Deployment"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Deployment"
+    },
+    {
+      "box" : [
+        0.018842988295239376,
+        0.77420947551789387,
+        0.077139604659307567,
+        0.028845702662612549
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.018842988295239376,
+            0.77420947551789387,
+            0.077139604659307567,
+            0.028845702662612549
+          ],
+          "text" : "Monitoring"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Monitoring"
+    },
+    {
+      "box" : [
+        0.018895348949034985,
+        0.73179396115162421,
+        0.1133720912630596,
+        0.030195381858131976
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.018895348949034985,
+            0.73179396115162421,
+            0.1133720912630596,
+            0.030195381858131976
+          ],
+          "text" : "Troubleshooting"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Troubleshooting"
+    },
+    {
+      "box" : [
+        0.018855638900264128,
+        0.69071981207833177,
+        0.098916629004100004,
+        0.027086131933963697
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.018855638900264128,
+            0.69071981207833177,
+            0.098916629004100004,
+            0.027086131933963697
+          ],
+          "text" : "Release notes"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Release notes"
+    },
+    {
+      "box" : [
+        0.24545464105054982,
+        0.9228210157225949,
+        0.19076559278700084,
+        0.036486670754172668
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.24545464105054982,
+            0.9228210157225949,
+            0.19076559278700084,
+            0.036486670754172668
+          ],
+          "text" : "Configuration"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Configuration"
+    },
+    {
+      "box" : [
+        0.2440680457693227,
+        0.84358994080655669,
+        0.63245936802455349,
+        0.056664040305397734
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.24563953021706209,
+            0.8756660744880651,
+            0.63081396193731398,
+            0.021314387465968254
+          ],
+          "text" : "The server reads its settings from a file in your home folder when it starts. Every option can also"
+        },
+        {
+          "box" : [
+            0.24407596709105256,
+            0.84458303856296257,
+            0.44063904171898255,
+            0.028357958938136307
+          ],
+          "text" : "be set on the command line, which takes precedence over the file."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The server reads its settings from a file in your home folder when it starts. Every option can also be set on the command line, which takes precedence over the file."
+    },
+    {
+      "box" : [
+        0.24127906855609588,
+        0.80454545503052199,
+        0.52180232698955242,
+        0.02316324869791675
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.24127906855609588,
+            0.80454545503052199,
+            0.52180232698955242,
+            0.02316324869791675
+          ],
+          "text" : "Changes to the file take effect after you restart the service from the menu bar."
+        }
+      ],
+      "title" : false,
+      "transcript" : "Changes to the file take effect after you restart the service from the menu bar."
+    },
+    {
+      "box" : [
+        0.24543612426374439,
+        0.74808842953538301,
+        0.16322305467393666,
+        0.032908888152151428
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.24543612426374439,
+            0.74808842953538301,
+            0.16322305467393666,
+            0.032908888152151428
+          ],
+          "text" : "Ports and folders"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Ports and folders"
+    },
+    {
+      "box" : [
+        0.24391041013369397,
+        0.66755667274274544,
+        0.60942359197707408,
+        0.060434706716826492
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.2441860422766037,
+            0.69804618066805468,
+            0.60901163494776167,
+            0.024984122767592876
+          ],
+          "text" : "If you run several copies of the server on one machine, give each copy its own port and data"
+        },
+        {
+          "box" : [
+            0.24401285687533297,
+            0.66995944400888696,
+            0.31434119693816659,
+            0.02976664225260417
+          ],
+          "text" : "folder so that they do not overwrite each other."
+        }
+      ],
+      "title" : false,
+      "transcript" : "If you run several copies of the server on one machine, give each copy its own port and data folder so that they do not overwrite each other."
+    },
+    {
+      "box" : [
+        0.24545254772317368,
+        0.6010956867224212,
+        0.60782965402754519,
+        0.052626204057173331
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.24552996185736578,
+            0.62324470713913893,
+            0.60774352058531744,
+            0.03047682559851439
+          ],
+          "text" : "You can check the active settings at any time from the status page, which also shows where"
+        },
+        {
+          "box" : [
+            0.24563953675859518,
+            0.60390763848476947,
+            0.15406976427350727,
+            0.024880240469267956
+          ],
+          "text" : "each value came from."
+        }
+      ],
+      "title" : false,
+      "transcript" : "You can check the active settings at any time from the status page, which also shows where each value came from."
+    },
+    {
+      "box" : [
+        0.018895347341078016,
+        0.9448484851777873,
+        0.10610465397910467,
+        0.026732331478234395
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.018895347341078016,
+            0.9448484851777873,
+            0.10610465397910467,
+            0.026732331478234395
+          ],
+          "text" : "Getting started"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Getting started"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

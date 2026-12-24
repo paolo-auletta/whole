@@ -1,0 +1,126 @@
+{
+  "lists": [],
+  "paragraphs": [
+    {
+      "box": [0.04278075652345507, 0.9302325582785543, 0.6390374170590754, 0.02325581368945895],
+      "lines": [
+        {
+          "box": [0.04278075652345507, 0.9302325582785543, 0.6390374170590754, 0.02325581368945895],
+          "text": "Working with local environments"
+        }
+      ],
+      "title": false,
+      "transcript": "Working with local environments"
+    },
+    {
+      "box": [0.04010695121143662, 0.8749999999358252, 0.08288770005038884, 0.015988372621082103],
+      "lines": [
+        {
+          "box": [0.04010695121143662, 0.8749999999358252, 0.08288770005038884, 0.015988372621082103],
+          "text": "Local"
+        }
+      ],
+      "title": false,
+      "transcript": "Local"
+    },
+    {
+      "box": [0.03979585872082288, 0.7722406892603015, 0.40688379017729737, 0.08247145395430311],
+      "lines": [
+        {
+          "box": [0.040106957024937134, 0.8400297618329817, 0.3877005241777255, 0.014632936507936511],
+          "text": "The first left paragraph explains how the"
+        },
+        {
+          "box": [0.040106954522631126, 0.8226686510078227, 0.3663101544663242, 0.014632936507936511],
+          "text": "application reads the selected text. Its"
+        },
+        {
+          "box": [0.04010695169350624, 0.8066860464799639, 0.38502673841502566, 0.013081395436847054],
+          "text": "sentences wrap naturally within the first"
+        },
+        {
+          "box": [0.039956678019237885, 0.7878727252982488, 0.4067159016927083, 0.015957376313587956],
+          "text": "column and provide context for the rest of"
+        },
+        {
+          "box": [0.03982969697895047, 0.7722537682585746, 0.10766340281865366, 0.013712616193862104],
+          "text": "the article."
+        }
+      ],
+      "title": false,
+      "transcript": "The first left paragraph explains how the application reads the selected text. Its sentences wrap naturally within the first column and provide context for the rest of the article."
+    },
+    {
+      "box": [0.5133689818363977, 0.8750000007174126, 0.11764706128264135, 0.01744185932098874],
+      "lines": [
+        {
+          "box": [0.5133689818363977, 0.8750000007174126, 0.11764706128264135, 0.01744185932098874],
+          "text": "Remote"
+        }
+      ],
+      "title": false,
+      "transcript": "Remote"
+    },
+    {
+      "box": [0.5104386105584248, 0.7716191201974933, 0.42029867651255703, 0.08342465143355104],
+      "lines": [
+        {
+          "box": [0.5133689800506935, 0.8400297618341283, 0.4171123069170948, 0.014632936507936511],
+          "text": "The first right paragraph describes how the"
+        },
+        {
+          "box": [0.5106951819952728, 0.8226686510118602, 0.3422459989922232, 0.014632936507936511],
+          "text": "result is copied. Its sentences wrap"
+        },
+        {
+          "box": [0.5106951842105865, 0.8066860464726159, 0.377005353256992, 0.013081395436847054],
+          "text": "naturally within the second column and"
+        },
+        {
+          "box": [0.5131905855923224, 0.7885114901161885, 0.36398050665311077, 0.015365081174033013],
+          "text": "continue the explanation after the left"
+        },
+        {
+          "box": [0.5106951908987776, 0.771802326082117, 0.20053475436554646, 0.014656007289886475],
+          "text": "column is complete."
+        }
+      ],
+      "title": false,
+      "transcript": "The first right paragraph describes how the result is copied. Its sentences wrap naturally within the second column and continue the explanation after the left column is complete."
+    },
+    {
+      "box": [0.04010695160947889, 0.7194767440433847, 0.19251336920751286, 0.014650240303978102],
+      "lines": [
+        {
+          "box": [0.04010695160947889, 0.7194767440433847, 0.19251336920751286, 0.014650240303978102],
+          "text": "For more, see Help."
+        }
+      ],
+      "title": false,
+      "transcript": "For more, see Help."
+    },
+    {
+      "box": [0.5106951903837694, 0.7194767440410015, 0.22459892377461477, 0.014650240303978102],
+      "lines": [
+        {
+          "box": [0.5106951903837694, 0.7194767440410015, 0.22459892377461477, 0.014650240303978102],
+          "text": "For more, see Support."
+        }
+      ],
+      "title": false,
+      "transcript": "For more, see Support."
+    },
+    {
+      "box": [0.04278075652345507, 0.9302325582785543, 0.6390374170590754, 0.02325581368945895],
+      "lines": [
+        {
+          "box": [0.04278075652345507, 0.9302325582785543, 0.6390374170590754, 0.02325581368945895],
+          "text": "Working with local environments"
+        }
+      ],
+      "title": true,
+      "transcript": "Working with local environments"
+    }
+  ],
+  "tables": []
+}

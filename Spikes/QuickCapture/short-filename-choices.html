@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8>
+<style>
+body { font: 17px/1.3 -apple-system; margin: 12px 24px; color: #111; background: white; }
+h1 { font-size: 26px; margin: 0 0 12px; }
+p { margin: 0; } section { margin-bottom: 24px; }
+span { white-space: nowrap; }
+</style>
+
+<h1>Download options</h1>
+<section><p><span>Choose summary | report.pdf for</span> GitHub Actions runners.</p></section>
+<section><p><span>Choose summary | detailed for</span> GitHub Actions runners.</p></section>
+<section><p><span>Choose "detailed" | "report/final.pdf" for</span> GitHub Actions runners.</p></section>
+<section><p><span>Choose summary \| tee report.txt for</span> GitHub Actions runners.</p></section>
+<section><p><span>choose summary | detailed for</span> all "dev | prod" jobs.</p></section>
+<section><p><span>It's possible to choose "compact | see report.pdf" | detailed</span> in the view picker.</p></section>
+<section><p><span>It's possible to choose 'compact | see report.pdf' | detailed</span> in the view picker.</p></section>
+<script>
+for (const span of document.querySelectorAll('p > span:first-child')) {
+    span.parentElement.style.width = (span.getBoundingClientRect().width + 2) + 'px';
+}
+</script>

@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels its old run. Every push to main gets its own group, so none is dropped.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    # One job on purpose (docs/STACK.md, "CI"). Split it only when it gets slow.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Select Xcode 27.2
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer && xcodebuild -version
+
+      - name: Install tools
+        run: brew install mint && make bootstrap
+
+      - name: WholeKit tests
+        run: make test
+
+      - name: Build the app (unsigned)
+        run: make build
+
+      - name: Build the app (unsigned, Release)
+        run: CONFIG=Release make build
+
+      - name: Check formatting
+        run: make lint

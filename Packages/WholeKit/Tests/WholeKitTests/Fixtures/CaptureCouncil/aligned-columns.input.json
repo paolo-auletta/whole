@@ -1,0 +1,283 @@
+{
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.040106949589055987,
+        0.93023255828555917,
+        0.46524064573523122,
+        0.023255813689458837
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.040106949589055987,
+            0.93023255828555917,
+            0.46524064573523122,
+            0.023255813689458837
+          ],
+          "text" : "Aligned article columns"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Aligned article columns"
+    },
+    {
+      "box" : [
+        0.040106957623211266,
+        0.82787220766677438,
+        0.40641710812642695,
+        0.080609934670584527
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.042780748316814325,
+            0.89680232565216822,
+            0.38502673841502566,
+            0.011679817286748717
+          ],
+          "text" : "The first left paragraph explains how the"
+        },
+        {
+          "box" : [
+            0.042780746003779922,
+            0.87936046518725564,
+            0.36363636870362442,
+            0.011627906844729474
+          ],
+          "text" : "application reads the selected text. Its"
+        },
+        {
+          "box" : [
+            0.040106951686915339,
+            0.8603670632935897,
+            0.38502673841502566,
+            0.013179448388871751
+          ],
+          "text" : "sentences wrap naturally within the first"
+        },
+        {
+          "box" : [
+            0.040106958704166119,
+            0.84447674430555908,
+            0.4064171081264269,
+            0.01316214459283005
+          ],
+          "text" : "column and provide context for the rest of"
+        },
+        {
+          "box" : [
+            0.042470080683757079,
+            0.82787220772832693,
+            0.10499831247547448,
+            0.011404755569639602
+          ],
+          "text" : "the article."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The first left paragraph explains how the application reads the selected text. Its sentences wrap naturally within the first column and provide context for the rest of the article."
+    },
+    {
+      "box" : [
+        0.51037775994772649,
+        0.82482846101687934,
+        0.41746151719463476,
+        0.083921107034834574
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.51336898851368096,
+            0.89384920617809716,
+            0.41443849328446059,
+            0.014632936507936511
+          ],
+          "text" : "The first right paragraph describes how the"
+        },
+        {
+          "box" : [
+            0.51069518205469056,
+            0.87790697671207329,
+            0.34224599899222319,
+            0.013081395436847054
+          ],
+          "text" : "result is copied. Its sentences wrap"
+        },
+        {
+          "box" : [
+            0.51069518420529603,
+            0.86036706328784951,
+            0.37700535325699203,
+            0.01317944838887164
+          ],
+          "text" : "naturally within the second column and"
+        },
+        {
+          "box" : [
+            0.51044511374136858,
+            0.84184181232423905,
+            0.3641721681917095,
+            0.016898028434269019
+          ],
+          "text" : "continue the explanation after the left"
+        },
+        {
+          "box" : [
+            0.51295695901996929,
+            0.82496722254507115,
+            0.19869390339611881,
+            0.016014702736385278
+          ],
+          "text" : "column is complete."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The first right paragraph describes how the result is copied. Its sentences wrap naturally within the second column and continue the explanation after the left column is complete."
+    },
+    {
+      "box" : [
+        0.040106958199329745,
+        0.7223837232397724,
+        0.4197860926797945,
+        0.065406973399813162
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.042780753224079891,
+            0.77604166656045437,
+            0.41443849328446064,
+            0.011749031051756842
+          ],
+          "text" : "The second left paragraph finishes the first"
+        },
+        {
+          "box" : [
+            0.042780744834500728,
+            0.75868055572522508,
+            0.41711230691709472,
+            0.011668281422721027
+          ],
+          "text" : "column. It must come before any paragraph"
+        },
+        {
+          "box" : [
+            0.04010695732685849,
+            0.73982558135608345,
+            0.37433153962435789,
+            0.013150609201855179
+          ],
+          "text" : "from the right column, even when both"
+        },
+        {
+          "box" : [
+            0.04010696171427941,
+            0.72238372139461693,
+            0.39037430994042521,
+            0.014534883082859107
+          ],
+          "text" : "columns have aligned paragraph breaks."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The second left paragraph finishes the first column. It must come before any paragraph from the right column, even when both columns have aligned paragraph breaks."
+    },
+    {
+      "box" : [
+        0.51036940862436653,
+        0.7214916553578723,
+        0.4256602944848743,
+        0.067046282783387201
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.51336897808169835,
+            0.77470930228635071,
+            0.38235295265232594,
+            0.013081395436847054
+          ],
+          "text" : "The second right paragraph finishes the"
+        },
+        {
+          "box" : [
+            0.51069518589803209,
+            0.75719246048879829,
+            0.42513369207512852,
+            0.0146329365079364
+          ],
+          "text" : "article. Its position alongside the left column"
+        },
+        {
+          "box" : [
+            0.51069518972469696,
+            0.73982558124733777,
+            0.37967913901969175,
+            0.014638704439950412
+          ],
+          "text" : "must not cause these paragraphs to be"
+        },
+        {
+          "box" : [
+            0.51042776265599477,
+            0.72180274089077257,
+            0.26530073331371284,
+            0.01652694316137393
+          ],
+          "text" : "copied as alternating rows."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The second right paragraph finishes the article. Its position alongside the left column must not cause these paragraphs to be copied as alternating rows."
+    },
+    {
+      "box" : [
+        0.040106956678153137,
+        0.67005813938931713,
+        0.7860962471461187,
+        0.014534884028964523
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.040106956678153137,
+            0.67005813938931713,
+            0.7860962471461187,
+            0.014534884028964523
+          ],
+          "text" : "This full-width footer follows the complete article and belongs after both columns."
+        }
+      ],
+      "title" : false,
+      "transcript" : "This full-width footer follows the complete article and belongs after both columns."
+    },
+    {
+      "box" : [
+        0.040106949589055987,
+        0.93023255828555917,
+        0.46524064573523122,
+        0.023255813689458837
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.040106949589055987,
+            0.93023255828555917,
+            0.46524064573523122,
+            0.023255813689458837
+          ],
+          "text" : "Aligned article columns"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Aligned article columns"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "lists": [],
+  "paragraphs": [
+    {
+      "box": [0.03333333305722893, 0.904545454575575, 0.47500000000000003, 0.050000000000000044],
+      "lines": [
+        {
+          "box": [0.03333333305722893, 0.904545454575575, 0.47500000000000003, 0.050000000000000044],
+          "text": "November newsletter"
+        }
+      ],
+      "title": false,
+      "transcript": "November newsletter"
+    },
+    {
+      "box": [0.03488372281890422, 0.8303030302860088, 0.2514534844292534, 0.028787878787878696],
+      "lines": [
+        {
+          "box": [0.03488372281890422, 0.8303030302860088, 0.2514534844292534, 0.028787878787878696],
+          "text": "Visiting the library"
+        }
+      ],
+      "title": false,
+      "transcript": "Visiting the library"
+    },
+    {
+      "box": [0.03339153945276757, 0.609662421243929, 0.4244960361056858, 0.20053538004557292],
+      "lines": [
+        {
+          "box": [0.03488371257447236, 0.7875757572448417, 0.3938953653971354, 0.02224991653904762],
+          "text": "The long-awaited extension to the university"
+        },
+        {
+          "box": [0.03343023954407329, 0.7575277341613504, 0.3677325439453125, 0.02377179001316887],
+          "text": "library opened Tuesday after two years of"
+        },
+        {
+          "box": [0.03488371929419944, 0.7290015845458284, 0.4113372124565972, 0.022210536147608817],
+          "text": "construction. The new wing includes a reading"
+        },
+        {
+          "box": [0.03479593267912353, 0.6953900583229093, 0.4115203518337674, 0.027728799762147815],
+          "text": "room, quiet booths for group work, and longer"
+        },
+        {
+          "box": [0.03488371415863488, 0.6703030307509495, 0.42005815294053817, 0.0222484750458688],
+          "text": "opening hours. The information desk is moving"
+        },
+        {
+          "box": [0.03488371808585849, 0.6402535655277223, 0.42296512179904516, 0.022187005245324243],
+          "text": "there at the end of the month. A map of the new"
+        },
+        {
+          "box": [0.034883713755979213, 0.6100000002598389, 0.3822674560546875, 0.025499207467743812],
+          "text": "building is available on the library website."
+        }
+      ],
+      "title": false,
+      "transcript": "The long-awaited extension to the university library opened Tuesday after two years of construction. The new wing includes a reading room, quiet booths for group work, and longer opening hours. The information desk is moving there at the end of the month. A map of the new building is available on the library website."
+    },
+    {
+      "box": [0.5174418669462613, 0.8351515148860651, 0.29215115017361104, 0.023939393939393927],
+      "lines": [
+        {
+          "box": [0.5174418669462613, 0.8351515148860651, 0.29215115017361104, 0.023939393939393927],
+          "text": "Bus routes this winter"
+        }
+      ],
+      "title": false,
+      "transcript": "Bus routes this winter"
+    },
+    {
+      "box": [0.5156584526959817, 0.6995045531430186, 0.4190149603949652, 0.11110736731326942],
+      "lines": [
+        {
+          "box": [0.5159883747586484, 0.7908082410948906, 0.3895348782009549, 0.019017432241728804],
+          "text": "The autumn bus timetable introduces a new"
+        },
+        {
+          "box": [0.5159883748008562, 0.7575277341604707, 0.3895348782009549, 0.02377179001316876],
+          "text": "express service between the campus and the"
+        },
+        {
+          "box": [0.5159883802951732, 0.7272727272677384, 0.41860463460286457, 0.023939393939394038],
+          "text": "central station. It runs every twenty minutes on"
+        },
+        {
+          "box": [0.515798430740785, 0.6995047445691035, 0.0935976664225261, 0.02234945817427203],
+          "text": "weekdays."
+        }
+      ],
+      "title": false,
+      "transcript": "The autumn bus timetable introduces a new express service between the campus and the central station. It runs every twenty minutes on weekdays."
+    },
+    {
+      "box": [0.5154299417871089, 0.581658529683917, 0.40629804823133686, 0.05998172644412891],
+      "lines": [
+        {
+          "box": [0.5158792437134185, 0.6139211259610706, 0.4057522922092014, 0.025609318126331715],
+          "text": "Services after seven in the evening will stop at"
+        },
+        {
+          "box": [0.5157186905335425, 0.5837586177144398, 0.25492173936631946, 0.027188605106238106],
+          "text": "the old town hall on request."
+        }
+      ],
+      "title": false,
+      "transcript": "Services after seven in the evening will stop at the old town hall on request."
+    },
+    {
+      "box": [0.03468879930452475, 0.5244691874161843, 0.23295895046657986, 0.0249545207168117],
+      "lines": [
+        {
+          "box": [0.03468879930452475, 0.5244691874161843, 0.23295895046657986, 0.0249545207168117],
+          "text": "The building closes at ten."
+        }
+      ],
+      "title": false,
+      "transcript": "The building closes at ten."
+    },
+    {
+      "box": [0.03453176623979854, 0.3781965472801375, 0.42498684353298616, 0.0866442963571259],
+      "lines": [
+        {
+          "box": [0.034883717309263, 0.44057052273789077, 0.40988372802734374, 0.022187005245324354],
+          "text": "Students can enter through the main gate with"
+        },
+        {
+          "box": [0.0348837200639973, 0.41204437376825975, 0.4244186062282986, 0.022198050527861612],
+          "text": "their university ID. Visitors should use the front"
+        },
+        {
+          "box": [0.03467380306795178, 0.3790310304772695, 0.2605855645073785, 0.02573114337343163],
+          "text": "desk to get a temporary pass."
+        }
+      ],
+      "title": false,
+      "transcript": "Students can enter through the main gate with their university ID. Visitors should use the front desk to get a temporary pass."
+    },
+    {
+      "box": [0.5166666662184344, 0.4863636364187327, 0.2958333333333333, 0.036363636363636376],
+      "lines": [
+        {
+          "box": [0.5166666662184344, 0.4863636364187327, 0.2958333333333333, 0.036363636363636376],
+          "text": "Finding the new stops"
+        }
+      ],
+      "title": false,
+      "transcript": "Finding the new stops"
+    },
+    {
+      "box": [0.5128773522911734, 0.39007912214896434, 0.4233809577094184, 0.08353598392370976],
+      "lines": [
+        {
+          "box": [0.517441858828185, 0.4499999997079027, 0.41133721245659727, 0.02226624459931348],
+          "text": "Maps of the route are posted at the station and"
+        },
+        {
+          "box": [0.5129633270904356, 0.41886520560131013, 0.42321295844184026, 0.027407011552290528],
+          "text": "in the student union. The university shuttle will"
+        },
+        {
+          "box": [0.5159883706550367, 0.39144215507475577, 0.24273256089952255, 0.02219420808734307],
+          "text": "run on its regular schedule."
+        }
+      ],
+      "title": false,
+      "transcript": "Maps of the route are posted at the station and in the student union. The university shuttle will run on its regular schedule."
+    },
+    {
+      "box": [0.03333333305722893, 0.904545454575575, 0.47500000000000003, 0.050000000000000044],
+      "lines": [
+        {
+          "box": [0.03333333305722893, 0.904545454575575, 0.47500000000000003, 0.050000000000000044],
+          "text": "November newsletter"
+        }
+      ],
+      "title": true,
+      "transcript": "November newsletter"
+    }
+  ],
+  "tables": []
+}

@@ -1,0 +1,37 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+// WholeKit holds all of Whole's logic. It is shared by the app and the `whole` CLI and is
+// tested on its own with `swift test`. Swift 6 language mode; nonisolated by default.
+let package = Package(
+    name: "WholeKit",
+    platforms: [.macOS(.v26)],
+    products: [
+        .library(name: "WholeKit", targets: ["WholeKit"]),
+        .library(name: "WholeCLICore", targets: ["WholeCLICore"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/apple/swift-argument-parser", exact: "1.8.2")
+    ],
+    targets: [
+        .target(name: "WholeKit", dependencies: ["CWholeShims"]),
+        // C shims for system interfaces Swift can't call directly (SMC, HID event system). Not a product.
+        .target(
+            name: "CWholeShims",
+            linkerSettings: [.linkedFramework("IOKit"), .linkedFramework("CoreFoundation")]
+        ),
+        .target(
+            name: "WholeCLICore",
+            dependencies: [
+                "WholeKit",
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+            ]
+        ),
+        // Shared test helpers (short temp dirs, in-process hosts, raw sockets). Not a product.
+        .target(name: "WholeTestSupport", dependencies: ["WholeKit"], path: "Tests/WholeTestSupport"),
+        .testTarget(
+            name: "WholeKitTests", dependencies: ["WholeKit", "CWholeShims", "WholeTestSupport"],
+            resources: [.copy("Fixtures")]),
+        .testTarget(name: "WholeCLICoreTests", dependencies: ["WholeCLICore", "WholeKit", "WholeTestSupport"]),
+    ]
+)

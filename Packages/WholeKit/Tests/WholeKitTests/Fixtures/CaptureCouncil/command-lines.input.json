@@ -1,0 +1,147 @@
+{
+  "lists": [],
+  "paragraphs": [
+    {
+      "box": [0.042780753457376496, 0.9330357143622108, 0.40106950873109304, 0.020452657389262274],
+      "lines": [
+        {
+          "box": [0.042780753457376496, 0.9330357143622108, 0.40106950873109304, 0.020452657389262274],
+          "text": "Command reference"
+        }
+      ],
+      "title": false,
+      "transcript": "Command reference"
+    },
+    {
+      "box": [0.04010695039168584, 0.8764534873763613, 0.8262032008062214, 0.03202865615723627],
+      "lines": [
+        {
+          "box": [0.04010695561071866, 0.8938492061755932, 0.8262032008062214, 0.014632936507936511],
+          "text": "The command line accepts several options. Read the rest of the documentation before"
+        },
+        {
+          "box": [0.040106945172652966, 0.8764534882264292, 0.29411766017408675, 0.014534884028964634],
+          "text": "updating a production system."
+        }
+      ],
+      "title": false,
+      "transcript": "The command line accepts several options. Read the rest of the documentation before updating a production system."
+    },
+    {
+      "box": [0.04010695132635688, 0.8473837207857778, 0.2058823537608804, 0.014534884028964523],
+      "lines": [
+        {
+          "box": [0.04010695132635688, 0.8473837207857778, 0.2058823537608804, 0.014534884028964523],
+          "text": "brew install git"
+        }
+      ],
+      "title": false,
+      "transcript": "brew install git"
+    },
+    {
+      "box": [0.04010695036064502, 0.799355158297286, 0.8262032008062214, 0.03204019107515843],
+      "lines": [
+        {
+          "box": [0.040106955608894476, 0.8168604649647007, 0.8262032008062216, 0.014534884028964523],
+          "text": "The command line accepts several options. Read the rest of the documentation before"
+        },
+        {
+          "box": [0.04010694511239554, 0.7993551586760652, 0.2941176601740868, 0.014632936507936511],
+          "text": "updating a production system."
+        }
+      ],
+      "title": false,
+      "transcript": "The command line accepts several options. Read the rest of the documentation before updating a production system."
+    },
+    {
+      "box": [0.039695952004624245, 0.7700451914025289, 0.2681391467786815, 0.01741952460909646],
+      "lines": [
+        {
+          "box": [0.039695952004624245, 0.7700451914025289, 0.2681391467786815, 0.01741952460909646],
+          "text": "pip install whole-cli"
+        }
+      ],
+      "title": false,
+      "transcript": "pip install whole-cli"
+    },
+    {
+      "box": [0.04010695036221369, 0.7223837215919859, 0.8262032008062214, 0.03208056328788633],
+      "lines": [
+        {
+          "box": [0.04010695561203177, 0.7398255812437786, 0.8262032008062214, 0.014638704439950412],
+          "text": "The command line accepts several options. Read the rest of the documentation before"
+        },
+        {
+          "box": [0.04010694511239554, 0.7223837207881292, 0.2941176601740868, 0.014534884028964634],
+          "text": "updating a production system."
+        }
+      ],
+      "title": false,
+      "transcript": "The command line accepts several options. Read the rest of the documentation before updating a production system."
+    },
+    {
+      "box": [0.03977754444482711, 0.6931095654194632, 0.21984439658247718, 0.01602815446399508],
+      "lines": [
+        {
+          "box": [0.03977754444482711, 0.6931095654194632, 0.21984439658247718, 0.01602815446399508],
+          "text": "npm install whole"
+        }
+      ],
+      "title": false,
+      "transcript": "npm install whole"
+    },
+    {
+      "box": [0.04010695039790171, 0.6468023252238815, 0.8262032008062214, 0.03052902410900782],
+      "lines": [
+        {
+          "box": [0.04010695560843075, 0.6626984125028377, 0.8262032008062214, 0.014632936507936511],
+          "text": "The command line accepts several options. Read the rest of the documentation before"
+        },
+        {
+          "box": [0.04010694518737261, 0.6468023255459967, 0.29411766017408675, 0.01316791252484395],
+          "text": "updating a production system."
+        }
+      ],
+      "title": false,
+      "transcript": "The command line accepts several options. Read the rest of the documentation before updating a production system."
+    },
+    {
+      "box": [0.04278074307020949, 0.6191860466984713, 0.24064172196061642, 0.010278239136650491],
+      "lines": [
+        {
+          "box": [0.04278074307020949, 0.6191860466984713, 0.24064172196061642, 0.010278239136650491],
+          "text": "git check-ignore -v"
+        }
+      ],
+      "title": false,
+      "transcript": "git check-ignore -v"
+    },
+    {
+      "box": [0.0427807413710999, 0.5711805554603644, 0.8208556292808219, 0.02777777777777779],
+      "lines": [
+        {
+          "box": [0.0427807413710999, 0.5885416666683911, 0.8208556292808219, 0.01041666666666674],
+          "text": "The command line accepts several options. Read the rest of the documentation before"
+        },
+        {
+          "box": [0.04278075038460265, 0.5711805553634488, 0.2914438465414526, 0.010214793303656267],
+          "text": "updating a production system."
+        }
+      ],
+      "title": false,
+      "transcript": "The command line accepts several options. Read the rest of the documentation before updating a production system."
+    },
+    {
+      "box": [0.042780753457376496, 0.9330357143622108, 0.40106950873109304, 0.020452657389262274],
+      "lines": [
+        {
+          "box": [0.042780753457376496, 0.9330357143622108, 0.40106950873109304, 0.020452657389262274],
+          "text": "Command reference"
+        }
+      ],
+      "title": true,
+      "transcript": "Command reference"
+    }
+  ],
+  "tables": []
+}

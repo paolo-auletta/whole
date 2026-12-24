@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset=utf-8>
+<style>
+  body { margin: 24px; font: 17px/1.35 -apple-system; color: #111; background: #fff; }
+  h1 { font-size: 30px; margin: 0 0 16px; }
+  p { margin: 18px 0; }
+  .lead { white-space: nowrap; }
+</style>
+<h1>Back up your workspace</h1>
+<p><span class="lead">The backup has finished and the files are safe --</span> check the status before shutting down the server.</p>
+<p><span class="lead">The service now accepts connections from every workstation --</span> restart the client before trying again.</p>
+<p><span class="lead">The remote database finished copying the table --</span> verify the row count before removing the old copy.</p>
+<p><span class="lead">The report is ready to share with the whole team --</span> send it on Monday after the manager signs off.</p>
+<script>
+for (const lead of document.querySelectorAll('.lead')) {
+  lead.parentElement.style.width = Math.ceil(lead.getBoundingClientRect().width + 3) + 'px';
+}
+</script>

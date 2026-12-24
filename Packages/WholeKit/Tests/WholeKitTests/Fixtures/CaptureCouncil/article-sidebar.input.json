@@ -1,0 +1,186 @@
+{
+  "lists": [],
+  "paragraphs": [
+    {
+      "box": [0.03333333310734468, 0.9045454545647149, 0.5416666666666666, 0.045454545454545525],
+      "lines": [
+        {
+          "box": [0.03333333310734468, 0.9045454545647149, 0.5416666666666666, 0.045454545454545525],
+          "text": "What to expect at orientation"
+        }
+      ],
+      "title": false,
+      "transcript": "What to expect at orientation"
+    },
+    {
+      "box": [0.03473771542366567, 0.7834700905766371, 0.596216295030382, 0.08545051805900805],
+      "lines": [
+        {
+          "box": [0.03633721866502779, 0.846275753044346, 0.5944767252604167, 0.020693944295247402],
+          "text": "Welcome to your first week on campus. Our student volunteers will"
+        },
+        {
+          "box": [0.03488371539360262, 0.8160606057662239, 0.5959302435980903, 0.022424242424242458],
+          "text": "show you where to find academic support and introduce you to the"
+        },
+        {
+          "box": [0.0347922837588503, 0.7842979090910733, 0.34328267415364583, 0.025455486413204387],
+          "text": "services available in the main building."
+        }
+      ],
+      "title": false,
+      "transcript": "Welcome to your first week on campus. Our student volunteers will show you where to find academic support and introduce you to the services available in the main building."
+    },
+    {
+      "box": [0.034794239099546, 0.6682027749708954, 0.584470689561632, 0.08469585534298063],
+      "lines": [
+        {
+          "box": [0.03628489490171502, 0.7274169254572871, 0.582955796983507, 0.02472241950757581],
+          "text": "Bring your student ID and stop by the registration desk before the"
+        },
+        {
+          "box": [0.03488371375830373, 0.6972727276182785, 0.5697674560546876, 0.02222014109293624],
+          "text": "first session. We'll give you a campus map and a copy of the full"
+        },
+        {
+          "box": [0.034795799845645126, 0.6686957678486991, 0.2051577419704861, 0.021778282396721083],
+          "text": "schedule for the week."
+        }
+      ],
+      "title": false,
+      "transcript": "Bring your student ID and stop by the registration desk before the first session. We'll give you a campus map and a copy of the full schedule for the week."
+    },
+    {
+      "box": [0.03452632334672425, 0.5496896844316258, 0.6109941948784722, 0.08673610802852749],
+      "lines": [
+        {
+          "box": [0.036337211592987036, 0.6099999996146027, 0.6017441813151041, 0.023939393939393927],
+          "text": "Families are welcome to join the campus tour and the reception, but"
+        },
+        {
+          "box": [0.03488373504919821, 0.5815151509700089, 0.6104650878906249, 0.020703549240574715],
+          "text": "they will need a separate ticket. You can pick up as many as two free"
+        },
+        {
+          "box": [0.034739321140935746, 0.5496903018347361, 0.27784232245551216, 0.025567435062292754],
+          "text": "tickets at the registration desk."
+        }
+      ],
+      "title": false,
+      "transcript": "Families are welcome to join the campus tour and the reception, but they will need a separate ticket. You can pick up as many as two free tickets at the registration desk."
+    },
+    {
+      "box": [0.03627862353577648, 0.48772151615082926, 0.14982647365993923, 0.02772653984301021],
+      "lines": [
+        {
+          "box": [0.03627862353577648, 0.48772151615082926, 0.14982647365993923, 0.02772653984301021],
+          "text": "Getting here"
+        }
+      ],
+      "title": false,
+      "transcript": "Getting here"
+    },
+    {
+      "box": [0.03483785832012586, 0.41202911879149096, 0.6047708468967014, 0.05544020450476439],
+      "lines": [
+        {
+          "box": [0.036259552996836725, 0.4421246847498108, 0.6033456081814237, 0.025340932210286438],
+          "text": "The main entrance is on University Avenue. Use the shuttle from the"
+        },
+        {
+          "box": [0.03488372006702608, 0.41362916033642627, 0.2994186062282987, 0.020613263448079344],
+          "text": "station if you are arriving by train."
+        }
+      ],
+      "title": false,
+      "transcript": "The main entrance is on University Avenue. Use the shuttle from the station if you are arriving by train."
+    },
+    {
+      "box": [0.7179785423083124, 0.8174661925134905, 0.13381035698784727, 0.025923399491743604],
+      "lines": [
+        {
+          "box": [0.7179785423083124, 0.8174661925134905, 0.13381035698784727, 0.025923399491743604],
+          "text": "At a glance"
+        }
+      ],
+      "title": false,
+      "transcript": "At a glance"
+    },
+    {
+      "box": [0.7173821343552179, 0.7406977351139199, 0.19131068759494363, 0.05616239836721704],
+      "lines": [
+        {
+          "box": [0.7180232595948693, 0.7733333335144502, 0.19040696885850694, 0.020644479231400892],
+          "text": "Registration opens at"
+        },
+        {
+          "box": [0.7176825781259832, 0.7414195939610368, 0.14320838080512155, 0.02605064392089851],
+          "text": "nine on Monday"
+        }
+      ],
+      "title": false,
+      "transcript": "Registration opens at nine on Monday"
+    },
+    {
+      "box": [0.7179914329443368, 0.7137484403385166, 0.08166053771972648, 0.020278926040186995],
+      "lines": [
+        {
+          "box": [0.7179914329443368, 0.7137484403385166, 0.08166053771972648, 0.020278926040186995],
+          "text": "morning."
+        }
+      ],
+      "title": false,
+      "transcript": "morning."
+    },
+    {
+      "box": [0.7163866823614345, 0.5922764950410638, 0.16393838670518668, 0.0881880095510772],
+      "lines": [
+        {
+          "box": [0.7180232542524385, 0.6592709986196599, 0.15552325778537335, 0.017432646317915412],
+          "text": "The tour starts at"
+        },
+        {
+          "box": [0.7180232537826025, 0.6290909091500105, 0.16133721245659727, 0.019090909090909047],
+          "text": "eleven in the main"
+        },
+        {
+          "box": [0.7169942380018984, 0.5952483579320966, 0.039951633877224446, 0.02196278889973957],
+          "text": "hall."
+        }
+      ],
+      "title": false,
+      "transcript": "The tour starts at eleven in the main hall."
+    },
+    {
+      "box": [0.7164376091968345, 0.48030658599322196, 0.19064618428548175, 0.08095231489701693],
+      "lines": [
+        {
+          "box": [0.7178965016945101, 0.5373564172285605, 0.18918394300672747, 0.02389787269361099],
+          "text": "Bring your student ID"
+        },
+        {
+          "box": [0.7165697675889159, 0.5103011095655192, 0.14389534844292529, 0.019092829733183936],
+          "text": "to pick up lunch"
+        },
+        {
+          "box": [0.7165316295282544, 0.4809242076496474, 0.09031612820095491, 0.01848600214177909],
+          "text": "vouchers."
+        }
+      ],
+      "title": false,
+      "transcript": "Bring your student ID to pick up lunch vouchers."
+    },
+    {
+      "box": [0.03333333310734468, 0.9045454545647149, 0.5416666666666666, 0.045454545454545525],
+      "lines": [
+        {
+          "box": [0.03333333310734468, 0.9045454545647149, 0.5416666666666666, 0.045454545454545525],
+          "text": "What to expect at orientation"
+        }
+      ],
+      "title": true,
+      "transcript": "What to expect at orientation"
+    }
+  ],
+  "tables": []
+}

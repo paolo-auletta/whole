@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8>
+<style>
+body { font: 17px/1.35 -apple-system; margin: 24px; color: #111; background: #fff; }
+h1 { font-size: 30px; margin: 0 0 16px; }
+p, pre { margin: 0; } pre { font: 17px/1.35 ui-monospace; }
+section { margin-bottom: 24px; }
+</style>
+<h1>Process event names</h1>
+<section><p>Find unique application events</p><pre>cat events | sort | uniq</pre><p>Review the output before retrying.</p></section>
+<section><p>Print unique status lines<br>printf hello | sort | uniq</p><p>Review the output before retrying.</p></section>
+<section><pre>cat events | sort | uniq
+cat events | sort -r | uniq</pre></section>
+<section><p>Prepare the account summary</p><pre>who | sort | uniq</pre><p>Review the output before retrying.</p></section>
+<section><p>Print a sorted list of colors</p><pre>echo red | sort | uniq</pre><p>Review the output before retrying.</p></section>

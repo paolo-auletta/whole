@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:32px;font:16px/1.5 -apple-system,sans-serif;color:#1f2328}main{width:640px}h1{font-size:30px;border-bottom:1px solid #d1d9e0}h2{font-size:24px}pre{padding:0px;background:#f6f8fa;border-radius:6px;overflow:auto;font:14px/1.45 ui-monospace,Menlo,monospace}</style><main><h1>Install the command line tools</h1><p>Run the following commands in Terminal to install the package, enable its background service, and verify that it is listening.</p><pre>brew install redis
+brew services start redis
+redis-cli ping</pre><p>If the service is running, the final command prints PONG. You can now connect your application to the new local instance.</p><h2>Remove the service</h2><p>Run this command to stop the service before uninstalling the package.</p><pre>brew services stop redis
+brew uninstall redis</pre></main>

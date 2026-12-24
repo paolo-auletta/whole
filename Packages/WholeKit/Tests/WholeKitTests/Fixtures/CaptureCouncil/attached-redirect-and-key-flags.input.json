@@ -1,0 +1,309 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.027519551808569295,
+        0.8998088567183106,
+        0.5031065078008743,
+        0.04590216636657707
+      ],
+      "text" : "Attached redirects and key flags"
+    },
+    {
+      "box" : [
+        0.028991034198276314,
+        0.8298458387455498,
+        0.5219463530040923,
+        0.030475142796834387
+      ],
+      "text" : "To generate the report from all events in the build first run"
+    },
+    {
+      "box" : [
+        0.029069769509921274,
+        0.7925000002419026,
+        0.30959301903134295,
+        0.028750000000000053
+      ],
+      "text" : "echo this is \"a test\" >>\"report.txt\""
+    },
+    {
+      "box" : [
+        0.027616275998555855,
+        0.7540650405494668,
+        0.2165697733561198,
+        0.02642276446024583
+      ],
+      "text" : "then inspect the report."
+    },
+    {
+      "box" : [
+        0.029004393526422777,
+        0.6756413445824814,
+        0.5219157990955171,
+        0.029731295903523747
+      ],
+      "text" : "To generate the report from all events in the build first run"
+    },
+    {
+      "box" : [
+        0.028966124497292037,
+        0.6338892124157043,
+        0.41300237746465773,
+        0.03594018618265782
+      ],
+      "text" : "echo this is \"a test\" | \"My Tool\/sort\" report.txt"
+    },
+    {
+      "box" : [
+        0.027616275998555855,
+        0.5995833336394498,
+        0.2165697733561198,
+        0.02643292665481556
+      ],
+      "text" : "then inspect the report."
+    },
+    {
+      "box" : [
+        0.028982837022369694,
+        0.5199901688497641,
+        0.5219544546944754,
+        0.03168760617574051
+      ],
+      "text" : "To generate the report from all events in the build first run"
+    },
+    {
+      "box" : [
+        0.02892650784927712,
+        0.4817320087561757,
+        0.3055257888067336,
+        0.033288513819376586
+      ],
+      "text" : "echo this is \"a test\" | sort --key=2"
+    },
+    {
+      "box" : [
+        0.027458351338570657,
+        0.4432431704410915,
+        0.21689131600516182,
+        0.031023937861124673
+      ],
+      "text" : "then inspect the report."
+    },
+    {
+      "box" : [
+        0.029069766521706595,
+        0.3678861787507087,
+        0.4011627923874627,
+        0.02642276446024583
+      ],
+      "text" : "git status --short --branch --untracked-files"
+    },
+    {
+      "box" : [
+        0.027307695114063876,
+        0.32577546357422804,
+        0.21715921674455912,
+        0.03323081175486242
+      ],
+      "text" : "then inspect the report."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.027519551808569295,
+        0.8998088567183106,
+        0.5031065078008743,
+        0.04590216636657707
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027519551808569295,
+            0.8998088567183106,
+            0.5031065078008743,
+            0.04590216636657707
+          ],
+          "text" : "Attached redirects and key flags"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Attached redirects and key flags"
+    },
+    {
+      "box" : [
+        0.027468781353996434,
+        0.7534677239371544,
+        0.5235801333472843,
+        0.10685346285502118
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028991034198276314,
+            0.8298458387455498,
+            0.5219463530040923,
+            0.030475142796834387
+          ],
+          "text" : "To generate the report from all events in the build first run"
+        },
+        {
+          "box" : [
+            0.029069769509921274,
+            0.7925000002419026,
+            0.30959301903134295,
+            0.028750000000000053
+          ],
+          "text" : "echo this is \"a test\" >>\"report.txt\""
+        },
+        {
+          "box" : [
+            0.027616275998555855,
+            0.7540650405494668,
+            0.2165697733561198,
+            0.02642276446024583
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To generate the report from all events in the build first run echo this is \"a test\" >>\"report.txt\"\nthen inspect the report."
+    },
+    {
+      "box" : [
+        0.027602369096771016,
+        0.5990439964875147,
+        0.5233315967378162,
+        0.10686788558959959
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029004393526422777,
+            0.6756413445824814,
+            0.5219157990955171,
+            0.029731295903523747
+          ],
+          "text" : "To generate the report from all events in the build first run"
+        },
+        {
+          "box" : [
+            0.028966124497292037,
+            0.6338892124157043,
+            0.41300237746465773,
+            0.03594018618265782
+          ],
+          "text" : "echo this is \"a test\" | \"My Tool\/sort\" report.txt"
+        },
+        {
+          "box" : [
+            0.027616275998555855,
+            0.5995833336394498,
+            0.2165697733561198,
+            0.02643292665481556
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To generate the report from all events in the build first run echo this is \"a test\" | \"My Tool\/sort\" report.txt then inspect the report."
+    },
+    {
+      "box" : [
+        0.02745352697741278,
+        0.44119636666350415,
+        0.5235753013974145,
+        0.1139739481608073
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028982837022369694,
+            0.5199901688497641,
+            0.5219544546944754,
+            0.03168760617574051
+          ],
+          "text" : "To generate the report from all events in the build first run"
+        },
+        {
+          "box" : [
+            0.02892650784927712,
+            0.4817320087561757,
+            0.3055257888067336,
+            0.033288513819376586
+          ],
+          "text" : "echo this is \"a test\" | sort --key=2"
+        },
+        {
+          "box" : [
+            0.027458351338570657,
+            0.4432431704410915,
+            0.21689131600516182,
+            0.031023937861124673
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To generate the report from all events in the build first run echo this is \"a test\" | sort --key=2 then inspect the report."
+    },
+    {
+      "box" : [
+        0.02729104172515831,
+        0.32349607798060387,
+        0.4031068529401507,
+        0.07574970881144205
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069766521706595,
+            0.3678861787507087,
+            0.4011627923874627,
+            0.02642276446024583
+          ],
+          "text" : "git status --short --branch --untracked-files"
+        },
+        {
+          "box" : [
+            0.027307695114063876,
+            0.32577546357422804,
+            0.21715921674455912,
+            0.03323081175486242
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "git status --short --branch --untracked-files then inspect the report."
+    },
+    {
+      "box" : [
+        0.027519551808569295,
+        0.8998088567183106,
+        0.5031065078008743,
+        0.04590216636657707
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027519551808569295,
+            0.8998088567183106,
+            0.5031065078008743,
+            0.04590216636657707
+          ],
+          "text" : "Attached redirects and key flags"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Attached redirects and key flags"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

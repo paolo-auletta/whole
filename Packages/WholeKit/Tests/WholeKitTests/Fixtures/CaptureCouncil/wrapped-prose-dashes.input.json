@@ -1,0 +1,273 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.02890368236337427,
+        0.8936852034283628,
+        0.40583692278180805,
+        0.05013441085815429
+      ],
+      "text" : "Back up your workspace"
+    },
+    {
+      "box" : [
+        0.027616276677785257,
+        0.8249999994767484,
+        0.44040698096865694,
+        0.028750000000000053
+      ],
+      "text" : "The backup has finished and the files are safe --"
+    },
+    {
+      "box" : [
+        0.028934372183793314,
+        0.7851328642180804,
+        0.38255647931780135,
+        0.03382432301839189
+      ],
+      "text" : "check the status before shutting down the"
+    },
+    {
+      "box" : [
+        0.029069767527748407,
+        0.7500000004311476,
+        0.0625,
+        0.022357722918192602
+      ],
+      "text" : "server."
+    },
+    {
+      "box" : [
+        0.028978616317790997,
+        0.6796275525114985,
+        0.5801051185244606,
+        0.03277055422465014
+      ],
+      "text" : "The service now accepts connections from every workstation --"
+    },
+    {
+      "box" : [
+        0.027616274367352592,
+        0.6420833331868872,
+        0.33139535813104537,
+        0.028750000000000053
+      ],
+      "text" : "restart the client before trying again."
+    },
+    {
+      "box" : [
+        0.029069762716718305,
+        0.5750000000823386,
+        0.45639535813104537,
+        0.026666666666666727
+      ],
+      "text" : "The remote database finished copying the table --"
+    },
+    {
+      "box" : [
+        0.02906977484137614,
+        0.5365853670622291,
+        0.4549418494814918,
+        0.028455282847086538
+      ],
+      "text" : "verify the row count before removing the old copy."
+    },
+    {
+      "box" : [
+        0.029069758478704633,
+        0.46951219501124764,
+        0.4622093200683594,
+        0.026422764460245718
+      ],
+      "text" : "The report is ready to share with the whole team --"
+    },
+    {
+      "box" : [
+        0.027616279425087785,
+        0.428749999772827,
+        0.4244186038062686,
+        0.028749999999999942
+      ],
+      "text" : "send it on Monday after the manager signs off."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.02890368236337427,
+        0.8936852034283628,
+        0.40583692278180805,
+        0.05013441085815429
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02890368236337427,
+            0.8936852034283628,
+            0.40583692278180805,
+            0.05013441085815429
+          ],
+          "text" : "Back up your workspace"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Back up your workspace"
+    },
+    {
+      "box" : [
+        0.027360619300088086,
+        0.7478807032710355,
+        0.44073350088936936,
+        0.10799650510152192
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027616276677785257,
+            0.8249999994767484,
+            0.44040698096865694,
+            0.028750000000000053
+          ],
+          "text" : "The backup has finished and the files are safe --"
+        },
+        {
+          "box" : [
+            0.028934372183793314,
+            0.7851328642180804,
+            0.38255647931780135,
+            0.03382432301839189
+          ],
+          "text" : "check the status before shutting down the"
+        },
+        {
+          "box" : [
+            0.029069767527748407,
+            0.7500000004311476,
+            0.0625,
+            0.022357722918192602
+          ],
+          "text" : "server."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The backup has finished and the files are safe --check the status before shutting down the server."
+    },
+    {
+      "box" : [
+        0.027552961758122423,
+        0.6395744055185655,
+        0.5815362839471726,
+        0.07282971382141112
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028978616317790997,
+            0.6796275525114985,
+            0.5801051185244606,
+            0.03277055422465014
+          ],
+          "text" : "The service now accepts connections from every workstation --"
+        },
+        {
+          "box" : [
+            0.027616274367352592,
+            0.6420833331868872,
+            0.33139535813104537,
+            0.028750000000000053
+          ],
+          "text" : "restart the client before trying again."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The service now accepts connections from every workstation --restart the client before trying again."
+    },
+    {
+      "box" : [
+        0.029069762716718305,
+        0.5365853681273376,
+        0.45639535813104537,
+        0.06508129755655923
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069762716718305,
+            0.5750000000823386,
+            0.45639535813104537,
+            0.026666666666666727
+          ],
+          "text" : "The remote database finished copying the table --"
+        },
+        {
+          "box" : [
+            0.02906977484137614,
+            0.5365853670622291,
+            0.4549418494814918,
+            0.028455282847086538
+          ],
+          "text" : "verify the row count before removing the old copy."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The remote database finished copying the table --verify the row count before removing the old copy."
+    },
+    {
+      "box" : [
+        0.02761628279234453,
+        0.4287500011879154,
+        0.4636627923874628,
+        0.06718495686848958
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069758478704633,
+            0.46951219501124764,
+            0.4622093200683594,
+            0.026422764460245718
+          ],
+          "text" : "The report is ready to share with the whole team --"
+        },
+        {
+          "box" : [
+            0.027616279425087785,
+            0.428749999772827,
+            0.4244186038062686,
+            0.028749999999999942
+          ],
+          "text" : "send it on Monday after the manager signs off."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The report is ready to share with the whole team --send it on Monday after the manager signs off."
+    },
+    {
+      "box" : [
+        0.02890368236337427,
+        0.8936852034283628,
+        0.40583692278180805,
+        0.05013441085815429
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02890368236337427,
+            0.8936852034283628,
+            0.40583692278180805,
+            0.05013441085815429
+          ],
+          "text" : "Back up your workspace"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Back up your workspace"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

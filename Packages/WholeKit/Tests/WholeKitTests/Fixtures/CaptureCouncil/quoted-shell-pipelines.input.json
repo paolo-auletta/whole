@@ -1,0 +1,237 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.027539259620192456,
+        0.8964347787762895,
+        0.18185802641369048,
+        0.04656164487202963
+      ],
+      "text" : "Log review"
+    },
+    {
+      "box" : [
+        0.02906976565895109,
+        0.8270833337638133,
+        0.6148255847749255,
+        0.02666666587193811
+      ],
+      "text" : "Run the following commands to collect status and failure messages."
+    },
+    {
+      "box" : [
+        0.029069768992541982,
+        0.7520325199475063,
+        0.5726744152250745,
+        0.032550813357035246
+      ],
+      "text" : "grep 'the server is ready' app.log | tee ready.log"
+    },
+    {
+      "box" : [
+        0.025000009097221974,
+        0.7150000004565098,
+        0.6291666666666667,
+        0.04083333333333339
+      ],
+      "text" : "grep 'the server is offline' app. log | tee offline.log"
+    },
+    {
+      "box" : [
+        0.028954691932636833,
+        0.6435595285143031,
+        0.48139986310686383,
+        0.03729398409525553
+      ],
+      "text" : "echo 'the server is ready' | tee ready.log"
+    },
+    {
+      "box" : [
+        0.028992051419408377,
+        0.6117029483170542,
+        0.527791740780785,
+        0.03529508590698238
+      ],
+      "text" : "echo 'the server is offline' | tee offline.log"
+    },
+    {
+      "box" : [
+        0.02901730461367659,
+        0.5357269549573578,
+        0.5727967398507254,
+        0.036907952626546336
+      ],
+      "text" : "grep 'the server is ready' app.log | tee ready.log"
+    },
+    {
+      "box" : [
+        0.028996155269471944,
+        0.5060175993470926,
+        0.5277816045851934,
+        0.033098058700561594
+      ],
+      "text" : "echo 'the server is offline' | tee offline.log"
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.027539259620192456,
+        0.8964347787762895,
+        0.18185802641369048,
+        0.04656164487202963
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027539259620192456,
+            0.8964347787762895,
+            0.18185802641369048,
+            0.04656164487202963
+          ],
+          "text" : "Log review"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Log review"
+    },
+    {
+      "box" : [
+        0.02906976565895109,
+        0.8270833337638133,
+        0.6148255847749255,
+        0.02666666587193811
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02906976565895109,
+            0.8270833337638133,
+            0.6148255847749255,
+            0.02666666587193811
+          ],
+          "text" : "Run the following commands to collect status and failure messages."
+        }
+      ],
+      "title" : false,
+      "transcript" : "Run the following commands to collect status and failure messages."
+    },
+    {
+      "box" : [
+        0.025000009097221974,
+        0.715000000213859,
+        0.6291666666666667,
+        0.06958333333333333
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069768992541982,
+            0.7520325199475063,
+            0.5726744152250745,
+            0.032550813357035246
+          ],
+          "text" : "grep 'the server is ready' app.log | tee ready.log"
+        },
+        {
+          "box" : [
+            0.025000009097221974,
+            0.7150000004565098,
+            0.6291666666666667,
+            0.04083333333333339
+          ],
+          "text" : "grep 'the server is offline' app. log | tee offline.log"
+        }
+      ],
+      "title" : false,
+      "transcript" : "grep 'the server is ready' app.log | tee ready.log grep 'the server is offline' app. log | tee offline.log"
+    },
+    {
+      "box" : [
+        0.028764053787490255,
+        0.6103503816473884,
+        0.5282426561628069,
+        0.07050357500712068
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028954691932636833,
+            0.6435595285143031,
+            0.48139986310686383,
+            0.03729398409525553
+          ],
+          "text" : "echo 'the server is ready' | tee ready.log"
+        },
+        {
+          "box" : [
+            0.028992051419408377,
+            0.6117029483170542,
+            0.527791740780785,
+            0.03529508590698238
+          ],
+          "text" : "echo 'the server is offline' | tee offline.log"
+        }
+      ],
+      "title" : false,
+      "transcript" : "echo 'the server is ready' | tee ready.log echo 'the server is offline' | tee offline.log"
+    },
+    {
+      "box" : [
+        0.028896503355822813,
+        0.5057269721544633,
+        0.5729421161469959,
+        0.06771826426188143
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02901730461367659,
+            0.5357269549573578,
+            0.5727967398507254,
+            0.036907952626546336
+          ],
+          "text" : "grep 'the server is ready' app.log | tee ready.log"
+        },
+        {
+          "box" : [
+            0.028996155269471944,
+            0.5060175993470926,
+            0.5277816045851934,
+            0.033098058700561594
+          ],
+          "text" : "echo 'the server is offline' | tee offline.log"
+        }
+      ],
+      "title" : false,
+      "transcript" : "grep 'the server is ready' app.log | tee ready.log echo 'the server is offline' | tee offline.log"
+    },
+    {
+      "box" : [
+        0.027539259620192456,
+        0.8964347787762895,
+        0.18185802641369048,
+        0.04656164487202963
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027539259620192456,
+            0.8964347787762895,
+            0.18185802641369048,
+            0.04656164487202963
+          ],
+          "text" : "Log review"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Log review"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

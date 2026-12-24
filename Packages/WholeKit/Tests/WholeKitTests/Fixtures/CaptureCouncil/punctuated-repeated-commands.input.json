@@ -1,0 +1,129 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.029069770950268272,
+        0.9024390247121988,
+        0.2950581323532831,
+        0.0406504058837891
+      ],
+      "text" : "Check the worker"
+    },
+    {
+      "box" : [
+        0.04210662690558781,
+        0.8088504035920572,
+        0.5495291573660714,
+        0.03112950166066486
+      ],
+      "text" : "docker compose exec web echo worker build ready."
+    },
+    {
+      "box" : [
+        0.0436046434532661,
+        0.7703252025209908,
+        0.5479651314871652,
+        0.028455286026001003
+      ],
+      "text" : "docker compose exec web echo worker tests ready."
+    },
+    {
+      "box" : [
+        0.042151161447783296,
+        0.7316666659729096,
+        0.5392441885811942,
+        0.02849593639373782
+      ],
+      "text" : "docker compose exec web echo worker is healthy."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.029069770950268272,
+        0.9024390247121988,
+        0.2950581323532831,
+        0.0406504058837891
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069770950268272,
+            0.9024390247121988,
+            0.2950581323532831,
+            0.0406504058837891
+          ],
+          "text" : "Check the worker"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Check the worker"
+    },
+    {
+      "box" : [
+        0.042039978694789815,
+        0.7307681196293867,
+        0.5495973132905506,
+        0.1092118644714355
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.04210662690558781,
+            0.8088504035920572,
+            0.5495291573660714,
+            0.03112950166066486
+          ],
+          "text" : "docker compose exec web echo worker build ready."
+        },
+        {
+          "box" : [
+            0.0436046434532661,
+            0.7703252025209908,
+            0.5479651314871652,
+            0.028455286026001003
+          ],
+          "text" : "docker compose exec web echo worker tests ready."
+        },
+        {
+          "box" : [
+            0.042151161447783296,
+            0.7316666659729096,
+            0.5392441885811942,
+            0.02849593639373782
+          ],
+          "text" : "docker compose exec web echo worker is healthy."
+        }
+      ],
+      "title" : false,
+      "transcript" : "docker compose exec web echo worker build ready. docker compose exec web echo worker tests ready. docker compose exec web echo worker is healthy."
+    },
+    {
+      "box" : [
+        0.029069770950268272,
+        0.9024390247121988,
+        0.2950581323532831,
+        0.0406504058837891
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069770950268272,
+            0.9024390247121988,
+            0.2950581323532831,
+            0.0406504058837891
+          ],
+          "text" : "Check the worker"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Check the worker"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

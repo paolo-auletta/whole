@@ -1,0 +1,121 @@
+# XcodeGen spec for the app shell. Generate with `make gen`; Whole.xcodeproj is not committed.
+# Logic lives in Packages/WholeKit. See docs/STACK.md §1 ("Build system").
+name: Whole
+
+options:
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+packages:
+  WholeKit:
+    path: Packages/WholeKit
+
+targets:
+  Whole:
+    type: application
+    platform: macOS
+    sources:
+      - App/Sources
+      # Bundle the entire Skills folder at Contents/Resources/Skills. `make install` links the shipped skills.
+      - path: Skills
+        type: folder
+        buildPhase: resources
+      # The reviewed cleaning rules (#40), copied as a folder to Contents/Resources/Rules and read by `CleanRulesService`.
+      - path: Rules
+        type: folder
+        buildPhase: resources
+      # Geist Mono (SIL OFL 1.1, with its license), for metadata lines: copied to Contents/Resources/Fonts and
+      # registered for the process on first use (`WholeType.Mono`).
+      - path: App/Resources/Fonts
+        type: folder
+        buildPhase: resources
+      # Third-party license notices for code ported into the app (the permission guide, MIT): copied to
+      # Contents/Resources/Licenses.
+      - path: App/Resources/Licenses
+        type: folder
+        buildPhase: resources
+      # The app icon (Icon Composer, the menu bar's ring with Liquid Glass), compiled by actool into Assets.car and
+      # AppIcon.icns. ASSETCATALOG_COMPILER_APPICON_NAME in Config/App.xcconfig names it.
+      - path: App/AppIcon.icon
+        type: file
+        buildPhase: resources
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    entitlements:
+      path: App/Whole.entitlements
+    dependencies:
+      - package: WholeKit
+        product: WholeKit
+      # The CLI ships inside the app at Contents/Helpers/whole, signed with it.
+      - target: WholeCLI
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      # The lid helper (Keep awake with the lid closed), a launch daemon at Contents/MacOS/whole-awake-helper,
+      # registered with SMAppService.daemon from the plist the script below writes.
+      - target: WholeAwakeHelper
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/MacOS
+    postBuildScripts:
+      # The lid helper's launchd plist, named and labelled after this configuration's bundle identifier
+      # (`LidHelperIdentity`), in Contents/Library/LaunchDaemons where SMAppService.daemon looks. It runs at load, so
+      # at every boot it turns off a sleep setting a crashed helper left on.
+      - name: Lid helper launchd plist
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Library/LaunchDaemons/$(PRODUCT_BUNDLE_IDENTIFIER).awake-helper.plist
+        script: |
+          set -euo pipefail
+          label="${PRODUCT_BUNDLE_IDENTIFIER}.awake-helper"
+          out="${SCRIPT_OUTPUT_FILE_0}"
+          mkdir -p "$(dirname "$out")"
+          cat > "$out" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>Label</key><string>${label}</string>
+            <key>BundleProgram</key><string>Contents/MacOS/whole-awake-helper</string>
+            <key>MachServices</key><dict><key>${label}</key><true/></dict>
+            <key>AssociatedBundleIdentifiers</key><array><string>${PRODUCT_BUNDLE_IDENTIFIER}</string></array>
+            <key>RunAtLoad</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$out" > /dev/null
+    scheme: {}
+
+  # Not named "whole": macOS file systems are case-insensitive, so targets "Whole" and "whole" would share a
+  # build folder. Config/CLI.xcconfig still names the binary `whole`.
+  # The lid helper: Keep awake's launch daemon, the one part of Whole that runs as root (AwakeHelper/main.swift).
+  WholeAwakeHelper:
+    type: tool
+    platform: macOS
+    sources:
+      - AwakeHelper
+    configFiles:
+      Debug: Config/AwakeHelper.xcconfig
+      Release: Config/AwakeHelper.xcconfig
+    dependencies:
+      - package: WholeKit
+        product: WholeKit
+
+  WholeCLI:
+    type: tool
+    platform: macOS
+    sources:
+      - CLI
+    configFiles:
+      Debug: Config/CLI.xcconfig
+      Release: Config/CLI.xcconfig
+    dependencies:
+      - package: WholeKit
+        product: WholeCLICore

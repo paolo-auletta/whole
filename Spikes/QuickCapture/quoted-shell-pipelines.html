@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset=utf-8>
+<style>
+  body { font: 17px/1.35 -apple-system; margin: 24px; color: #111; background: #fff; }
+  h1 { font-size: 30px; margin: 0 0 16px; }
+  pre { font: 16px/1.25 Menlo; margin: 24px 0; }
+</style>
+<h1>Log review</h1>
+<p>Run the following commands to collect status and failure messages.</p>
+<pre>grep 'the server is ready' app.log | tee ready.log
+grep 'the server is offline' app.log | tee offline.log</pre>
+<pre>echo 'the server is ready' | tee ready.log
+echo 'the server is offline' | tee offline.log</pre>
+<pre>grep 'the server is ready' app.log | tee ready.log
+echo 'the server is offline' | tee offline.log</pre>

@@ -1,0 +1,126 @@
+{
+  "lists": [
+    {
+      "box": [0.06614187569333778, 0.7766141446218668, 0.3034287683495648, 0.08508452536567812],
+      "items": [
+        {
+          "box": [0.0693099791174504, 0.8313492064098225, 0.22503924086757993, 0.030341281907958928],
+          "depth": 0,
+          "kind": "unordered",
+          "line": {
+            "box": [0.0693099791174504, 0.8484065198729269, 0.22503924086757993, 0.013283968444854466],
+            "text": "• Download the open-"
+          },
+          "marker": "• ",
+          "text": "Download the open-source installer",
+          "transcript": "• Download the open-source installer"
+        },
+        {
+          "box": [0.06684491569003798, 0.7949029213640932, 0.30213904533212044, 0.032230014998582024],
+          "depth": 0,
+          "kind": "unordered",
+          "line": {
+            "box": [0.06684491569003798, 0.8124999998547388, 0.30213904533212044, 0.014632936507936511],
+            "text": "• Choose an automatically hy-"
+          },
+          "marker": "• ",
+          "text": "Choose an automatically hyphenated setting",
+          "transcript": "• Choose an automatically hyphenated setting"
+        },
+        {
+          "box": [0.06684492469969057, 0.7775297618361067, 0.2727272625927511, 0.014632936507936511],
+          "depth": 0,
+          "kind": "unordered",
+          "line": {
+            "box": [0.06684492469969057, 0.7775297618361067, 0.2727272625927511, 0.014632936507936511],
+            "text": "• Keep the original settings"
+          },
+          "marker": "• ",
+          "text": "Keep the original settings",
+          "transcript": "• Keep the original settings"
+        }
+      ]
+    }
+  ],
+  "paragraphs": [
+    {
+      "box": [0.04278075206376407, 0.9302325582891676, 0.33957218535958905, 0.02325581368945895],
+      "lines": [
+        {
+          "box": [0.04278075206376407, 0.9302325582891676, 0.33957218535958905, 0.02325581368945895],
+          "text": "Before you install"
+        }
+      ],
+      "title": false,
+      "transcript": "Before you install"
+    },
+    {
+      "box": [0.04010695033334025, 0.8779069769874448, 0.8235294150435217, 0.030575165672907856],
+      "lines": [
+        {
+          "box": [0.042780741316984755, 0.8968023256501452, 0.8208556292808219, 0.011679817286748717],
+          "text": "The command line accepts several options. Read the rest of the documentation before"
+        },
+        {
+          "box": [0.04010694511239554, 0.8779069767109036, 0.2941176601740868, 0.013081395436847054],
+          "text": "updating a production system."
+        }
+      ],
+      "title": false,
+      "transcript": "The command line accepts several options. Read the rest of the documentation before updating a production system."
+    },
+    {
+      "box": [0.06903830996478559, 0.830487058875202, 0.22532464293040094, 0.031204125237843328],
+      "lines": [
+        {
+          "box": [0.0693099791174504, 0.8484065198729269, 0.22503924086757993, 0.013283968444854466],
+          "text": "• Download the open-"
+        },
+        {
+          "box": [0.09090909164187937, 0.8313492064098225, 0.15240641554741008, 0.011674049354734928],
+          "text": "source installer"
+        }
+      ],
+      "title": false,
+      "transcript": "• Download the open-source installer"
+    },
+    {
+      "box": [0.06633011619749374, 0.7943720734895778, 0.3028945574477383, 0.03422709495302234],
+      "lines": [
+        {
+          "box": [0.06684491569003798, 0.8124999998547388, 0.30213904533212044, 0.014632936507936511],
+          "text": "• Choose an automatically hy-"
+        },
+        {
+          "box": [0.09057502948718386, 0.7949029213640932, 0.16920510209314354, 0.016064360028221536],
+          "text": "phenated setting"
+        }
+      ],
+      "title": false,
+      "transcript": "• Choose an automatically hyphenated setting"
+    },
+    {
+      "box": [0.06684492469969057, 0.7775297618361067, 0.2727272625927511, 0.014632936507936511],
+      "lines": [
+        {
+          "box": [0.06684492469969057, 0.7775297618361067, 0.2727272625927511, 0.014632936507936511],
+          "text": "• Keep the original settings"
+        }
+      ],
+      "title": false,
+      "transcript": "• Keep the original settings"
+    },
+    {
+      "box": [0.04278075206376407, 0.9302325582891676, 0.33957218535958905, 0.02325581368945895],
+      "lines": [
+        {
+          "box": [0.04278075206376407, 0.9302325582891676, 0.33957218535958905, 0.02325581368945895],
+          "text": "Before you install"
+        }
+      ],
+      "title": true,
+      "transcript": "Before you install"
+    }
+  ],
+  "tables": []
+}

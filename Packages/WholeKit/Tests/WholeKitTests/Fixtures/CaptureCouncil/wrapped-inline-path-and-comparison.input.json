@@ -1,0 +1,279 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.028705227529828344,
+        0.8935350250056289,
+        0.23037018548874627,
+        0.05343709309895828
+      ],
+      "text" : "Configuration"
+    },
+    {
+      "box" : [
+        0.02906976271541757,
+        0.8291666666526976,
+        0.3938953581310454,
+        0.026666667461395233
+      ],
+      "text" : "The application reads its configuration from"
+    },
+    {
+      "box" : [
+        0.026162788500878588,
+        0.7906504063939368,
+        0.440406980968657,
+        0.02643292665481578
+      ],
+      "text" : "\/etc\/whole\/settings.yaml at startup and creates a"
+    },
+    {
+      "box" : [
+        0.02900297082570785,
+        0.7539949532988834,
+        0.263250732421875,
+        0.02713502883911123
+      ],
+      "text" : "new file if one does not exist."
+    },
+    {
+      "box" : [
+        0.029069769056694384,
+        0.6910569108076872,
+        0.3851744152250744,
+        0.030609755516052273
+      ],
+      "text" : "If the number of records is < 100, fetch the"
+    },
+    {
+      "box" : [
+        0.029069765260495675,
+        0.656504064928952,
+        0.440406980968657,
+        0.026422764460245718
+      ],
+      "text" : "collection by sending a request to the server and"
+    },
+    {
+      "box" : [
+        0.029069769054488385,
+        0.6178861787509236,
+        0.4476744152250744,
+        0.02642276446024583
+      ],
+      "text" : "use the cursor from the response to load the next"
+    },
+    {
+      "box" : [
+        0.029069767940360876,
+        0.5792682930497113,
+        0.05232558023361932,
+        0.022357722918192602
+      ],
+      "text" : "page."
+    },
+    {
+      "box" : [
+        0.029069769059212682,
+        0.5162499992299862,
+        0.44767441522507445,
+        0.032530488967895566
+      ],
+      "text" : "To turn on verbose output, run the command with"
+    },
+    {
+      "box" : [
+        0.027616291579554676,
+        0.48373983860694447,
+        0.4098836989629836,
+        0.028455282847086538
+      ],
+      "text" : "the --verbose flag when starting the program"
+    },
+    {
+      "box" : [
+        0.027616279409249923,
+        0.4449999993923148,
+        0.3619186038062686,
+        0.028750000000000053
+      ],
+      "text" : "through the shell or through your editor."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.028705227529828344,
+        0.8935350250056289,
+        0.23037018548874627,
+        0.05343709309895828
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028705227529828344,
+            0.8935350250056289,
+            0.23037018548874627,
+            0.05343709309895828
+          ],
+          "text" : "Configuration"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Configuration"
+    },
+    {
+      "box" : [
+        0.026077539099604405,
+        0.7535278492739059,
+        0.4405811673118955,
+        0.10336831410725922
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02906976271541757,
+            0.8291666666526976,
+            0.3938953581310454,
+            0.026666667461395233
+          ],
+          "text" : "The application reads its configuration from"
+        },
+        {
+          "box" : [
+            0.026162788500878588,
+            0.7906504063939368,
+            0.440406980968657,
+            0.02643292665481578
+          ],
+          "text" : "\/etc\/whole\/settings.yaml at startup and creates a"
+        },
+        {
+          "box" : [
+            0.02900297082570785,
+            0.7539949532988834,
+            0.263250732421875,
+            0.02713502883911123
+          ],
+          "text" : "new file if one does not exist."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The application reads its configuration from \/etc\/whole\/settings.yaml at startup and creates a new file if one does not exist."
+    },
+    {
+      "box" : [
+        0.029069767157492047,
+        0.5792682910178648,
+        0.44767441522507445,
+        0.14239837646484377
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069769056694384,
+            0.6910569108076872,
+            0.3851744152250744,
+            0.030609755516052273
+          ],
+          "text" : "If the number of records is < 100, fetch the"
+        },
+        {
+          "box" : [
+            0.029069765260495675,
+            0.656504064928952,
+            0.440406980968657,
+            0.026422764460245718
+          ],
+          "text" : "collection by sending a request to the server and"
+        },
+        {
+          "box" : [
+            0.029069769054488385,
+            0.6178861787509236,
+            0.4476744152250744,
+            0.02642276446024583
+          ],
+          "text" : "use the cursor from the response to load the next"
+        },
+        {
+          "box" : [
+            0.029069767940360876,
+            0.5792682930497113,
+            0.05232558023361932,
+            0.022357722918192602
+          ],
+          "text" : "page."
+        }
+      ],
+      "title" : false,
+      "transcript" : "If the number of records is < 100, fetch the collection by sending a request to the server and use the cursor from the response to load the next page."
+    },
+    {
+      "box" : [
+        0.027616286784540936,
+        0.44499999831325754,
+        0.4491278875441778,
+        0.10378049214680996
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069769059212682,
+            0.5162499992299862,
+            0.44767441522507445,
+            0.032530488967895566
+          ],
+          "text" : "To turn on verbose output, run the command with"
+        },
+        {
+          "box" : [
+            0.027616291579554676,
+            0.48373983860694447,
+            0.4098836989629836,
+            0.028455282847086538
+          ],
+          "text" : "the --verbose flag when starting the program"
+        },
+        {
+          "box" : [
+            0.027616279409249923,
+            0.4449999993923148,
+            0.3619186038062686,
+            0.028750000000000053
+          ],
+          "text" : "through the shell or through your editor."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To turn on verbose output, run the command with the --verbose flag when starting the program through the shell or through your editor."
+    },
+    {
+      "box" : [
+        0.028705227529828344,
+        0.8935350250056289,
+        0.23037018548874627,
+        0.05343709309895828
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028705227529828344,
+            0.8935350250056289,
+            0.23037018548874627,
+            0.05343709309895828
+          ],
+          "text" : "Configuration"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Configuration"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

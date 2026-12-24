@@ -1,0 +1,10 @@
+#include "Base.xcconfig"
+
+PRODUCT_NAME = whole
+PRODUCT_BUNDLE_IDENTIFIER = dev.whole.cli
+PRODUCT_BUNDLE_IDENTIFIER[config=Debug] = dev.whole.cli.debug.astratools
+
+// A command-line tool has no bundle, so its Info.plist is embedded in the binary.
+// That gives it a real code-signing identifier instead of a bare file name.
+CREATE_INFOPLIST_SECTION_IN_BINARY = YES
+SKIP_INSTALL = YES

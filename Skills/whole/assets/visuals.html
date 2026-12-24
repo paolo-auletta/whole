@@ -1,0 +1,196 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Whole's components for a chat, in the chat's own fonts and theme. How to use it: ../visuals.md -->
+<style>
+  :where(:root) { color-scheme: light dark }
+  body { margin: 0 }
+  #whole { --quiet: var(--muted-foreground, light-dark(#707075, #98989d)); --pale: light-dark(#0000001a, #ffffff1f);
+    --blue: light-dark(#438ee6, #4796e7); --green: light-dark(#5ebd6d, #60c66f); --yellow: light-dark(#e8c356, #e9cc5a);
+    --orange: light-dark(#e89354, #e99859); --red: light-dark(#e95e57, #ea645e); --purple: light-dark(#8b66d9, #9a7be4);
+    --amber: light-dark(#e9ab55, #eab25a); --gray: light-dark(#8e8e93, #98989d); --warn: light-dark(#b63e00, #ff9230);
+    --bad: light-dark(#c41e24, #ff7a75);
+    --disk-blue: light-dark(#0088ff, #0091ff); --disk-green: light-dark(#34c759, #30d158); --disk-yellow: light-dark(#ffcc00, #ffd600);
+    --disk-orange: light-dark(#ff8d28, #ff9230); --disk-red: light-dark(#ff383c, #ff4245);
+    color: var(--foreground, light-dark(#1d1d1f, #e8e8ea)); font: 14px/1.4 var(--font-sans, system-ui);
+    section { padding: 16px 0 }
+    section + section { border-top: 1px solid var(--pale) }
+    section:first-of-type { padding-top: 4px }
+    section:last-of-type { padding-bottom: 4px }
+    h3 { font-size: 14px; font-weight: 600; margin: 0 0 6px }
+    small, .quiet { color: var(--quiet); font-size: 12.5px }
+    .mono { font: 12.5px/1.4 var(--font-mono, ui-monospace, Menlo, monospace); word-spacing: -.25em; white-space: nowrap }
+    .warn { color: var(--warn) }
+    .bad { color: var(--bad) }
+    .key { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline }
+    .key b { font-size: 23px; font-weight: 600; line-height: 1.25 }
+    .gauges { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 14px; text-align: center }
+    .ring { position: relative; width: 88px; margin: 0 auto 2px }
+    .ring svg { display: block }
+    .ring b { position: absolute; inset: 0; display: grid; place-content: center; font-size: 22px; font-weight: 600 }
+    .ring .mono { position: absolute; inset: auto 0 0; color: var(--quiet); font-size: 11px }
+    .bar { display: flex; gap: 2px; height: 22px; margin: 10px 0 12px }
+    .bar i { flex: 1; min-width: 0; border-radius: 9px }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 20px }
+    .legend i { display: inline-block; width: 7px; height: 7px; border-radius: 9px; margin-right: 6px }
+    .legend ~ small { display: block; margin-top: 8px }
+    .row { display: flex; align-items: center; gap: 12px; min-height: 32px }
+    .row > :first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+    .row .mono { min-width: 80px; text-align: right }
+    .key + .row { margin-top: 8px }
+    .marks { display: flex; gap: 2px }
+    .marks i { width: 4px; height: 13px; border-radius: 9px }
+    .split { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 36px }
+    .split > * { flex: 1 1 260px; min-width: 0 }
+    .wheel { position: relative }
+    .wheel svg { display: block; margin: auto }
+    .wheel div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none }
+    .wheel small { max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  }
+</style>
+<div id="whole"></div>
+<script>
+// Names of files and apps are data, never markup: every helper escapes what it's given.
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`)
+const UNITS = ["B", "KB", "MB", "GB", "TB"]
+const scaled = (n, base, round) => {
+  if (n == null) return "—"
+  for (let i = 0; ; i++) {
+    const tenths = i ? 10 : 1, shown = round(n / (base ** i / tenths)) / tenths
+    if (shown < base || i === 4) return `${shown.toFixed(i ? 1 : 0)} ${UNITS[i]}`
+  }
+}
+// Disk space is decimal, as Finder counts it, and memory binary, as Activity Monitor does.
+const size = (n, round = Math.round) => scaled(n, 1000, round)
+const memory = n => (bytes(n ?? 0, "memory"), scaled(n, 1024, Math.round))
+const processes = n => n === 1 ? "1 process" : `${n} processes`
+const PALE = "var(--pale)"
+const HUES = ["red", "orange", "yellow", "green", "blue"].map(hue => `var(--${hue})`)
+// Disk space takes them at full strength, as in Whole (WholeColors.Disk).
+const DISK = HUES.map(hue => hue.replace("--", "--disk-"))
+// The softer hues along a gauge, coolest first, each easing into the next as in Whole (WholeColors.gauge).
+const heat = share => {
+  const arc = [...HUES].reverse(), at = share * 4, i = Math.min(Math.floor(at), 3)
+  const t = Math.min(Math.max((at - i - .2) / .6, 0), 1)
+  return `color-mix(in oklab, ${arc[i]}, ${arc[i + 1]} ${Math.round(t * t * (3 - 2 * t) * 100)}%)`
+}
+const page = document.getElementById("whole")
+const show = (...sections) => {
+  if (!sections.length || sections.some(s => !s)) throw Error("show: a part is empty; leave it out, or answer in text if nothing was read")
+  page.insertAdjacentHTML("beforeend", sections.map(s => `<section>${s}</section>`).join(""))
+}
+addEventListener("error", () => page.insertAdjacentHTML("beforeend", "<small>This picture couldn't be drawn.</small>"))
+const title = text => `<h3>${esc(text)}</h3>`
+const note = text => `<small>${esc(text)}</small>`
+const beside = (...sides) => `<div class="split">${sides.map(s => `<div>${s}</div>`).join("")}</div>`
+
+// A fraction or a tiny number is gigabytes or a percentage by mistake.
+const bytes = (n, where) => {
+  if (!Number.isInteger(n) || n < 0 || n > 0 && n < 512) throw Error(`${where}: a size is a whole number of bytes, as in the reply; use text for anything else`)
+}
+// What couldn't be read whole is at least this much, or unknown.
+const measured = ({ value, partial }) => {
+  bytes(value ?? 0, "size")
+  return value == null || partial && !value ? "—" : partial ? "≥ " + size(value, Math.floor) : size(value)
+}
+const key = (value, label, aside, tone) => {
+  if (typeof value === "number") bytes(value, "key")
+  return `<div class="key"><span><b class="${tone ?? ""}">${esc(typeof value === "string" ? value : size(value))}</b> <span class="quiet">${
+    esc(label)}</span></span><span class="quiet">${esc(aside)}</span></div>`
+}
+
+// 28 ticks over three quarters of a turn, colored by position unless it's one color.
+const ring = ({ percent, text, under, label, color }) => {
+  if (String(under ?? "").length > 7) [under, label] = ["", `${label}, ${under}`]  // It only fits a short figure.
+  const lit = percent > 0 ? Math.max(1, Math.round(Math.min(percent, 100) * .28)) : 0
+  const ticks = Array.from({ length: 28 }, (_, i) => `<path d="M36 1v8" transform="rotate(${i * 10 - 135} 36 36)" stroke="${
+    i < lit ? color ? `var(--${color})` : heat(i / 27) : PALE}"/>`)
+  return `<div><div class="ring"><svg viewBox="0 0 72 72" stroke-width="2" stroke-linecap="round">${ticks.join("")}</svg><b>${
+    esc(text ?? (percent == null ? "—" : Math.round(percent) + "%"))}</b><span class="mono">${esc(under)}</span></div><small>${esc(label)}</small></div>`
+}
+const rings = (...items) => `<div class="gauges">${items.map(ring).join("")}</div>`
+// A speed has no 100%: how far round Whole's own scale it goes.
+const speed = (bitsPerSecond, label, color) => {
+  if (bitsPerSecond == null) return { percent: null, label }
+  const m = bitsPerSecond / 1e6, s = [0, 5, 10, 50, 100, 250, 500, 750, 1000], i = s.findIndex(v => v >= m)
+  return { percent: i < 0 ? 100 : i ? (i - 1 + (m - s[i - 1]) / (s[i] - s[i - 1])) / 8 * 100 : 0, label, color,
+    text: m >= 999.5 ? (m / 1000).toFixed(2) : m >= 99.95 ? Math.round(m) : m >= .9995 ? m.toFixed(1) : m > 0 && m < .0005 ? "<1" : Math.round(m * 1000),
+    under: m >= 999.5 ? "Gbps" : m >= .9995 ? "Mbps" : "Kbps" }
+}
+
+// A disk's categories, largest first, System last and gray, what no scan explains, then what's free.
+const hues = Object.create(null), wedges = new Map()
+const parts = (categories, free, total) => {
+  for (const n of [free, total, ...Object.values(categories ?? {})]) bytes(n, "parts")
+  if (Array.isArray(categories) || total < 1e9 || free > total) throw Error("parts: the scan's categories object, then its free and total bytes; leave the bar out if one is missing")
+  const all = Object.entries(categories ?? {}).filter(([, n]) => n > 0).sort((a, b) => (a[0] === "system") - (b[0] === "system") || b[1] - a[1])
+  const list = all.map(([k, n], i) => ({ name: k[0].toUpperCase() + k.slice(1), size: n, color: hues[k] = k === "system" ? "var(--gray)" : DISK[i % DISK.length] }))
+  const sum = list.reduce((s, p) => s + p.size, 0), rest = total - free - sum
+  // The scan can find more than is used, such as purgeable files: all are then scaled down to what's used, as in Whole.
+  if (rest < 0) for (const p of list) [p.size, p.scaled] = [p.size * (total - free) / sum, true]
+  if (rest > 0) list.push({ name: all.length ? "Not in the scan" : "Used", size: rest, color: all.length ? "color-mix(in srgb, var(--gray) 45%, transparent)" : "var(--disk-blue)" })
+  return [...list, { name: "Free at the scan", size: free, color: PALE }]
+}
+// Thin capsules, each an equal slice of the whole, and what their colors mean.
+const bar = list => {
+  const all = list.reduce((s, p) => s + p.size, 0), count = innerWidth < 500 ? 56 : 90
+  let sum = 0, at = 0
+  return `<div class="bar">${list.map(p => {
+    const from = at
+    at = Math.round((sum += p.size) / all * count)
+    return `<i style="background:${p.color}" title="${esc(p.name)} ${size(p.size)}"></i>`.repeat(at - from)
+  }).join("")}</div><div class="legend">${list.map(p =>
+    `<span><i style="background:${p.color}"></i><small>${esc(p.name)}</small> <span class="mono">${size(p.size)}</span></span>`).join("")}</div>${
+    list.some(p => p.scaled) ? note("Scaled down to the space in use: the scan found more than that") : ""}`
+}
+
+// A name, ten marks for its share of the largest, its figure.
+const rows = items => {
+  if (!items.length) throw Error("rows: the list is empty; leave this part out, or answer in text if it was the answer")
+  for (const i of items) if (i.text == null) bytes(i.value ?? 0, "rows"); else if (!Number.isFinite(i.value)) throw Error("rows: text also needs a value, the number behind it")
+  const most = Math.max(...items.map(i => i.value ?? 0))
+  return [...items].sort((a, b) => (b.value ?? 0) - (a.value ?? 0)).map(i => {
+    const lit = i.value > 0 ? Math.max(1, Math.round(i.value / most * 10)) : 0, color = hues[i.category] ?? wedges.get(i) ?? i.color ?? "var(--blue)"
+    return `<div class="row"><span title="${esc(i.name)}">${esc(i.name)} <small>${esc(i.note)}</small></span><span class="marks">${
+      Array.from({ length: 10 }, (_, k) => `<i style="background:${k < lit ? color : PALE}"></i>`).join("")
+    }</span><span class="mono">${esc(i.text ?? measured(i))}</span></div>`
+  }).join("")
+}
+const facts = items => {
+  for (const [name, value] of items) if (/\b(null|undefined|NaN)\b/.test(value)) throw Error(`facts: ${name} wasn't read; leave it out`)
+  return items.map(([name, value, tone]) =>
+    `<div class="row"><small>${esc(name)}</small><span class="mono ${tone ?? ""}">${esc(value)}</span></div>`).join("")
+}
+
+// A folder's folders, ring inside ring: node is { name, value, children }, up to four levels.
+const wheel = root => {
+  const arcs = []
+  let deepest = 1
+  const arc = (from, to, level, color, label) => {
+    deepest = Math.max(deepest, level)
+    const r = 26 + level * 16, gap = .6 / r, at = a => `${r * Math.sin(a)} ${-r * Math.cos(a)}`
+    arcs.push(`<path d="M${at(from + gap)}A${r} ${r} 0 ${to - from > Math.PI ? 1 : 0} 1 ${at(to - gap - .001)}" stroke="${color}" opacity="${1.15 - level * .15}"><title>${esc(label)}</title></path>`)
+  }
+  const draw = (node, from, to, level) => {
+    if (!node.value) return  // Shares of an unknown size can't be drawn.
+    const children = [...node.children ?? []].sort((a, b) => (b.value ?? 0) - (a.value ?? 0))
+    for (const n of [node, ...children]) bytes(n.value ?? 0, "folder")
+    let a = from
+    children.every((child, i) => {
+      const z = Math.min(to, a + (to - from) * child.value / node.value)
+      const color = node.color ?? hues[child.category] ?? DISK[i] ?? "var(--gray)"
+      if (z - a < .04) return false
+      if (level === 1) wedges.set(child, color)  // Its row beside the wheel takes the same.
+      arc(a, z, level, color, `${child.name} ${measured(child)}`)
+      if (level < 4) draw({ ...child, color }, a, z, level + 1)
+      a = z
+      return true
+    })
+    if (children.length && to - a > .04) arc(a, to, level, PALE, "Everything else")
+  }
+  draw(root, 0, 2 * Math.PI, 1)
+  const edge = 36 + deepest * 16
+  return `<div class="wheel"><svg style="max-width:${Math.max(200, edge * 2.8)}px" viewBox="${-edge} ${-edge} ${2 * edge} ${2 * edge}" fill="none" stroke-width="15">${arcs.join("")}</svg><div><small>${
+    esc(root.name)}</small><span class="mono">${measured(root)}</span></div></div>`
+}
+const folder = root => root.children?.length ? beside(wheel(root), rows(root.children)) : key(measured(root), root.name)
+</script>

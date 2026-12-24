@@ -1,0 +1,191 @@
+{
+  "lists": [
+    {
+      "box": [0.05631366613686579, 0.4813083372666047, 0.3903684658474392, 0.3485202303799716],
+      "items": [
+        {
+          "box": [0.05959301965085997, 0.7147385105846715, 0.3851744209359103, 0.11253421637217897],
+          "depth": 0,
+          "kind": "ordered",
+          "line": {
+            "box": [0.05959301965085997, 0.8066561019513018, 0.29651163736979164, 0.020616625005548728],
+            "text": "1. Install the command-line tools."
+          },
+          "marker": "1. ",
+          "text": "Install the command-line tools.\u2028brew install example\u2028Keep the terminal open for the next step.",
+          "transcript": "1. Install the command-line tools.\u2028brew install example\u2028Keep the terminal open for the next step."
+        },
+        {
+          "box": [0.05798567514623455, 0.5751515152441105, 0.3548050307344862, 0.11331179844770833],
+          "depth": 0,
+          "kind": "ordered",
+          "line": {
+            "box": [0.05798567514623455, 0.6643515832896526, 0.22850031534830728, 0.024111730402166187],
+            "text": "2. Log in to your account."
+          },
+          "marker": "2. ",
+          "text": "Log in to your account.\u2028example login\u2028Use your work email when prompted.",
+          "transcript": "2. Log in to your account.\u2028example login\u2028Use your work email when prompted."
+        },
+        {
+          "box": [0.058139537415544756, 0.4816443843010024, 0.20203487820095486, 0.06684046386156106],
+          "depth": 0,
+          "kind": "ordered",
+          "line": {
+            "box": [0.058139537415544756, 0.5277337562343705, 0.20203487820095486, 0.02075109192819302],
+            "text": "3. Verify your account."
+          },
+          "marker": "3. ",
+          "text": "Verify your account.\u2028example status",
+          "transcript": "3. Verify your account.\u2028example status"
+        }
+      ]
+    }
+  ],
+  "paragraphs": [
+    {
+      "box": [0.0360897398791013, 0.9071985062424011, 0.37108059353298606, 0.042259576970880675],
+      "lines": [
+        {
+          "box": [0.0360897398791013, 0.9071985062424011, 0.37108059353298606, 0.042259576970880675],
+          "text": "Set up your account"
+        }
+      ],
+      "title": false,
+      "transcript": "Set up your account"
+    },
+    {
+      "box": [0.03633721396010862, 0.8526148972597395, 0.4534883626302083, 0.02071843580766164],
+      "lines": [
+        {
+          "box": [0.03633721396010862, 0.8526148972597395, 0.4534883626302083, 0.02071843580766164],
+          "text": "Follow these steps to configure your local account."
+        }
+      ],
+      "title": false,
+      "transcript": "Follow these steps to configure your local account."
+    },
+    {
+      "box": [0.05959301965085997, 0.8066561019513018, 0.29651163736979164, 0.020616625005548728],
+      "lines": [
+        {
+          "box": [0.05959301965085997, 0.8066561019513018, 0.29651163736979164, 0.020616625005548728],
+          "text": "1. Install the command-line tools."
+        }
+      ],
+      "title": false,
+      "transcript": "1. Install the command-line tools."
+    },
+    {
+      "box": [0.07994186475081923, 0.7622820921947758, 0.22819766574435763, 0.02074821125377302],
+      "lines": [
+        {
+          "box": [0.07994186475081923, 0.7622820921947758, 0.22819766574435763, 0.02074821125377302],
+          "text": "brew install example"
+        }
+      ],
+      "title": false,
+      "transcript": "brew install example"
+    },
+    {
+      "box": [0.08139534992921815, 0.7147385105846715, 0.3633720906575521, 0.02071603486032192],
+      "lines": [
+        {
+          "box": [0.08139534992921815, 0.7147385105846715, 0.3633720906575521, 0.02071603486032192],
+          "text": "Keep the terminal open for the next step."
+        }
+      ],
+      "title": false,
+      "transcript": "Keep the terminal open for the next step."
+    },
+    {
+      "box": [0.05798567514623455, 0.6643515832896526, 0.22850031534830728, 0.024111730402166187],
+      "lines": [
+        {
+          "box": [0.05798567514623455, 0.6643515832896526, 0.22850031534830728, 0.024111730402166187],
+          "text": "2. Log in to your account."
+        }
+      ],
+      "title": false,
+      "transcript": "2. Log in to your account."
+    },
+    {
+      "box": [0.07965970869726668, 0.6184078872533822, 0.14883524576822918, 0.02706831382982655],
+      "lines": [
+        {
+          "box": [0.07965970869726668, 0.6184078872533822, 0.14883524576822918, 0.02706831382982655],
+          "text": "example login"
+        }
+      ],
+      "title": false,
+      "transcript": "example login"
+    },
+    {
+      "box": [0.0813953404835853, 0.5751515152441105, 0.33139536539713543, 0.020728040752988952],
+      "lines": [
+        {
+          "box": [0.0813953404835853, 0.5751515152441105, 0.33139536539713543, 0.020728040752988952],
+          "text": "Use your work email when prompted."
+        }
+      ],
+      "title": false,
+      "transcript": "Use your work email when prompted."
+    },
+    {
+      "box": [0.058139537415544756, 0.5277337562343705, 0.20203487820095486, 0.02075109192819302],
+      "lines": [
+        {
+          "box": [0.058139537415544756, 0.5277337562343705, 0.20203487820095486, 0.02075109192819302],
+          "text": "3. Verify your account."
+        }
+      ],
+      "title": false,
+      "transcript": "3. Verify your account."
+    },
+    {
+      "box": [0.07957552078168614, 0.4816443843010024, 0.16053814358181423, 0.02543417265920922],
+      "lines": [
+        {
+          "box": [0.07957552078168614, 0.4816443843010024, 0.16053814358181423, 0.02543417265920922],
+          "text": "example status"
+        }
+      ],
+      "title": false,
+      "transcript": "example status"
+    },
+    {
+      "box": [0.03587383128062792, 0.41804853264111697, 0.22922495524088543, 0.035420365767045436],
+      "lines": [
+        {
+          "box": [0.03587383128062792, 0.41804853264111697, 0.22922495524088543, 0.035420365767045436],
+          "text": "Troubleshooting"
+        }
+      ],
+      "title": false,
+      "transcript": "Troubleshooting"
+    },
+    {
+      "box": [0.03633721316857203, 0.36450079266554314, 0.31540696885850694, 0.020650722619259043],
+      "lines": [
+        {
+          "box": [0.03633721316857203, 0.36450079266554314, 0.31540696885850694, 0.020650722619259043],
+          "text": "Contact the help desk if setup fails."
+        }
+      ],
+      "title": false,
+      "transcript": "Contact the help desk if setup fails."
+    },
+    {
+      "box": [0.0360897398791013, 0.9071985062424011, 0.37108059353298606, 0.042259576970880675],
+      "lines": [
+        {
+          "box": [0.0360897398791013, 0.9071985062424011, 0.37108059353298606, 0.042259576970880675],
+          "text": "Set up your account"
+        }
+      ],
+      "title": true,
+      "transcript": "Set up your account"
+    }
+  ],
+  "tables": []
+}

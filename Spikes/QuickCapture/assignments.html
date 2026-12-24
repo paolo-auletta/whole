@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><style>body{font:18px -apple-system;margin:32px;max-width:680px} h1{font-size:36px} pre{font:18px Menlo;padding:12px;background:#eee} h2{font-size:24px}</style>
+<h1>Quick start</h1>
+<p>Prepare your local environment for the new build.</p>
+<pre>CC=gcc make all</pre>
+<p>This compiles the service and prepares its dependencies for use in development.</p>
+<pre>CFLAGS=-O2 make all</pre>
+<p>Run the command above to build an optimized copy on your machine.</p>
+<pre>PATH=/tmp/bin make test</pre>
+<p>Run the automated checks with the local toolchain. This may take a few minutes.</p>
+<pre>FOO=development npm start</pre>
+<p>Open the web interface to check that the application started successfully.</p>
+<h2>Next steps</h2>
+<p>See the deployment guide for the full list of available settings.</p>

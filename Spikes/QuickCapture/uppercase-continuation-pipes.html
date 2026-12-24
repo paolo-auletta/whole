@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8>
+<style>
+body { font: 17px/1.35 -apple-system; margin: 24px; color: #111; background: #fff; }
+h1 { font-size: 30px; margin: 0 0 22px; }
+p { margin: 0 0 26px; } span { white-space: nowrap; }
+</style>
+<h1>Workflow settings</h1>
+<p><span>npm supports the local | remote output format for</span> GitHub Actions runners.</p>
+<p><span>npm supports the local | remote output format for</span> GitLab CI pipelines.</p>
+<p><span>In the settings, you can select the output format</span><br><span>as summary | detailed for the current</span> PDF download.</p>
+<script>
+for (const p of document.querySelectorAll('p > span:first-child')) p.parentElement.style.width = (Math.max(...Array.from(p.parentElement.querySelectorAll('span'), n => n.getBoundingClientRect().width)) + 2) + 'px';
+</script>

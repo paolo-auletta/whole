@@ -1,0 +1,291 @@
+{
+  "lists": [
+    {
+      "box": [0.05668605196041319, 0.4706060612357138, 0.4752906968858507, 0.23620851458925196],
+      "items": [
+        {
+          "box": [0.05959301961901089, 0.6862123616025595, 0.47238372802734374, 0.020602218165542086],
+          "depth": 0,
+          "kind": "ordered",
+          "line": {
+            "box": [0.05959301961901089, 0.6862123616025595, 0.47238372802734374, 0.020602218165542086],
+            "text": "1. Download the latest release from the project page."
+          },
+          "marker": "1. ",
+          "text": "Download the latest release from the project page.",
+          "transcript": "1. Download the latest release from the project page."
+        },
+        {
+          "box": [0.05668605316032243, 0.6133122026307349, 0.4302325439453125, 0.022187005245324354],
+          "depth": 0,
+          "kind": "ordered",
+          "line": {
+            "box": [0.05668605316032243, 0.6133122026307349, 0.4302325439453125, 0.022187005245324354],
+            "text": "2. Sign in with the account you will use for work."
+          },
+          "marker": "2. ",
+          "text": "Sign in with the account you will use for work.",
+          "transcript": "2. Sign in with the account you will use for work."
+        },
+        {
+          "box": [0.058139537961105124, 0.5419968306990912, 0.4273255750868056, 0.02073044170032845],
+          "depth": 0,
+          "kind": "ordered",
+          "line": {
+            "box": [0.058139537961105124, 0.5419968306990912, 0.4273255750868056, 0.02073044170032845],
+            "text": "3. Copy the installer into the Applications folder."
+          },
+          "marker": "3. ",
+          "text": "Copy the installer into the Applications folder.",
+          "transcript": "3. Copy the installer into the Applications folder."
+        },
+        {
+          "box": [0.058139534796375125, 0.4706060602060329, 0.375, 0.020677616234981655],
+          "depth": 0,
+          "kind": "ordered",
+          "line": {
+            "box": [0.058139534796375125, 0.4706060602060329, 0.375, 0.020677616234981655],
+            "text": "4. Open the app and confirm that it starts."
+          },
+          "marker": "4. ",
+          "text": "Open the app and confirm that it starts.",
+          "transcript": "4. Open the app and confirm that it starts."
+        }
+      ]
+    },
+    {
+      "box": [0.6870125257600146, 0.45316286309690823, 0.22783539666069874, 0.232722500887784],
+      "items": [
+        {
+          "box": [0.6889534886954898, 0.6320175400955415, 0.22529069688585068, 0.05102524886889026],
+          "depth": 0,
+          "kind": "unordered",
+          "line": {
+            "box": [0.6889534886954898, 0.6624242427386238, 0.22529069688585068, 0.020618546225807943],
+            "text": "• A supported operating"
+          },
+          "marker": "• ",
+          "text": "A supported operating system",
+          "transcript": "• A supported operating system"
+        },
+        {
+          "box": [0.6889534873047507, 0.5942424243299211, 0.21947674221462676, 0.019090909090909047],
+          "depth": 0,
+          "kind": "unordered",
+          "line": {
+            "box": [0.6889534873047507, 0.5942424243299211, 0.21947674221462676, 0.019090909090909047],
+            "text": "• A network connection"
+          },
+          "marker": "• ",
+          "text": "A network connection",
+          "transcript": "• A network connection"
+        },
+        {
+          "box": [0.6874999991038362, 0.5238052298033188, 0.17441860622829863, 0.04831598226612366],
+          "depth": 0,
+          "kind": "unordered",
+          "line": {
+            "box": [0.6874999991038362, 0.5530303029785333, 0.17441860622829863, 0.01909090909090916],
+            "text": "• An administrator"
+          },
+          "marker": "• ",
+          "text": "An administrator account",
+          "transcript": "• An administrator account"
+        },
+        {
+          "box": [0.6889534879151653, 0.4532488115691161, 0.14389534844292529, 0.0491754309836373],
+          "depth": 0,
+          "kind": "unordered",
+          "line": {
+            "box": [0.6889534879151653, 0.48333333346184426, 0.14389534844292529, 0.01909090909090916],
+            "text": "• Your account"
+          },
+          "marker": "• ",
+          "text": "Your account credentials",
+          "transcript": "• Your account credentials"
+        }
+      ]
+    }
+  ],
+  "paragraphs": [
+    {
+      "box": [0.03343023884685591, 0.9160063401696776, 0.3284883626302083, 0.03338759913589018],
+      "lines": [
+        {
+          "box": [0.03343023884685591, 0.9160063401696776, 0.3284883626302083, 0.03338759913589018],
+          "text": "Install the service"
+        }
+      ],
+      "title": false,
+      "transcript": "Install the service"
+    },
+    {
+      "box": [0.03633721490029978, 0.8351515149752093, 0.27761627197265626, 0.023939393939393927],
+      "lines": [
+        {
+          "box": [0.03633721490029978, 0.8351515149752093, 0.27761627197265626, 0.023939393939393927],
+          "text": "Perform the installation"
+        }
+      ],
+      "title": false,
+      "transcript": "Perform the installation"
+    },
+    {
+      "box": [0.034768642154897535, 0.7539471794855173, 0.5365469529893664, 0.05721683617794149],
+      "lines": [
+        {
+          "box": [0.03633720568109551, 0.7875757577562725, 0.5348837280273437, 0.020665129459265463],
+          "text": "These instructions apply to a new machine with a supported"
+        },
+        {
+          "box": [0.034775870729393935, 0.755293564085042, 0.2895084296332465, 0.02402406981497096],
+          "text": "version of the operating system."
+        }
+      ],
+      "title": false,
+      "transcript": "These instructions apply to a new machine with a supported version of the operating system."
+    },
+    {
+      "box": [0.05959301961901089, 0.6862123616025595, 0.47238372802734374, 0.020602218165542086],
+      "lines": [
+        {
+          "box": [0.05959301961901089, 0.6862123616025595, 0.47238372802734374, 0.020602218165542086],
+          "text": "1. Download the latest release from the project page."
+        }
+      ],
+      "title": false,
+      "transcript": "1. Download the latest release from the project page."
+    },
+    {
+      "box": [0.05668605316032243, 0.6133122026307349, 0.4302325439453125, 0.022187005245324354],
+      "lines": [
+        {
+          "box": [0.05668605316032243, 0.6133122026307349, 0.4302325439453125, 0.022187005245324354],
+          "text": "2. Sign in with the account you will use for work."
+        }
+      ],
+      "title": false,
+      "transcript": "2. Sign in with the account you will use for work."
+    },
+    {
+      "box": [0.058139537961105124, 0.5419968306990912, 0.4273255750868056, 0.02073044170032845],
+      "lines": [
+        {
+          "box": [0.058139537961105124, 0.5419968306990912, 0.4273255750868056, 0.02073044170032845],
+          "text": "3. Copy the installer into the Applications folder."
+        }
+      ],
+      "title": false,
+      "transcript": "3. Copy the installer into the Applications folder."
+    },
+    {
+      "box": [0.058139534796375125, 0.4706060602060329, 0.375, 0.020677616234981655],
+      "lines": [
+        {
+          "box": [0.058139534796375125, 0.4706060602060329, 0.375, 0.020677616234981655],
+          "text": "4. Open the app and confirm that it starts."
+        }
+      ],
+      "title": false,
+      "transcript": "4. Open the app and confirm that it starts."
+    },
+    {
+      "box": [0.6698525128319486, 0.8182008942439082, 0.190783454047309, 0.028509553851503333],
+      "lines": [
+        {
+          "box": [0.6698525128319486, 0.8182008942439082, 0.190783454047309, 0.028509553851503333],
+          "text": "Before you start"
+        }
+      ],
+      "title": false,
+      "transcript": "Before you start"
+    },
+    {
+      "box": [0.6671511669623296, 0.7147385104729967, 0.25436045328776036, 0.0825342166785038],
+      "lines": [
+        {
+          "box": [0.6686046508900081, 0.7765451666770098, 0.2311046515570746, 0.02072756102590856],
+          "text": "Confirm that you have the"
+        },
+        {
+          "box": [0.6671511601510416, 0.744848484990593, 0.1918604702419705, 0.02060606060606074],
+          "text": "following items ready"
+        },
+        {
+          "box": [0.6686046550480145, 0.7147385100656204, 0.25290696885850694, 0.0222311863754735],
+          "text": "before installing the service."
+        }
+      ],
+      "title": false,
+      "transcript": "Confirm that you have the following items ready before installing the service."
+    },
+    {
+      "box": [0.6887349065421694, 0.631728176448488, 0.2260231696234809, 0.05415687561035154],
+      "lines": [
+        {
+          "box": [0.6889534886954898, 0.6624242427386238, 0.22529069688585068, 0.020618546225807943],
+          "text": "• A supported operating"
+        },
+        {
+          "box": [0.7118177724477556, 0.6320175400955415, 0.0675678677029079, 0.020284222689541886],
+          "text": "system"
+        }
+      ],
+      "title": false,
+      "transcript": "• A supported operating system"
+    },
+    {
+      "box": [0.6889534873047507, 0.5942424243299211, 0.21947674221462676, 0.019090909090909047],
+      "lines": [
+        {
+          "box": [0.6889534873047507, 0.5942424243299211, 0.21947674221462676, 0.019090909090909047],
+          "text": "• A network connection"
+        }
+      ],
+      "title": false,
+      "transcript": "• A network connection"
+    },
+    {
+      "box": [0.6870922842600862, 0.523031085556705, 0.1749908616807726, 0.05087918830640381],
+      "lines": [
+        {
+          "box": [0.6874999991038362, 0.5530303029785333, 0.17441860622829863, 0.01909090909090916],
+          "text": "• An administrator"
+        },
+        {
+          "box": [0.7120791273163758, 0.5238052298033188, 0.07438825819227435, 0.01736576889500474],
+          "text": "account"
+        }
+      ],
+      "title": false,
+      "transcript": "• An administrator account"
+    },
+    {
+      "box": [0.6889534879151653, 0.45324881260559025, 0.14389534844292529, 0.049175428910688934],
+      "lines": [
+        {
+          "box": [0.6889534879151653, 0.48333333346184426, 0.14389534844292529, 0.01909090909090916],
+          "text": "• Your account"
+        },
+        {
+          "box": [0.7136627890709072, 0.4532488115691161, 0.09883721245659727, 0.017432646317915523],
+          "text": "credentials"
+        }
+      ],
+      "title": false,
+      "transcript": "• Your account credentials"
+    },
+    {
+      "box": [0.03343023884685591, 0.9160063401696776, 0.3284883626302083, 0.03338759913589018],
+      "lines": [
+        {
+          "box": [0.03343023884685591, 0.9160063401696776, 0.3284883626302083, 0.03338759913589018],
+          "text": "Install the service"
+        }
+      ],
+      "title": true,
+      "transcript": "Install the service"
+    }
+  ],
+  "tables": []
+}

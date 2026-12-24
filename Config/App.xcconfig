@@ -1,0 +1,15 @@
+#include "Base.xcconfig"
+
+PRODUCT_NAME = Whole
+PRODUCT_BUNDLE_IDENTIFIER = dev.whole.app
+PRODUCT_BUNDLE_IDENTIFIER[config=Debug] = dev.whole.app.debug.astratools
+INFOPLIST_KEY_CFBundleDisplayName = Whole
+INFOPLIST_KEY_CFBundleDisplayName[config=Debug] = Whole Astra Tools
+INFOPLIST_KEY_LSUIElement = YES
+// App/AppIcon.icon, the ring on a dark gradient.
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.utilities
+INFOPLIST_KEY_NSHumanReadableCopyright = © 2026 Paolo Auletta. Licensed under the MIT License.
+
+// App code is UI and lifecycle, so it defaults to the main actor (SE-0466). WholeKit stays nonisolated.
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor

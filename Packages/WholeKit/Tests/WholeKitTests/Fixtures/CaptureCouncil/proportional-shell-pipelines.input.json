@@ -1,0 +1,525 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.029069770312943617,
+        0.9247967473238836,
+        0.2209302266438802,
+        0.03861788749694828
+      ],
+      "text" : "Log processing"
+    },
+    {
+      "box" : [
+        0.029069769472005225,
+        0.8678861787498761,
+        0.49709301903134295,
+        0.026422764460245718
+      ],
+      "text" : "To generate the report from all events in the build first run"
+    },
+    {
+      "box" : [
+        0.02892466326747643,
+        0.8335628987661501,
+        0.33754606701078865,
+        0.03320367495218912
+      ],
+      "text" : "echo this is \"a test\" | tee report.final.txt"
+    },
+    {
+      "box" : [
+        0.027453671568320848,
+        0.8010106967703273,
+        0.20671248663039432,
+        0.02892827669779463
+      ],
+      "text" : "then inspect the report."
+    },
+    {
+      "box" : [
+        0.028973577334730157,
+        0.7442167036808451,
+        0.49726755051385785,
+        0.031219088236490777
+      ],
+      "text" : "To generate the report from all events in the build first run"
+    },
+    {
+      "box" : [
+        0.028951813127110815,
+        0.7112902318187158,
+        0.3389252435593378,
+        0.03272222836812344
+      ],
+      "text" : "echo this is \"a test\" | tee logs\/report.txt"
+    },
+    {
+      "box" : [
+        0.027364505163343586,
+        0.6779556533900217,
+        0.2068971724737258,
+        0.030111246109008727
+      ],
+      "text" : "then inspect the report."
+    },
+    {
+      "box" : [
+        0.029069769472005225,
+        0.6219512194002825,
+        0.49709301903134295,
+        0.026422764460245718
+      ],
+      "text" : "To generate the report from all events in the build first run"
+    },
+    {
+      "box" : [
+        0.02898977868138889,
+        0.5874229935591676,
+        0.41438431512741813,
+        0.03387838045756031
+      ],
+      "text" : "echo this is \"a test\" | tee \"release candidate.txt\""
+    },
+    {
+      "box" : [
+        0.027322311794551184,
+        0.5534386080311132,
+        0.20695446559361047,
+        0.031150124867757145
+      ],
+      "text" : "then inspect the report."
+    },
+    {
+      "box" : [
+        0.02761627096169436,
+        0.49999999988807287,
+        0.4985465276808966,
+        0.026422764460245718
+      ],
+      "text" : "To generate the report from all events in the build first run"
+    },
+    {
+      "box" : [
+        0.027616287909774346,
+        0.46541666736035514,
+        0.3502906799316407,
+        0.030518291791280072
+      ],
+      "text" : "echo this is \"a test\" | tee \"out|debug.txt\""
+    },
+    {
+      "box" : [
+        0.027616283390246396,
+        0.4329166669735325,
+        0.20639533996582032,
+        0.02643292665481567
+      ],
+      "text" : "then inspect the report."
+    },
+    {
+      "box" : [
+        0.029069769472277025,
+        0.3758333326011303,
+        0.49709301903134306,
+        0.026666667461395233
+      ],
+      "text" : "To generate the report from all events in the build first run"
+    },
+    {
+      "box" : [
+        0.0289126890286551,
+        0.3422612691821094,
+        0.2808756510416666,
+        0.03284654617309568
+      ],
+      "text" : "echo this is \"a test\" | scripts\/sort"
+    },
+    {
+      "box" : [
+        0.027453666800382304,
+        0.3091405869568792,
+        0.20672660101027715,
+        0.028928467432657867
+      ],
+      "text" : "then inspect the report."
+    },
+    {
+      "box" : [
+        0.027562602727333286,
+        0.25287455799304304,
+        0.49865050542922246,
+        0.029727579752604205
+      ],
+      "text" : "To generate the report from all events in the build first run"
+    },
+    {
+      "box" : [
+        0.027616273118644282,
+        0.21747967539077584,
+        0.3081395467122396,
+        0.03460365772247309
+      ],
+      "text" : "echo this is \"a test\" | \"\/usr\/bin\/sort\""
+    },
+    {
+      "box" : [
+        0.027616283402715325,
+        0.1869918698251758,
+        0.20639533996582032,
+        0.026422764460245718
+      ],
+      "text" : "then inspect the report."
+    },
+    {
+      "box" : [
+        0.027616270958024745,
+        0.12999999996580414,
+        0.4985465276808966,
+        0.026666666666666616
+      ],
+      "text" : "To generate the report from all events in the build first run"
+    },
+    {
+      "box" : [
+        0.029069769036338147,
+        0.09541666742823429,
+        0.32267441522507445,
+        0.030599592526753816
+      ],
+      "text" : "echo this is \"a test\" | \"scripts\/sort\" -u"
+    },
+    {
+      "box" : [
+        0.027386862487131968,
+        0.062101994413696016,
+        0.20687481108165923,
+        0.03011076609293617
+      ],
+      "text" : "then inspect the report."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.029069770312943617,
+        0.9247967473238836,
+        0.2209302266438802,
+        0.03861788749694828
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069770312943617,
+            0.9247967473238836,
+            0.2209302266438802,
+            0.03861788749694828
+          ],
+          "text" : "Log processing"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Log processing"
+    },
+    {
+      "box" : [
+        0.027450152162855224,
+        0.7979899603506875,
+        0.4988521939232236,
+        0.10147628148396814
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069769472005225,
+            0.8678861787498761,
+            0.49709301903134295,
+            0.026422764460245718
+          ],
+          "text" : "To generate the report from all events in the build first run"
+        },
+        {
+          "box" : [
+            0.02892466326747643,
+            0.8335628987661501,
+            0.33754606701078865,
+            0.03320367495218912
+          ],
+          "text" : "echo this is \"a test\" | tee report.final.txt"
+        },
+        {
+          "box" : [
+            0.027453671568320848,
+            0.8010106967703273,
+            0.20671248663039432,
+            0.02892827669779463
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To generate the report from all events in the build first run echo this is \"a test\" | tee report.final.txt then inspect the report."
+    },
+    {
+      "box" : [
+        0.027353131432599872,
+        0.6756256059368241,
+        0.49899430047898063,
+        0.10378731091817217
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028973577334730157,
+            0.7442167036808451,
+            0.49726755051385785,
+            0.031219088236490777
+          ],
+          "text" : "To generate the report from all events in the build first run"
+        },
+        {
+          "box" : [
+            0.028951813127110815,
+            0.7112902318187158,
+            0.3389252435593378,
+            0.03272222836812344
+          ],
+          "text" : "echo this is \"a test\" | tee logs\/report.txt"
+        },
+        {
+          "box" : [
+            0.027364505163343586,
+            0.6779556533900217,
+            0.2068971724737258,
+            0.030111246109008727
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To generate the report from all events in the build first run echo this is \"a test\" | tee logs\/report.txt then inspect the report."
+    },
+    {
+      "box" : [
+        0.027305519936995943,
+        0.5501608948162,
+        0.4990086873372396,
+        0.1038101037343343
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069769472005225,
+            0.6219512194002825,
+            0.49709301903134295,
+            0.026422764460245718
+          ],
+          "text" : "To generate the report from all events in the build first run"
+        },
+        {
+          "box" : [
+            0.02898977868138889,
+            0.5874229935591676,
+            0.41438431512741813,
+            0.03387838045756031
+          ],
+          "text" : "echo this is \"a test\" | tee \"release candidate.txt\""
+        },
+        {
+          "box" : [
+            0.027322311794551184,
+            0.5534386080311132,
+            0.20695446559361047,
+            0.031150124867757145
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To generate the report from all events in the build first run echo this is \"a test\" | tee \"release candidate.txt\" then inspect the report."
+    },
+    {
+      "box" : [
+        0.02761627096169436,
+        0.4329166677602685,
+        0.4985465276808966,
+        0.09350609461466464
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02761627096169436,
+            0.49999999988807287,
+            0.4985465276808966,
+            0.026422764460245718
+          ],
+          "text" : "To generate the report from all events in the build first run"
+        },
+        {
+          "box" : [
+            0.027616287909774346,
+            0.46541666736035514,
+            0.3502906799316407,
+            0.030518291791280072
+          ],
+          "text" : "echo this is \"a test\" | tee \"out|debug.txt\""
+        },
+        {
+          "box" : [
+            0.027616283390246396,
+            0.4329166669735325,
+            0.20639533996582032,
+            0.02643292665481567
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To generate the report from all events in the build first run echo this is \"a test\" | tee \"out|debug.txt\" then inspect the report."
+    },
+    {
+      "box" : [
+        0.027450516785887388,
+        0.3059823400681627,
+        0.4988595326741536,
+        0.10191003163655599
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069769472277025,
+            0.3758333326011303,
+            0.49709301903134306,
+            0.026666667461395233
+          ],
+          "text" : "To generate the report from all events in the build first run"
+        },
+        {
+          "box" : [
+            0.0289126890286551,
+            0.3422612691821094,
+            0.2808756510416666,
+            0.03284654617309568
+          ],
+          "text" : "echo this is \"a test\" | scripts\/sort"
+        },
+        {
+          "box" : [
+            0.027453666800382304,
+            0.3091405869568792,
+            0.20672660101027715,
+            0.028928467432657867
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To generate the report from all events in the build first run echo this is \"a test\" | scripts\/sort then inspect the report."
+    },
+    {
+      "box" : [
+        0.027502857302063567,
+        0.18650598551725028,
+        0.4987927936372303,
+        0.09609629948933918
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027562602727333286,
+            0.25287455799304304,
+            0.49865050542922246,
+            0.029727579752604205
+          ],
+          "text" : "To generate the report from all events in the build first run"
+        },
+        {
+          "box" : [
+            0.027616273118644282,
+            0.21747967539077584,
+            0.3081395467122396,
+            0.03460365772247309
+          ],
+          "text" : "echo this is \"a test\" | \"\/usr\/bin\/sort\""
+        },
+        {
+          "box" : [
+            0.027616283402715325,
+            0.1869918698251758,
+            0.20639533996582032,
+            0.026422764460245718
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To generate the report from all events in the build first run echo this is \"a test\" | \"\/usr\/bin\/sort\" then inspect the report."
+    },
+    {
+      "box" : [
+        0.02727572756184082,
+        0.060008710833718615,
+        0.4989846365792411,
+        0.1002327346801758
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027616270958024745,
+            0.12999999996580414,
+            0.4985465276808966,
+            0.026666666666666616
+          ],
+          "text" : "To generate the report from all events in the build first run"
+        },
+        {
+          "box" : [
+            0.029069769036338147,
+            0.09541666742823429,
+            0.32267441522507445,
+            0.030599592526753816
+          ],
+          "text" : "echo this is \"a test\" | \"scripts\/sort\" -u"
+        },
+        {
+          "box" : [
+            0.027386862487131968,
+            0.062101994413696016,
+            0.20687481108165923,
+            0.03011076609293617
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To generate the report from all events in the build first run echo this is \"a test\" | \"scripts\/sort\" -u then inspect the report."
+    },
+    {
+      "box" : [
+        0.029069770312943617,
+        0.9247967473238836,
+        0.2209302266438802,
+        0.03861788749694828
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069770312943617,
+            0.9247967473238836,
+            0.2209302266438802,
+            0.03861788749694828
+          ],
+          "text" : "Log processing"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Log processing"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

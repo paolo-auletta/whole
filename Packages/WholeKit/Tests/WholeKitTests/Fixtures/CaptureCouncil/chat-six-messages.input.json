@@ -1,0 +1,174 @@
+{
+  "lists": [],
+  "paragraphs": [
+    {
+      "box": [0.0398596061905526, 0.9308412351317941, 0.24381019905821918, 0.02349194836994961],
+      "lines": [
+        {
+          "box": [0.0398596061905526, 0.9308412351317941, 0.24381019905821918, 0.02349194836994961],
+          "text": "Project chat"
+        }
+      ],
+      "title": false,
+      "transcript": "Project chat"
+    },
+    {
+      "box": [0.05321426764666161, 0.8338181410589938, 0.3105893905848673, 0.06744877118912951],
+      "lines": [
+        {
+          "box": [0.05585001756047564, 0.8839720732482473, 0.25455609325948914, 0.017290753031533934],
+          "text": "Could you share the latest"
+        },
+        {
+          "box": [0.05347593149289092, 0.8691860469760123, 0.3101604304901541, 0.014534883082859107],
+          "text": "download link and tell me which"
+        },
+        {
+          "box": [0.05347593785622485, 0.8516865079986391, 0.27807486198808506, 0.014632936507936511],
+          "text": "file from the release I should"
+        },
+        {
+          "box": [0.0534759323431635, 0.8343023254345031, 0.2754010762253853, 0.014656007762939183],
+          "text": "install on my older machine?"
+        }
+      ],
+      "title": false,
+      "transcript": "Could you share the latest download link and tell me which file from the release I should install on my older machine?"
+    },
+    {
+      "box": [0.055866096456705025, 0.6523306161541094, 0.3105787442699415, 0.06464424208989206],
+      "lines": [
+        {
+          "box": [0.056149731740172376, 0.7020348835738344, 0.283422461383419, 0.014534884028964634],
+          "text": "Thanks, I will verify it with the"
+        },
+        {
+          "box": [0.05594390509427786, 0.6849007311383393, 0.29722189707298796, 0.01576437741991077],
+          "text": "older machine while you check"
+        },
+        {
+          "box": [0.05614973299785648, 0.6686046515856469, 0.3101604304901541, 0.014534883082859107],
+          "text": "whether the changelog is visible"
+        },
+        {
+          "box": [0.05614973326136284, 0.6525297620589585, 0.15240641554741008, 0.011714423932726481],
+          "text": "on the website."
+        }
+      ],
+      "title": false,
+      "transcript": "Thanks, I will verify it with the older machine while you check whether the changelog is visible on the website."
+    },
+    {
+      "box": [0.05312400332323255, 0.45219791249562, 0.3134262433335117, 0.08162946549672923],
+      "lines": [
+        {
+          "box": [0.05614972852696243, 0.5203373017805517, 0.30213904533212044, 0.013144841269841168],
+          "text": "Everything worked on the older"
+        },
+        {
+          "box": [0.05614972939910085, 0.5043604651923105, 0.26203209167201774, 0.011627906844729474],
+          "text": "machine. I will try the same"
+        },
+        {
+          "box": [0.05325674721493563, 0.48537444084369874, 0.31062811585866157, 0.01624525917900932],
+          "text": "installation again after removing"
+        },
+        {
+          "box": [0.056149731222696675, 0.47093023265474665, 0.3101604304901541, 0.01170865600071258],
+          "text": "the temporary files from my test"
+        },
+        {
+          "box": [0.055835396379545994, 0.4525494319236495, 0.09431045741251073, 0.012050307932354176],
+          "text": "directory."
+        }
+      ],
+      "title": false,
+      "transcript": "Everything worked on the older machine. I will try the same installation again after removing the temporary files from my test directory."
+    },
+    {
+      "box": [0.5933110280302619, 0.7409689033186366, 0.31876415792665524, 0.0677969190809462],
+      "lines": [
+        {
+          "box": [0.596256680077669, 0.7950581394979118, 0.315508029885488, 0.013081395436847054],
+          "text": "Of course, I will send the link in a"
+        },
+        {
+          "box": [0.5962566862278057, 0.7790178570715485, 0.2914438465414526, 0.011679817286748717],
+          "text": "minute. Look for the download"
+        },
+        {
+          "box": [0.5962566801187532, 0.7616279070485655, 0.3155080298854881, 0.011685585218762617],
+          "text": "marked universal and give it a try"
+        },
+        {
+          "box": [0.5933211636763838, 0.7410898299406059, 0.2572876533961187, 0.016450484593709347],
+          "text": "with your current settings."
+        }
+      ],
+      "title": false,
+      "transcript": "Of course, I will send the link in a minute. Look for the download marked universal and give it a try with your current settings."
+    },
+    {
+      "box": [0.5932089834392251, 0.5609200486945194, 0.32690720928314076, 0.06901086322844974],
+      "lines": [
+        {
+          "box": [0.5935828916510628, 0.6118551584630855, 0.32620320080622145, 0.017609126984126977],
+          "text": "The new download should be live"
+        },
+        {
+          "box": [0.5933011998795706, 0.5928552987306682, 0.2786391166791524, 0.019185368976895822],
+          "text": "by now. Send me the error if"
+        },
+        {
+          "box": [0.593582888808021, 0.577034883358835, 0.3181818156481877, 0.017459164536188565],
+          "text": "anything fails to install when you"
+        },
+        {
+          "box": [0.5935828877969653, 0.5610119048511363, 0.06417112306917094, 0.016121031746031744],
+          "text": "run it."
+        }
+      ],
+      "title": false,
+      "transcript": "The new download should be live by now. Send me the error if anything fails to install when you run it."
+    },
+    {
+      "box": [0.5935828820362855, 0.34302325535166855, 0.32887701443885553, 0.08579618968660874],
+      "lines": [
+        {
+          "box": [0.5935828830736413, 0.4113372089453837, 0.32887701443885564, 0.017482235318138528],
+          "text": "Great, send the result to the team"
+        },
+        {
+          "box": [0.5935828809989295, 0.39384920596274564, 0.2941176601740867, 0.017609126984126977],
+          "text": "when you are done so that we"
+        },
+        {
+          "box": [0.5935828946212782, 0.3764534880105098, 0.30748661685752, 0.017441861213199683],
+          "text": "can finish checking this release"
+        },
+        {
+          "box": [0.593582883921249, 0.3590116275424142, 0.2887700607787529, 0.017476467859177336],
+          "text": "and put the changelog on the"
+        },
+        {
+          "box": [0.5935828869716344, 0.3430232556070253, 0.09090909217590604, 0.015988372621082214],
+          "text": "website."
+        }
+      ],
+      "title": false,
+      "transcript": "Great, send the result to the team when you are done so that we can finish checking this release and put the changelog on the website."
+    },
+    {
+      "box": [0.0398596061905526, 0.9308412351317941, 0.24381019905821918, 0.02349194836994961],
+      "lines": [
+        {
+          "box": [0.0398596061905526, 0.9308412351317941, 0.24381019905821918, 0.02349194836994961],
+          "text": "Project chat"
+        }
+      ],
+      "title": true,
+      "transcript": "Project chat"
+    }
+  ],
+  "tables": []
+}

@@ -1,0 +1,363 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.027320033378084353,
+        0.8951568239687409,
+        0.2549270629882812,
+        0.04823399384816485
+      ],
+      "text" : "Account report"
+    },
+    {
+      "box" : [
+        0.02906976989752606,
+        0.8231707313255574,
+        0.4840116228376117,
+        0.03266260147094724
+      ],
+      "text" : "To inspect which entries appear in the report, first run"
+    },
+    {
+      "box" : [
+        0.02897087467709432,
+        0.7905333375569195,
+        0.2996978214808873,
+        0.0324015871683756
+      ],
+      "text" : "cat events | sort uniq"
+    },
+    {
+      "box" : [
+        0.027616276821213318,
+        0.7520325215337738,
+        0.4665697733561198,
+        0.028455282847086538
+      ],
+      "text" : "then compare the results with your previous report."
+    },
+    {
+      "box" : [
+        0.02752101855625558,
+        0.6699895013126729,
+        0.4856511070614769,
+        0.03504709720611565
+      ],
+      "text" : "To inspect which entries appear in the report, first run"
+    },
+    {
+      "box" : [
+        0.029069765893064044,
+        0.6382113820086215,
+        0.20203488667805988,
+        0.026422764460245718
+      ],
+      "text" : "printf hello | sort | uniq"
+    },
+    {
+      "box" : [
+        0.027616276052704978,
+        0.5975000001255405,
+        0.4665697733561197,
+        0.02851626078287761
+      ],
+      "text" : "then compare the results with your previous report."
+    },
+    {
+      "box" : [
+        0.028999902271292385,
+        0.5158312203770062,
+        0.4841344924200149,
+        0.033114824295043976
+      ],
+      "text" : "To inspect which entries appear in the report, first run"
+    },
+    {
+      "box" : [
+        0.027616279006913894,
+        0.4837398371240996,
+        0.125,
+        0.024593496322631858
+      ],
+      "text" : "who sort"
+    },
+    {
+      "box" : [
+        0.027443079893604522,
+        0.4414465250750689,
+        0.2198336646670387,
+        0.031092263857523617
+      ],
+      "text" : "then check your results."
+    },
+    {
+      "box" : [
+        0.029069764410824577,
+        0.36166666701987804,
+        0.5290697733561198,
+        0.030609755516052273
+      ],
+      "text" : "To show how the command counts words, try this example"
+    },
+    {
+      "box" : [
+        0.02906976652867739,
+        0.3270833331517624,
+        0.33866279238746283,
+        0.028749999999999942
+      ],
+      "text" : "echo this is a test | wc -w"
+    },
+    {
+      "box" : [
+        0.02895286817652689,
+        0.28663075103842395,
+        0.4159434363955543,
+        0.03265526930491125
+      ],
+      "text" : "Compare the result with your previous output."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.027320033378084353,
+        0.8951568239687409,
+        0.2549270629882812,
+        0.04823399384816485
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027320033378084353,
+            0.8951568239687409,
+            0.2549270629882812,
+            0.04823399384816485
+          ],
+          "text" : "Account report"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Account report"
+    },
+    {
+      "box" : [
+        0.028852711755548672,
+        0.7892930401480256,
+        0.4843407222202846,
+        0.06979413032531734
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02906976989752606,
+            0.8231707313255574,
+            0.4840116228376117,
+            0.03266260147094724
+          ],
+          "text" : "To inspect which entries appear in the report, first run"
+        },
+        {
+          "box" : [
+            0.02897087467709432,
+            0.7905333375569195,
+            0.2996978214808873,
+            0.0324015871683756
+          ],
+          "text" : "cat events | sort uniq"
+        }
+      ],
+      "title" : false,
+      "transcript" : "To inspect which entries appear in the report, first run cat events | sort uniq"
+    },
+    {
+      "box" : [
+        0.027616276821213318,
+        0.7520325215337738,
+        0.4665697733561198,
+        0.028455282847086538
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027616276821213318,
+            0.7520325215337738,
+            0.4665697733561198,
+            0.028455282847086538
+          ],
+          "text" : "then compare the results with your previous report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "then compare the results with your previous report."
+    },
+    {
+      "box" : [
+        0.02743840311261719,
+        0.6360423347613857,
+        0.4857386997767858,
+        0.06899457931518549
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02752101855625558,
+            0.6699895013126729,
+            0.4856511070614769,
+            0.03504709720611565
+          ],
+          "text" : "To inspect which entries appear in the report, first run"
+        },
+        {
+          "box" : [
+            0.029069765893064044,
+            0.6382113820086215,
+            0.20203488667805988,
+            0.026422764460245718
+          ],
+          "text" : "printf hello | sort | uniq"
+        }
+      ],
+      "title" : false,
+      "transcript" : "To inspect which entries appear in the report, first run printf hello | sort | uniq"
+    },
+    {
+      "box" : [
+        0.027616276052704978,
+        0.5975000001255405,
+        0.4665697733561197,
+        0.02851626078287761
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027616276052704978,
+            0.5975000001255405,
+            0.4665697733561197,
+            0.02851626078287761
+          ],
+          "text" : "then compare the results with your previous report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "then compare the results with your previous report."
+    },
+    {
+      "box" : [
+        0.027583788619711398,
+        0.4824827692621292,
+        0.48555227007184704,
+        0.06646692911783858
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028999902271292385,
+            0.5158312203770062,
+            0.4841344924200149,
+            0.033114824295043976
+          ],
+          "text" : "To inspect which entries appear in the report, first run"
+        },
+        {
+          "box" : [
+            0.027616279006913894,
+            0.4837398371240996,
+            0.125,
+            0.024593496322631858
+          ],
+          "text" : "who sort"
+        }
+      ],
+      "title" : false,
+      "transcript" : "To inspect which entries appear in the report, first run who sort"
+    },
+    {
+      "box" : [
+        0.027443079893604522,
+        0.4414465250750689,
+        0.2198336646670387,
+        0.031092263857523617
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027443079893604522,
+            0.4414465250750689,
+            0.2198336646670387,
+            0.031092263857523617
+          ],
+          "text" : "then check your results."
+        }
+      ],
+      "title" : false,
+      "transcript" : "then check your results."
+    },
+    {
+      "box" : [
+        0.028886194223363252,
+        0.28623969586254217,
+        0.5293072655087425,
+        0.10786343892415362
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069764410824577,
+            0.36166666701987804,
+            0.5290697733561198,
+            0.030609755516052273
+          ],
+          "text" : "To show how the command counts words, try this example"
+        },
+        {
+          "box" : [
+            0.02906976652867739,
+            0.3270833331517624,
+            0.33866279238746283,
+            0.028749999999999942
+          ],
+          "text" : "echo this is a test | wc -w"
+        },
+        {
+          "box" : [
+            0.02895286817652689,
+            0.28663075103842395,
+            0.4159434363955543,
+            0.03265526930491125
+          ],
+          "text" : "Compare the result with your previous output."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To show how the command counts words, try this example echo this is a test | wc -w Compare the result with your previous output."
+    },
+    {
+      "box" : [
+        0.027320033378084353,
+        0.8951568239687409,
+        0.2549270629882812,
+        0.04823399384816485
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027320033378084353,
+            0.8951568239687409,
+            0.2549270629882812,
+            0.04823399384816485
+          ],
+          "text" : "Account report"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Account report"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

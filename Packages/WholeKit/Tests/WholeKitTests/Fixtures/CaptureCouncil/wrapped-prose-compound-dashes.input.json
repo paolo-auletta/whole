@@ -1,0 +1,225 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.029069771985896085,
+        0.89624999974271,
+        0.3561046418689546,
+        0.046839431126912356
+      ],
+      "text" : "Complete the backup"
+    },
+    {
+      "box" : [
+        0.02906976736337204,
+        0.8291666666520872,
+        0.4375,
+        0.026666667461395344
+      ],
+      "text" : "The backup has finished and the files are safe --"
+    },
+    {
+      "box" : [
+        0.02894935400106208,
+        0.7898918420161467,
+        0.4188465300060454,
+        0.032182029088338115
+      ],
+      "text" : "double-check the status before shutting down"
+    },
+    {
+      "box" : [
+        0.027214494684862905,
+        0.7524779165036606,
+        0.09965580531529018,
+        0.02607838153839115
+      ],
+      "text" : "the server."
+    },
+    {
+      "box" : [
+        0.028978545482681622,
+        0.6897901546280787,
+        0.5786517551967075,
+        0.03277055422465014
+      ],
+      "text" : "The service now accepts connections from every workstation --"
+    },
+    {
+      "box" : [
+        0.027616271404718364,
+        0.652439023661038,
+        0.3604651314871652,
+        0.028455286026001003
+      ],
+      "text" : "re-enable the client before trying again."
+    },
+    {
+      "box" : [
+        0.027616282369479335,
+        0.5914634145225129,
+        0.4578488304501488,
+        0.026453251838684078
+      ],
+      "text" : "The remote database finished copying the table --"
+    },
+    {
+      "box" : [
+        0.029069772831183133,
+        0.5528455277260031,
+        0.45494184948149186,
+        0.028455286026000892
+      ],
+      "text" : "verify the row count before removing the old copy."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.029069771985896085,
+        0.89624999974271,
+        0.3561046418689546,
+        0.046839431126912356
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069771985896085,
+            0.89624999974271,
+            0.3561046418689546,
+            0.046839431126912356
+          ],
+          "text" : "Complete the backup"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Complete the backup"
+    },
+    {
+      "box" : [
+        0.027197472179331463,
+        0.7469846685338307,
+        0.4395924341110956,
+        0.11594453175862629
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02906976736337204,
+            0.8291666666520872,
+            0.4375,
+            0.026666667461395344
+          ],
+          "text" : "The backup has finished and the files are safe --"
+        },
+        {
+          "box" : [
+            0.02894935400106208,
+            0.7898918420161467,
+            0.4188465300060454,
+            0.032182029088338115
+          ],
+          "text" : "double-check the status before shutting down"
+        },
+        {
+          "box" : [
+            0.027214494684862905,
+            0.7524779165036606,
+            0.09965580531529018,
+            0.02607838153839115
+          ],
+          "text" : "the server."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The backup has finished and the files are safe --double-check the status before shutting down the server."
+    },
+    {
+      "box" : [
+        0.027553615137803366,
+        0.6499363674419827,
+        0.5800821758451915,
+        0.07263035456339506
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028978545482681622,
+            0.6897901546280787,
+            0.5786517551967075,
+            0.03277055422465014
+          ],
+          "text" : "The service now accepts connections from every workstation --"
+        },
+        {
+          "box" : [
+            0.027616271404718364,
+            0.652439023661038,
+            0.3604651314871652,
+            0.028455286026001003
+          ],
+          "text" : "re-enable the client before trying again."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The service now accepts connections from every workstation --re-enable the client before trying again."
+    },
+    {
+      "box" : [
+        0.027616282369479335,
+        0.5528455281705125,
+        0.4578488304501488,
+        0.06507113774617512
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027616282369479335,
+            0.5914634145225129,
+            0.4578488304501488,
+            0.026453251838684078
+          ],
+          "text" : "The remote database finished copying the table --"
+        },
+        {
+          "box" : [
+            0.029069772831183133,
+            0.5528455277260031,
+            0.45494184948149186,
+            0.028455286026000892
+          ],
+          "text" : "verify the row count before removing the old copy."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The remote database finished copying the table --verify the row count before removing the old copy."
+    },
+    {
+      "box" : [
+        0.029069771985896085,
+        0.89624999974271,
+        0.3561046418689546,
+        0.046839431126912356
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069771985896085,
+            0.89624999974271,
+            0.3561046418689546,
+            0.046839431126912356
+          ],
+          "text" : "Complete the backup"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Complete the backup"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

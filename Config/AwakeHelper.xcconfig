@@ -1,0 +1,12 @@
+#include "Base.xcconfig"
+
+// The lid helper (AwakeHelper/main.swift), a launch daemon embedded at Contents/MacOS/whole-awake-helper. Its
+// bundle identifier is its launchd label and XPC service name: the app's, plus `.awake-helper`
+// (`LidHelperIdentity`).
+PRODUCT_NAME = whole-awake-helper
+PRODUCT_BUNDLE_IDENTIFIER = dev.whole.app.awake-helper
+PRODUCT_BUNDLE_IDENTIFIER[config=Debug] = dev.whole.app.debug.astratools.awake-helper
+
+// A tool has no bundle: its Info.plist (with the identifier it reads at launch) is embedded in the binary.
+CREATE_INFOPLIST_SECTION_IN_BINARY = YES
+SKIP_INSTALL = YES

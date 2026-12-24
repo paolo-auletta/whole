@@ -1,0 +1,291 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.029069772064067054,
+        0.8962500000625433,
+        0.2572674342564174,
+        0.04683943112691247
+      ],
+      "text" : "Report settings"
+    },
+    {
+      "box" : [
+        0.028910717169589244,
+        0.8101693769884274,
+        0.41750175839378717,
+        0.038492234547932935
+      ],
+      "text" : "To export a report, select \"compact\" | detailed"
+    },
+    {
+      "box" : [
+        0.026162794074997702,
+        0.7762500006313051,
+        0.39534883045014885,
+        0.028750000000000053
+      ],
+      "text" : "in the settings menu before downloading it."
+    },
+    {
+      "box" : [
+        0.029017870258194123,
+        0.6819994615427256,
+        0.39983251662481395,
+        0.03159255027771002
+      ],
+      "text" : "To export a report, select compact | detailed"
+    },
+    {
+      "box" : [
+        0.026117562522919222,
+        0.6463653750088894,
+        0.3954332624162946,
+        0.030574398040771555
+      ],
+      "text" : "in the settings menu before downloading it."
+    },
+    {
+      "box" : [
+        0.027557191788749182,
+        0.5524165870017872,
+        0.48557721092587425,
+        0.03312229474385575
+      ],
+      "text" : "To inspect which entries appear in the report, first run"
+    },
+    {
+      "box" : [
+        0.028960158450049397,
+        0.5177124889796282,
+        0.29966772170293904,
+        0.03226483345031739
+      ],
+      "text" : "echo this is a test wc"
+    },
+    {
+      "box" : [
+        0.02761627983631757,
+        0.48166666642332856,
+        0.2238372076125372,
+        0.0245833333333334
+      ],
+      "text" : "then compare the totals."
+    },
+    {
+      "box" : [
+        0.02896395504129748,
+        0.3870670116257471,
+        0.4711589994884673,
+        0.033680613835652684
+      ],
+      "text" : "Run the command once before comparing the totals"
+    },
+    {
+      "box" : [
+        0.029069758484972192,
+        0.35162601552956285,
+        0.4622093200683594,
+        0.028455286026001003
+      ],
+      "text" : "printf \"%s\\n\" 'this is a line' | sort"
+    },
+    {
+      "box" : [
+        0.027459759234335208,
+        0.3111469032651526,
+        0.2168749491373698,
+        0.028967598279317275
+      ],
+      "text" : "then inspect the report."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.029069772064067054,
+        0.8962500000625433,
+        0.2572674342564174,
+        0.04683943112691247
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069772064067054,
+            0.8962500000625433,
+            0.2572674342564174,
+            0.04683943112691247
+          ],
+          "text" : "Report settings"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Report settings"
+    },
+    {
+      "box" : [
+        0.025866808315978387,
+        0.7729198449327097,
+        0.42072074526832215,
+        0.07574290593465172
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028910717169589244,
+            0.8101693769884274,
+            0.41750175839378717,
+            0.038492234547932935
+          ],
+          "text" : "To export a report, select \"compact\" | detailed"
+        },
+        {
+          "box" : [
+            0.026162794074997702,
+            0.7762500006313051,
+            0.39534883045014885,
+            0.028750000000000053
+          ],
+          "text" : "in the settings menu before downloading it."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To export a report, select \"compact\" | detailed in the settings menu before downloading it."
+    },
+    {
+      "box" : [
+        0.026014190011743415,
+        0.6463440307864887,
+        0.4029361724853515,
+        0.06724798520406083
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029017870258194123,
+            0.6819994615427256,
+            0.39983251662481395,
+            0.03159255027771002
+          ],
+          "text" : "To export a report, select compact | detailed"
+        },
+        {
+          "box" : [
+            0.026117562522919222,
+            0.6463653750088894,
+            0.3954332624162946,
+            0.030574398040771555
+          ],
+          "text" : "in the settings menu before downloading it."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To export a report, select compact | detailed in the settings menu before downloading it."
+    },
+    {
+      "box" : [
+        0.02732602113445231,
+        0.4788096496580374,
+        0.4858194442022415,
+        0.1070734278361003
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.027557191788749182,
+            0.5524165870017872,
+            0.48557721092587425,
+            0.03312229474385575
+          ],
+          "text" : "To inspect which entries appear in the report, first run"
+        },
+        {
+          "box" : [
+            0.028960158450049397,
+            0.5177124889796282,
+            0.29966772170293904,
+            0.03226483345031739
+          ],
+          "text" : "echo this is a test wc"
+        },
+        {
+          "box" : [
+            0.02761627983631757,
+            0.48166666642332856,
+            0.2238372076125372,
+            0.0245833333333334
+          ],
+          "text" : "then compare the totals."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To inspect which entries appear in the report, first run echo this is a test wc then compare the totals."
+    },
+    {
+      "box" : [
+        0.027455339091755144,
+        0.3090615336383329,
+        0.4726739792596726,
+        0.11169608434041345
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02896395504129748,
+            0.3870670116257471,
+            0.4711589994884673,
+            0.033680613835652684
+          ],
+          "text" : "Run the command once before comparing the totals"
+        },
+        {
+          "box" : [
+            0.029069758484972192,
+            0.35162601552956285,
+            0.4622093200683594,
+            0.028455286026001003
+          ],
+          "text" : "printf \"%s\\n\" 'this is a line' | sort"
+        },
+        {
+          "box" : [
+            0.027459759234335208,
+            0.3111469032651526,
+            0.2168749491373698,
+            0.028967598279317275
+          ],
+          "text" : "then inspect the report."
+        }
+      ],
+      "title" : false,
+      "transcript" : "Run the command once before comparing the totals printf \"%s\\n\" 'this is a line' | sort then inspect the report."
+    },
+    {
+      "box" : [
+        0.029069772064067054,
+        0.8962500000625433,
+        0.2572674342564174,
+        0.04683943112691247
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069772064067054,
+            0.8962500000625433,
+            0.2572674342564174,
+            0.04683943112691247
+          ],
+          "text" : "Report settings"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Report settings"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

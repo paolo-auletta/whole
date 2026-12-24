@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8>
+<style>
+body { font: 17px/1.35 -apple-system; margin: 24px; color: #111; background: #fff; }
+h1 { font-size: 30px; margin: 0 0 24px; }
+p, pre { margin: 0; } section { margin-bottom: 32px; }
+pre { font: 17px/1.35 ui-monospace; } span { white-space: nowrap; }
+</style>
+<h1>Report settings</h1>
+<section><p><span>To export a report, select "compact" | detailed</span> in the settings menu before downloading it.</p></section>
+<section><p><span>To export a report, select compact | detailed</span> in the settings menu before downloading it.</p></section>
+<section><p>To inspect which entries appear in the report, first run</p><pre>echo this is a test | wc</pre><p>then compare the totals.</p></section>
+<section><p>Run the command once before comparing the totals</p><pre>printf "%s\n" 'this is a line' | sort</pre><p>then inspect the report.</p></section>
+<script>
+for (const span of document.querySelectorAll('span')) span.parentElement.style.width = (span.getBoundingClientRect().width + 2) + 'px';
+</script>

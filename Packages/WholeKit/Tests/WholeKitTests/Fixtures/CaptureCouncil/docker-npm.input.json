@@ -1,0 +1,189 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.036202493661315685,
+        0.8789090517096684,
+        0.3926943097795759,
+        0.05228794256846114
+      ],
+      "text" : "Check the application"
+    },
+    {
+      "box" : [
+        0.03624443960253888,
+        0.8007549364544806,
+        0.42609663463774183,
+        0.030109945933024074
+      ],
+      "text" : "Run the checks in the web container once it starts."
+    },
+    {
+      "box" : [
+        0.05959303205426991,
+        0.7112499996170291,
+        0.4127906799316406,
+        0.026666666666666727
+      ],
+      "text" : "docker compose exec web npm run lint"
+    },
+    {
+      "box" : [
+        0.05959303205426991,
+        0.6766666667101355,
+        0.4127906799316406,
+        0.026666666666666616
+      ],
+      "text" : "docker compose exec web npm run test"
+    },
+    {
+      "box" : [
+        0.05953901586013953,
+        0.6427676570318868,
+        0.42453566051664804,
+        0.0301627413431802
+      ],
+      "text" : "docker compose exec web npm run build"
+    },
+    {
+      "box" : [
+        0.036275474479164856,
+        0.5527825379390943,
+        0.40274531046549483,
+        0.028573360443115203
+      ],
+      "text" : "Open the dashboard after the checks complete."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.036202493661315685,
+        0.8789090517096684,
+        0.3926943097795759,
+        0.05228794256846114
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.036202493661315685,
+            0.8789090517096684,
+            0.3926943097795759,
+            0.05228794256846114
+          ],
+          "text" : "Check the application"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Check the application"
+    },
+    {
+      "box" : [
+        0.03624443960253888,
+        0.8007549364544806,
+        0.42609663463774183,
+        0.030109945933024074
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.03624443960253888,
+            0.8007549364544806,
+            0.42609663463774183,
+            0.030109945933024074
+          ],
+          "text" : "Run the checks in the web container once it starts."
+        }
+      ],
+      "title" : false,
+      "transcript" : "Run the checks in the web container once it starts."
+    },
+    {
+      "box" : [
+        0.059479602898913256,
+        0.6427675717172006,
+        0.4245963686988467,
+        0.0958844947814943
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.05959303205426991,
+            0.7112499996170291,
+            0.4127906799316406,
+            0.026666666666666727
+          ],
+          "text" : "docker compose exec web npm run lint"
+        },
+        {
+          "box" : [
+            0.05959303205426991,
+            0.6766666667101355,
+            0.4127906799316406,
+            0.026666666666666616
+          ],
+          "text" : "docker compose exec web npm run test"
+        },
+        {
+          "box" : [
+            0.05953901586013953,
+            0.6427676570318868,
+            0.42453566051664804,
+            0.0301627413431802
+          ],
+          "text" : "docker compose exec web npm run build"
+        }
+      ],
+      "title" : false,
+      "transcript" : "docker compose exec web npm run lint docker compose exec web npm run test docker compose exec web npm run build"
+    },
+    {
+      "box" : [
+        0.036275474479164856,
+        0.5527825379390943,
+        0.40274531046549483,
+        0.028573360443115203
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.036275474479164856,
+            0.5527825379390943,
+            0.40274531046549483,
+            0.028573360443115203
+          ],
+          "text" : "Open the dashboard after the checks complete."
+        }
+      ],
+      "title" : false,
+      "transcript" : "Open the dashboard after the checks complete."
+    },
+    {
+      "box" : [
+        0.036202493661315685,
+        0.8789090517096684,
+        0.3926943097795759,
+        0.05228794256846114
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.036202493661315685,
+            0.8789090517096684,
+            0.3926943097795759,
+            0.05228794256846114
+          ],
+          "text" : "Check the application"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Check the application"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

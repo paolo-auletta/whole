@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8>
+<style>
+body { font: 16px/1.25 -apple-system; margin: 14px 24px; color: #111; background: white; }
+h1 { font-size: 26px; margin: 0 0 12px; }
+p, pre { margin: 0; } section { margin-bottom: 14px; }
+pre { font: inherit; }
+</style>
+
+<h1>Log processing</h1>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" | tee report.final.txt</pre><p>then inspect the report.</p></section>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" | tee logs/report.txt</pre><p>then inspect the report.</p></section>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" | tee "release candidate.txt"</pre><p>then inspect the report.</p></section>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" | tee "out|debug.txt"</pre><p>then inspect the report.</p></section>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" | scripts/sort</pre><p>then inspect the report.</p></section>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" | "/usr/bin/sort"</pre><p>then inspect the report.</p></section>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" | "scripts/sort" -u</pre><p>then inspect the report.</p></section>

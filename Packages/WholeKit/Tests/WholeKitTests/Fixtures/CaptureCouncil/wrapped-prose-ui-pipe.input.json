@@ -1,0 +1,195 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.024999999644607872,
+        0.8895348842072494,
+        0.4916666666666667,
+        0.058139533996582005
+      ],
+      "text" : "Change the display language"
+    },
+    {
+      "box" : [
+        0.02906977454371564,
+        0.8250000004346797,
+        0.40261626470656625,
+        0.03083333333333338
+      ],
+      "text" : "To update your account settings, choose the"
+    },
+    {
+      "box" : [
+        0.026162788511286415,
+        0.7906504063922417,
+        0.440406980968657,
+        0.02643292665481567
+      ],
+      "text" : "language you want to use from English | Italian in"
+    },
+    {
+      "box" : [
+        0.027616280680247213,
+        0.7520325202143834,
+        0.38517441522507445,
+        0.02642276446024583
+      ],
+      "text" : "the menu and then confirm your selection."
+    },
+    {
+      "box" : [
+        0.02899174744503101,
+        0.6855857380477826,
+        0.4187515258789062,
+        0.0346583525339762
+      ],
+      "text" : "Before starting the test, make sure the current"
+    },
+    {
+      "box" : [
+        0.02906977412490856,
+        0.6544715446048155,
+        0.4156976609002976,
+        0.02642276446024583
+      ],
+      "text" : "profile shows Development | Production in the"
+    },
+    {
+      "box" : [
+        0.02900916349412849,
+        0.6157370066608141,
+        0.40712033226376493,
+        0.0291260623931886
+      ],
+      "text" : "environment list and that the status is Ready."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.024999999644607872,
+        0.8895348842072494,
+        0.4916666666666667,
+        0.058139533996582005
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.024999999644607872,
+            0.8895348842072494,
+            0.4916666666666667,
+            0.058139533996582005
+          ],
+          "text" : "Change the display language"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Change the display language"
+    },
+    {
+      "box" : [
+        0.026162788511286415,
+        0.7520325211258524,
+        0.440406980968657,
+        0.10380081176757816
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02906977454371564,
+            0.8250000004346797,
+            0.40261626470656625,
+            0.03083333333333338
+          ],
+          "text" : "To update your account settings, choose the"
+        },
+        {
+          "box" : [
+            0.026162788511286415,
+            0.7906504063922417,
+            0.440406980968657,
+            0.02643292665481567
+          ],
+          "text" : "language you want to use from English | Italian in"
+        },
+        {
+          "box" : [
+            0.027616280680247213,
+            0.7520325202143834,
+            0.38517441522507445,
+            0.02642276446024583
+          ],
+          "text" : "the menu and then confirm your selection."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To update your account settings, choose the language you want to use from English | Italian in the menu and then confirm your selection."
+    },
+    {
+      "box" : [
+        0.02883136667284909,
+        0.615686074147416,
+        0.4189139956519717,
+        0.10455817540486656
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02899174744503101,
+            0.6855857380477826,
+            0.4187515258789062,
+            0.0346583525339762
+          ],
+          "text" : "Before starting the test, make sure the current"
+        },
+        {
+          "box" : [
+            0.02906977412490856,
+            0.6544715446048155,
+            0.4156976609002976,
+            0.02642276446024583
+          ],
+          "text" : "profile shows Development | Production in the"
+        },
+        {
+          "box" : [
+            0.02900916349412849,
+            0.6157370066608141,
+            0.40712033226376493,
+            0.0291260623931886
+          ],
+          "text" : "environment list and that the status is Ready."
+        }
+      ],
+      "title" : false,
+      "transcript" : "Before starting the test, make sure the current profile shows Development | Production in the environment list and that the status is Ready."
+    },
+    {
+      "box" : [
+        0.024999999644607872,
+        0.8895348842072494,
+        0.4916666666666667,
+        0.058139533996582005
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.024999999644607872,
+            0.8895348842072494,
+            0.4916666666666667,
+            0.058139533996582005
+          ],
+          "text" : "Change the display language"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Change the display language"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

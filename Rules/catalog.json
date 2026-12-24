@@ -1,0 +1,675 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "user-caches",
+      "name": "App and tool caches",
+      "symbol": "shippingbox"
+    },
+    {
+      "id": "browser-caches",
+      "name": "Browser caches",
+      "symbol": "globe"
+    },
+    {
+      "id": "xcode",
+      "name": "Xcode build data",
+      "symbol": "hammer"
+    },
+    {
+      "id": "device-support",
+      "name": "Xcode device support",
+      "symbol": "iphone"
+    },
+    {
+      "id": "logs",
+      "name": "User logs",
+      "symbol": "doc.text"
+    },
+    {
+      "id": "simulators",
+      "name": "Simulators",
+      "symbol": "ipad.and.iphone"
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "symbol": "cube.box"
+    },
+    {
+      "id": "trash",
+      "name": "Trash",
+      "symbol": "trash"
+    }
+  ],
+  "families": [
+    {
+      "id": "chromium-profile-caches",
+      "group": "browser-caches",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "explanation": {
+        "why": "Copies of pages and images {app} downloaded, with the scripts and graphics shaders it compiled. History, passwords, cookies and downloads are not included.",
+        "afterRemoval": "Sites load a little slower the first time, while the browser downloads their files and compiles shaders again.",
+        "unknown": "Whole can't know whether you want a page you saw earlier that is no longer online."
+      }
+    },
+    {
+      "id": "electron-web-caches",
+      "group": "user-caches",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "explanation": {
+        "why": "Local copies of web resources, compiled code and graphics cached by {app}. Cookies, local storage and offline databases are excluded.",
+        "afterRemoval": "The app downloads resources and rebuilds compiled caches as needed. Its next launch may be slower.",
+        "unknown": "Downloaded resources may be unavailable offline."
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "vscode-cache",
+      "name": "Visual Studio Code cache",
+      "group": "user-caches",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/Library/Caches/com.microsoft.VSCode"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "Visual Studio Code",
+            "bundleID": "com.microsoft.VSCode",
+            "executable": "Code",
+            "family": [
+              "Code Helper"
+            ],
+            "singletonLock": "~/Library/Application Support/Code/SingletonLock"
+          }
+        ]
+      },
+      "explanation": {
+        "why": "Web replies the editor saved, such as update checks. Settings, extensions and unsaved files are stored elsewhere and are not included.",
+        "afterRemoval": "The editor downloads them again when it needs them.",
+        "unknown": "Whole can't know whether you will be offline the next time the editor needs them."
+      }
+    },
+    {
+      "id": "ccache",
+      "name": "ccache compiler outputs",
+      "group": "user-caches",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/Library/Caches/ccache/0",
+        "~/Library/Caches/ccache/1",
+        "~/Library/Caches/ccache/2",
+        "~/Library/Caches/ccache/3",
+        "~/Library/Caches/ccache/4",
+        "~/Library/Caches/ccache/5",
+        "~/Library/Caches/ccache/6",
+        "~/Library/Caches/ccache/7",
+        "~/Library/Caches/ccache/8",
+        "~/Library/Caches/ccache/9",
+        "~/Library/Caches/ccache/a",
+        "~/Library/Caches/ccache/b",
+        "~/Library/Caches/ccache/c",
+        "~/Library/Caches/ccache/d",
+        "~/Library/Caches/ccache/e",
+        "~/Library/Caches/ccache/f"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "ccache",
+            "executable": "ccache"
+          },
+          {
+            "app": "clang",
+            "executable": "clang"
+          },
+          {
+            "app": "clang++",
+            "executable": "clang++"
+          },
+          {
+            "app": "gcc",
+            "executable": "gcc"
+          },
+          {
+            "app": "g++",
+            "executable": "g++"
+          },
+          {
+            "app": "cmake",
+            "executable": "cmake"
+          },
+          {
+            "app": "ninja",
+            "executable": "ninja"
+          },
+          {
+            "app": "make",
+            "executable": "make"
+          },
+          {
+            "app": "Xcode",
+            "executable": "Xcode"
+          },
+          {
+            "app": "xcodebuild",
+            "executable": "xcodebuild"
+          }
+        ]
+      },
+      "explanation": {
+        "why": "Compiled objects and lookup indexes in the standard ccache storage shards. Configuration and temporary files stay in place.",
+        "afterRemoval": "Future builds may take longer while the compiler recreates these outputs.",
+        "unknown": "Legacy and custom cache locations are excluded."
+      }
+    },
+    {
+      "id": "sccache",
+      "name": "sccache compiler cache",
+      "group": "user-caches",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/Library/Caches/Mozilla.sccache"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "sccache",
+            "family": [
+              "sccache",
+              "cargo",
+              "rustc"
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "why": "Compiler outputs saved by sccache in its default macOS cache. Project files and Cargo dependencies are excluded.",
+        "afterRemoval": "The next build recompiles missing outputs, which can take longer.",
+        "unknown": "Custom cache locations are not checked."
+      }
+    },
+    {
+      "id": "pip-cache",
+      "name": "pip package cache",
+      "group": "user-caches",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/Library/Caches/pip/http",
+        "~/Library/Caches/pip/http-v2",
+        "~/Library/Caches/pip/wheels"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "Python",
+            "family": [
+              "python",
+              "Python",
+              "pip"
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "why": "Python packages pip downloaded or built, kept to install them faster. Installed packages and virtual environments are not included.",
+        "afterRemoval": "The next install downloads or builds its packages again, so it is slower and needs a connection.",
+        "unknown": "Whole can't know whether a package version is still offered by the server it came from."
+      }
+    },
+    {
+      "id": "yarn-cache",
+      "name": "Yarn package cache",
+      "group": "user-caches",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/Library/Caches/Yarn/v6"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "Node.js",
+            "family": [
+              "node",
+              "yarn",
+              "bun"
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "why": "JavaScript packages Yarn 1 downloaded, kept to install them faster. Your projects and their node_modules folders are not included.",
+        "afterRemoval": "The next install downloads its packages again, so it is slower and needs a connection.",
+        "unknown": "Whole can't know whether a package version is still offered by the server it came from."
+      }
+    },
+    {
+      "id": "npm-cache",
+      "name": "npm package cache",
+      "group": "user-caches",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/.npm/_cacache"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "Node.js",
+            "family": [
+              "node",
+              "npm",
+              "npx",
+              "corepack"
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "why": "JavaScript packages and HTTP replies npm downloaded into its content-addressable cache. Your projects, node_modules folders, npx tools and npm logs are not included.",
+        "afterRemoval": "The next install downloads its packages again, so it is slower and needs a connection.",
+        "unknown": "Whole can't know whether a package version is still offered by the registry it came from."
+      }
+    },
+    {
+      "id": "go-build-cache",
+      "name": "Go build cache",
+      "group": "user-caches",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/Library/Caches/go-build/{goBuildShard}"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "Go",
+            "executable": "go",
+            "family": [
+              "go1."
+            ]
+          },
+          {
+            "app": "Go language server",
+            "executable": "gopls"
+          },
+          {
+            "app": "Go toolchain",
+            "executable": "compile"
+          },
+          {
+            "app": "Go toolchain",
+            "executable": "link"
+          },
+          {
+            "app": "Go toolchain",
+            "executable": "cgo"
+          },
+          {
+            "app": "Go toolchain",
+            "executable": "asm"
+          },
+          {
+            "app": "Go toolchain",
+            "executable": "vet"
+          },
+          {
+            "app": "Go toolchain",
+            "executable": "cover"
+          },
+          {
+            "app": "Delve",
+            "executable": "dlv"
+          },
+          {
+            "app": "golangci-lint",
+            "executable": "golangci-lint"
+          }
+        ]
+      },
+      "explanation": {
+        "why": "Go reuses compiled packages and test results. Sources, modules and fuzz inputs stay in place.",
+        "afterRemoval": "The next build or test may take longer.",
+        "unknown": "Rebuild time depends on the project."
+      }
+    },
+    {
+      "id": "firefox-cache",
+      "name": "Firefox cache",
+      "group": "browser-caches",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/Library/Caches/Firefox/Profiles/{firefoxProfile}/cache2",
+        "~/Library/Caches/Firefox/Profiles/{firefoxProfile}/startupCache"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "Firefox",
+            "bundleID": "org.mozilla.firefox",
+            "executable": "firefox",
+            "family": [
+              "plugin-container"
+            ]
+          },
+          {
+            "app": "Firefox Developer Edition",
+            "bundleID": "org.mozilla.firefoxdeveloperedition"
+          },
+          {
+            "app": "Firefox Nightly",
+            "bundleID": "org.mozilla.nightly"
+          }
+        ]
+      },
+      "explanation": {
+        "why": "Copies of pages and images Firefox downloaded, and files that help it start faster. History, passwords, cookies and downloads are stored elsewhere and are not included.",
+        "afterRemoval": "Firefox starts and loads sites a little slower the first time.",
+        "unknown": "Whole can't know whether you want a page you saw earlier that is no longer online."
+      }
+    },
+    {
+      "id": "xcode-derived-data",
+      "name": "Xcode derived data",
+      "group": "xcode",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/Library/Developer/Xcode/DerivedData/{derivedDataProject}/Build",
+        "~/Library/Developer/Xcode/DerivedData/{derivedDataProject}/Index.noindex",
+        "~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex",
+        "~/Library/Developer/Xcode/DerivedData/CompilationCache.noindex",
+        "~/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "Xcode",
+            "bundleID": "com.apple.dt.Xcode",
+            "executable": "Xcode"
+          },
+          {
+            "app": "xcodebuild",
+            "executable": "xcodebuild"
+          },
+          {
+            "app": "Xcode's build service",
+            "executable": "SWBBuildService",
+            "helperOf": "com.apple.dt.Xcode"
+          },
+          {
+            "app": "Xcode's build service",
+            "executable": "XCBBuildService",
+            "helperOf": "com.apple.dt.Xcode"
+          }
+        ],
+        "nothingRunningInside": true
+      },
+      "explanation": {
+        "why": "Build results and indexes Xcode makes from your source code. Source code, build logs, test results and downloaded packages are not included.",
+        "afterRemoval": "The next build of each project is a full build, so it is slower, and Xcode indexes the project again.",
+        "unknown": "Whole can't know whether you still need a built app from here that you can't build again, for example because its source changed."
+      }
+    },
+    {
+      "id": "xcode-products",
+      "name": "Xcode test products",
+      "group": "xcode",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/Library/Developer/Xcode/Products"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "Xcode",
+            "bundleID": "com.apple.dt.Xcode",
+            "executable": "Xcode"
+          },
+          {
+            "app": "xcodebuild",
+            "executable": "xcodebuild"
+          },
+          {
+            "app": "Xcode's build service",
+            "executable": "SWBBuildService",
+            "helperOf": "com.apple.dt.Xcode"
+          },
+          {
+            "app": "Xcode's build service",
+            "executable": "XCBBuildService",
+            "helperOf": "com.apple.dt.Xcode"
+          }
+        ],
+        "nothingRunningInside": true
+      },
+      "explanation": {
+        "why": "Test bundles Xcode builds from your source code.",
+        "afterRemoval": "Xcode builds them again the next time you run those tests.",
+        "unknown": "Whole can't know whether you still need a test bundle whose source changed."
+      }
+    },
+    {
+      "id": "xcode-cache",
+      "name": "Xcode cache",
+      "group": "xcode",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/Library/Caches/com.apple.dt.Xcode"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "Xcode",
+            "bundleID": "com.apple.dt.Xcode",
+            "executable": "Xcode"
+          },
+          {
+            "app": "xcodebuild",
+            "executable": "xcodebuild"
+          },
+          {
+            "app": "Xcode's build service",
+            "executable": "SWBBuildService",
+            "helperOf": "com.apple.dt.Xcode"
+          },
+          {
+            "app": "Xcode's build service",
+            "executable": "XCBBuildService",
+            "helperOf": "com.apple.dt.Xcode"
+          }
+        ]
+      },
+      "explanation": {
+        "why": "Temporary files Xcode keeps to work faster. Projects, settings and archives are not included.",
+        "afterRemoval": "Xcode makes or downloads them again, so some actions are slower the first time.",
+        "unknown": "Whole can't know whether you will be offline the next time Xcode needs them."
+      }
+    },
+    {
+      "id": "xcode-device-support",
+      "name": "Old device support files",
+      "group": "device-support",
+      "tier": "safe",
+      "disposal": "delete",
+      "regenerates": true,
+      "source": "paths",
+      "templates": [
+        "~/Library/Developer/Xcode/iOS DeviceSupport/{deviceSupportVersion}",
+        "~/Library/Developer/Xcode/watchOS DeviceSupport/{deviceSupportVersion}",
+        "~/Library/Developer/Xcode/tvOS DeviceSupport/{deviceSupportVersion}",
+        "~/Library/Developer/Xcode/visionOS DeviceSupport/{deviceSupportVersion}"
+      ],
+      "guards": {
+        "processes": [
+          {
+            "app": "Xcode",
+            "bundleID": "com.apple.dt.Xcode",
+            "executable": "Xcode"
+          },
+          {
+            "app": "xcodebuild",
+            "executable": "xcodebuild"
+          },
+          {
+            "app": "Xcode's build service",
+            "executable": "SWBBuildService",
+            "helperOf": "com.apple.dt.Xcode"
+          },
+          {
+            "app": "Xcode's build service",
+            "executable": "XCBBuildService",
+            "helperOf": "com.apple.dt.Xcode"
+          }
+        ],
+        "keepNewest": 2
+      },
+      "explanation": {
+        "why": "Files Xcode copied from a connected device to debug apps on its system version. Whole keeps the two newest versions for each system, for every device model, and leaves any folder whose version it can't read.",
+        "afterRemoval": "Xcode copies a version again only when a device with that system version is connected. That can take several minutes.",
+        "unknown": "Whole can't know whether you still have a device on an older version. Without one, these files don't come back, and crash reports from that version may be harder to read."
+      }
+    },
+    {
+      "id": "user-logs",
+      "name": "User logs",
+      "group": "logs",
+      "tier": "review",
+      "disposal": "reportOnly",
+      "regenerates": false,
+      "source": "folderTotal",
+      "templates": [
+        "~/Library/Logs"
+      ],
+      "guards": {},
+      "explanation": {
+        "why": "Messages that apps and macOS wrote about what they did. They can take space, so Whole shows one total, without file names.",
+        "afterRemoval": "Old logs don't come back. Apps only write new ones.",
+        "unknown": "Whole can't know whether you need an old log to find the cause of a problem.",
+        "whyNotActing": "Logs are a record, not a cache, so Whole only shows how much space they take.",
+        "guidance": "In Finder, choose Go > Go to Folder, enter ~/Library/Logs, and move only the logs you don't need to the Trash."
+      }
+    },
+    {
+      "id": "unavailable-simulators",
+      "name": "Unavailable simulators",
+      "group": "simulators",
+      "tier": "review",
+      "disposal": "reportOnly",
+      "regenerates": false,
+      "source": "unavailableSimulators",
+      "templates": [],
+      "guards": {},
+      "explanation": {
+        "why": "Simulators Xcode can't start now, usually because their system version isn't installed. Whole shows how many there are and their size.",
+        "afterRemoval": "The apps and data inside them are lost. Making a new simulator doesn't bring them back.",
+        "unknown": "Whole can't know whether you need the app data inside, or will install the missing system version again.",
+        "whyNotActing": "They can hold your app data and may work again, so Whole only shows how much space they take.",
+        "guidance": "List them first, then delete only one whose app data you don't need, by its identifier. Xcode's Devices and Simulators window can do the same.",
+        "commands": [
+          "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl list devices unavailable",
+          "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl delete <identifier>"
+        ]
+      }
+    },
+    {
+      "id": "simulator-runtimes",
+      "name": "Simulator runtimes",
+      "group": "simulators",
+      "tier": "review",
+      "disposal": "reportOnly",
+      "regenerates": false,
+      "source": "simulatorRuntimes",
+      "templates": [],
+      "guards": {},
+      "explanation": {
+        "why": "The iOS, watchOS, tvOS and visionOS versions Xcode installed for its simulators. Whole shows how many there are and their size.",
+        "afterRemoval": "Simulators on that version stop working until you download it again, which can take several gigabytes.",
+        "unknown": "Whole can't know which versions you still test on, or whether an old one can still be downloaded.",
+        "whyNotActing": "They are shared by every project and slow to get back, so Whole only shows how much space they take.",
+        "guidance": "List them first, then delete only a version you no longer test on, by its identifier. Xcode's settings can also remove them, under Components.",
+        "commands": [
+          "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl runtime list",
+          "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl runtime delete <identifier>"
+        ]
+      }
+    },
+    {
+      "id": "docker",
+      "name": "Docker build cache and unused images",
+      "group": "docker",
+      "tier": "review",
+      "disposal": "reportOnly",
+      "regenerates": false,
+      "source": "docker",
+      "templates": [],
+      "guards": {},
+      "explanation": {
+        "why": "Docker keeps build steps and images without a name, and they can take a lot of space. Whole shows that they may be there, not their size.",
+        "afterRemoval": "Builds are slower until Docker makes the cache again. An unnamed image comes back only if you can build it again.",
+        "unknown": "Whole can't know the size, what is still needed, or whether Docker is set to use another computer.",
+        "whyNotActing": "Asking Docker means running a command Whole can't verify, which may talk to another computer, so Whole never runs it.",
+        "guidance": "First check which computer Docker uses. Then see the sizes, and clear the build cache or the unnamed images. Each command that clears something asks before it starts.",
+        "commands": [
+          "docker system df",
+          "docker builder prune",
+          "docker image prune"
+        ]
+      }
+    },
+    {
+      "id": "trash",
+      "name": "Trash",
+      "group": "trash",
+      "tier": "review",
+      "disposal": "reportOnly",
+      "regenerates": false,
+      "source": "trashTotal",
+      "templates": [],
+      "guards": {},
+      "explanation": {
+        "why": "What you moved to the Trash still takes space until it is emptied. Whole shows one total, without names.",
+        "afterRemoval": "Emptying the Trash deletes everything in it for good.",
+        "unknown": "Whole can't know whether you still want something in it. Items in the Trash of other disks aren't counted.",
+        "whyNotActing": "Only you can decide that nothing in it is needed, so Whole never empties it.",
+        "guidance": "In Finder, open the Trash and check what is in it, then choose Finder > Empty Trash."
+      }
+    }
+  ]
+}

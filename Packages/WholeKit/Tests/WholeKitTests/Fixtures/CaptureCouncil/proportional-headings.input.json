@@ -1,0 +1,147 @@
+{
+  "lists": [],
+  "paragraphs": [
+    {
+      "box": [0.042780753457376496, 0.9330357143622108, 0.40106950873109304, 0.020452657389262274],
+      "lines": [
+        {
+          "box": [0.042780753457376496, 0.9330357143622108, 0.40106950873109304, 0.020452657389262274],
+          "text": "Command reference"
+        }
+      ],
+      "title": false,
+      "transcript": "Command reference"
+    },
+    {
+      "box": [0.04010695563210663, 0.87936046557906, 0.8262032008062214, 0.029121677080790165],
+      "lines": [
+        {
+          "box": [0.04010695563210663, 0.8953373017769283, 0.8262032008062214, 0.013144841269841279],
+          "text": "The command line accepts several options. Read the rest of the documentation before"
+        },
+        {
+          "box": [0.0427807503243974, 0.8793604651921406, 0.29144384654145267, 0.011627906844729474],
+          "text": "updating a production system."
+        }
+      ],
+      "title": false,
+      "transcript": "The command line accepts several options. Read the rest of the documentation before updating a production system."
+    },
+    {
+      "box": [0.03988245462053291, 0.8437615356226597, 0.15018161442726172, 0.015965300893026724],
+      "lines": [
+        {
+          "box": [0.03988245462053291, 0.8437615356226597, 0.15018161442726172, 0.015965300893026724],
+          "text": "Quick Start"
+        }
+      ],
+      "title": false,
+      "transcript": "Quick Start"
+    },
+    {
+      "box": [0.04001013865635085, 0.7960585318023213, 0.8264775803100028, 0.03203783148810979],
+      "lines": [
+        {
+          "box": [0.04001666022099126, 0.8112263333115689, 0.8263860275756278, 0.016869915856255413],
+          "text": "The command line accepts several options. Read the rest of the documentation before"
+        },
+        {
+          "box": [0.04278074196245296, 0.7965116279797445, 0.2941176601740868, 0.011627906844729474],
+          "text": "updating a production system."
+        }
+      ],
+      "title": false,
+      "transcript": "The command line accepts several options. Read the rest of the documentation before updating a production system."
+    },
+    {
+      "box": [0.040106953235060826, 0.7630813953259313, 0.1764705849564783, 0.013081395436847054],
+      "lines": [
+        {
+          "box": [0.040106953235060826, 0.7630813953259313, 0.1764705849564783, 0.013081395436847054],
+          "text": "Data Sources"
+        }
+      ],
+      "title": false,
+      "transcript": "Data Sources"
+    },
+    {
+      "box": [0.04010695560843075, 0.7150297618818711, 0.8262032008062214, 0.029265873015873023],
+      "lines": [
+        {
+          "box": [0.04010695560843075, 0.7296511626391273, 0.8262032008062214, 0.014644472371964312],
+          "text": "The command line accepts several options. Read the rest of the documentation before"
+        },
+        {
+          "box": [0.042780747362072366, 0.7150297617685235, 0.2914438465414526, 0.011714424405779189],
+          "text": "updating a production system."
+        }
+      ],
+      "title": false,
+      "transcript": "The command line accepts several options. Read the rest of the documentation before updating a production system."
+    },
+    {
+      "box": [0.04010695533890174, 0.6816860464880627, 0.1470588161520762, 0.013081395436846943],
+      "lines": [
+        {
+          "box": [0.04010695533890174, 0.6816860464880627, 0.1470588161520762, 0.013081395436846943],
+          "text": "Error Rates"
+        }
+      ],
+      "title": false,
+      "transcript": "Error Rates"
+    },
+    {
+      "box": [0.03970203490662108, 0.6272308029592224, 0.8267890825663528, 0.03859426483275408],
+      "lines": [
+        {
+          "box": [0.04010695571443724, 0.6482558138039572, 0.8262032008062214, 0.014534884028964634],
+          "text": "The command line accepts several options. Read the rest of the documentation before"
+        },
+        {
+          "box": [0.03983054464246933, 0.6291845198941789, 0.2946416428100029, 0.016635101939004637],
+          "text": "updating a production system."
+        }
+      ],
+      "title": false,
+      "transcript": "The command line accepts several options. Read the rest of the documentation before updating a production system."
+    },
+    {
+      "box": [0.040106949582220164, 0.5988372092725396, 0.15775401494274402, 0.013081395436847054],
+      "lines": [
+        {
+          "box": [0.040106949582220164, 0.5988372092725396, 0.15775401494274402, 0.013081395436847054],
+          "text": "Error Codes"
+        }
+      ],
+      "title": false,
+      "transcript": "Error Codes"
+    },
+    {
+      "box": [0.039463932384079754, 0.5423565335324239, 0.8271025914579766, 0.04236219988928891],
+      "lines": [
+        {
+          "box": [0.04010695560843075, 0.5668604650744764, 0.8262032008062214, 0.013081395436846943],
+          "text": "The command line accepts several options. Read the rest of the documentation before"
+        },
+        {
+          "box": [0.039628022458815436, 0.5454317051877415, 0.29500534545341045, 0.01926233938762112],
+          "text": "updating a production system."
+        }
+      ],
+      "title": false,
+      "transcript": "The command line accepts several options. Read the rest of the documentation before updating a production system."
+    },
+    {
+      "box": [0.042780753457376496, 0.9330357143622108, 0.40106950873109304, 0.020452657389262274],
+      "lines": [
+        {
+          "box": [0.042780753457376496, 0.9330357143622108, 0.40106950873109304, 0.020452657389262274],
+          "text": "Command reference"
+        }
+      ],
+      "title": true,
+      "transcript": "Command reference"
+    }
+  ],
+  "tables": []
+}

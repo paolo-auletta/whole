@@ -1,0 +1,149 @@
+{
+  "lists": [],
+  "paragraphs": [
+    {
+      "box": [0.0377084064189644, 0.9138411564724628, 0.2036529541015625, 0.03602608651825878],
+      "lines": [
+        {
+          "box": [0.0377084064189644, 0.9138411564724628, 0.2036529541015625, 0.03602608651825878],
+          "text": "Quick start"
+        }
+      ],
+      "title": false,
+      "transcript": "Quick start"
+    },
+    {
+      "box": [0.03628094917545916, 0.8522447922918553, 0.4375919935438368, 0.02363508051091978],
+      "lines": [
+        {
+          "box": [0.03628094917545916, 0.8522447922918553, 0.4375919935438368, 0.02363508051091978],
+          "text": "Prepare your local environment for the new build."
+        }
+      ],
+      "title": false,
+      "transcript": "Prepare your local environment for the new build."
+    },
+    {
+      "box": [0.04941860319789392, 0.792393027217343, 0.18023256089952255, 0.020637276389382064],
+      "lines": [
+        {
+          "box": [0.04941860319789392, 0.792393027217343, 0.18023256089952255, 0.020637276389382064],
+          "text": "CC=gcc make all"
+        }
+      ],
+      "title": false,
+      "transcript": "CC=gcc make all"
+    },
+    {
+      "box": [0.03633720370249187, 0.729001584543121, 0.7209302435980904, 0.022210536147608928],
+      "lines": [
+        {
+          "box": [0.03633720370249187, 0.729001584543121, 0.7209302435980904, 0.022210536147608928],
+          "text": "This compiles the service and prepares its dependencies for use in development."
+        }
+      ],
+      "title": false,
+      "transcript": "This compiles the service and prepares its dependencies for use in development."
+    },
+    {
+      "box": [0.049418600438506814, 0.6718181816241213, 0.22819768269856772, 0.017575757575757578],
+      "lines": [
+        {
+          "box": [0.049418600438506814, 0.6718181816241213, 0.22819768269856772, 0.017575757575757578],
+          "text": "CFLAGS=-02 make all"
+        }
+      ],
+      "title": false,
+      "transcript": "CFLAGS=-02 make all"
+    },
+    {
+      "box": [0.03488373583732034, 0.6053882729836505, 0.6235464816623264, 0.02377179001316876],
+      "lines": [
+        {
+          "box": [0.03488373583732034, 0.6053882729836505, 0.6235464816623264, 0.02377179001316876],
+          "text": "Run the command above to build an optimized copy on your machine."
+        }
+      ],
+      "title": false,
+      "transcript": "Run the command above to build an optimized copy on your machine."
+    },
+    {
+      "box": [0.04941860774715495, 0.5451515152641648, 0.27761627197265626, 0.02378667773622445],
+      "lines": [
+        {
+          "box": [0.04941860774715495, 0.5451515152641648, 0.27761627197265626, 0.02378667773622445],
+          "text": "PATH=/tmp/bin make test"
+        }
+      ],
+      "title": false,
+      "transcript": "PATH=/tmp/bin make test"
+    },
+    {
+      "box": [0.03633721474367753, 0.4817749601373199, 0.7165697564019097, 0.022187005245324354],
+      "lines": [
+        {
+          "box": [0.03633721474367753, 0.4817749601373199, 0.7165697564019097, 0.022187005245324354],
+          "text": "Run the automated checks with the local toolchain. This may take a few minutes."
+        }
+      ],
+      "title": false,
+      "transcript": "Run the automated checks with the local toolchain. This may take a few minutes."
+    },
+    {
+      "box": [0.04933107131349768, 0.4205379922938074, 0.3010353257921007, 0.023325826471502165],
+      "lines": [
+        {
+          "box": [0.04933107131349768, 0.4205379922938074, 0.3010353257921007, 0.023325826471502165],
+          "text": "F0O=development npm start"
+        }
+      ],
+      "title": false,
+      "transcript": "F0O=development npm start"
+    },
+    {
+      "box": [0.03633721868837174, 0.359696969437417, 0.6569767252604167, 0.020651683229388595],
+      "lines": [
+        {
+          "box": [0.03633721868837174, 0.359696969437417, 0.6569767252604167, 0.020651683229388595],
+          "text": "Open the web interface to check that the application started successfully."
+        }
+      ],
+      "title": false,
+      "transcript": "Open the web interface to check that the application started successfully."
+    },
+    {
+      "box": [0.03604692140362115, 0.3037172656971221, 0.13567559136284724, 0.025553862831809382],
+      "lines": [
+        {
+          "box": [0.03604692140362115, 0.3037172656971221, 0.13567559136284724, 0.025553862831809382],
+          "text": "Next steps"
+        }
+      ],
+      "title": false,
+      "transcript": "Next steps"
+    },
+    {
+      "box": [0.03633720843587734, 0.2519809829682951, 0.5494186062282986, 0.023776593063816853],
+      "lines": [
+        {
+          "box": [0.03633720843587734, 0.2519809829682951, 0.5494186062282986, 0.023776593063816853],
+          "text": "See the deployment guide for the full list of available settings."
+        }
+      ],
+      "title": false,
+      "transcript": "See the deployment guide for the full list of available settings."
+    },
+    {
+      "box": [0.0377084064189644, 0.9138411564724628, 0.2036529541015625, 0.03602608651825878],
+      "lines": [
+        {
+          "box": [0.0377084064189644, 0.9138411564724628, 0.2036529541015625, 0.03602608651825878],
+          "text": "Quick start"
+        }
+      ],
+      "title": true,
+      "transcript": "Quick start"
+    }
+  ],
+  "tables": []
+}

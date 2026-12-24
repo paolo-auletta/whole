@@ -1,0 +1,20 @@
+// Settings shared by every target and configuration. See docs/STACK.md §1.
+
+MACOSX_DEPLOYMENT_TARGET = 26.0
+SWIFT_VERSION = 6.0
+// Keep MARKETING_VERSION in sync with Whole.version in Packages/WholeKit/Sources/WholeKit/Whole.swift.
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+ENABLE_HARDENED_RUNTIME = YES
+ENABLE_APP_SANDBOX = NO
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+DEAD_CODE_STRIPPING = YES
+GENERATE_INFOPLIST_FILE = YES
+
+// Unsigned by default, so CI and contributors build without a certificate.
+// Signing.local.xcconfig (gitignored, see Signing.local.xcconfig.example) turns signing on.
+CODE_SIGNING_ALLOWED = NO
+CODE_SIGN_STYLE = Automatic
+
+#include? "Signing.local.xcconfig"

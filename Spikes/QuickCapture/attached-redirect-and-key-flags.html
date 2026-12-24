@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8>
+<style>
+body { font: 17px/1.35 -apple-system; margin: 24px; color: #111; background: white; }
+h1 { font-size: 28px; margin: 0 0 18px; }
+p, pre { margin: 0; } section { margin-bottom: 24px; }
+pre { font: inherit; }
+</style>
+
+<h1>Attached redirects and key flags</h1>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" >>"report.txt"</pre><p>then inspect the report.</p></section>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" | "My Tool/sort" report.txt</pre><p>then inspect the report.</p></section>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" | sort --key=2</pre><p>then inspect the report.</p></section>
+<section><pre>git status --short --branch --untracked-files</pre><p>then inspect the report.</p></section>

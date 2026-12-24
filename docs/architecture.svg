@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 944" role="img" aria-labelledby="title desc">
+<title id="title">Whole architecture</title>
+<desc id="desc">People use the popover, window and shortcut. Agents use four skills and the whole CLI, which sends one request per connection to the app's local API. Both reach the same WholeKit services: Monitor, Network, Quick Capture, Disk, Clean and Keep Awake. Clean goes from reviewed rules to a plan, a recheck of every item, one deletion path and a receipt. WholeKit reads macOS. Only Keep Awake talks to the lid helper, the only root process.</desc>
+<style>
+:root{--bg:#fdfbfb;--group:#f3f2f2;--inner:#fbfafa;--card:#fff;--line:#0000001a;--fg:#252528;--sub:#6b6b70;--arrow:#9a9aa0;--root:#b25a12;--rootbg:#fff4e8;--rootline:#e8935480}
+@media (prefers-color-scheme:dark){:root{--bg:#161817;--group:#1f2221;--inner:#262928;--card:#303433;--line:#ffffff1f;--fg:#ececec;--sub:#a9abab;--arrow:#7d8080;--root:#f0a869;--rootbg:#33261a;--rootline:#e9985980}}
+text{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:var(--fg)}
+.head{font-size:18px;font-weight:700}.title{font-size:17px;font-weight:600}.step{font-size:15.5px;font-weight:600}
+.cap{font-size:14.5px;fill:var(--sub)}.small{font-size:13.5px;fill:var(--sub)}.rootcap{font-size:14.5px;fill:var(--root)}
+.bg{fill:var(--bg)}.group{fill:var(--group)}.inner{fill:var(--inner);stroke:var(--line)}.card{fill:var(--card);stroke:var(--line)}
+.path{fill:none;stroke:var(--arrow);stroke-dasharray:3 5;stroke-linecap:round}.rootbox{fill:var(--rootbg);stroke:var(--rootline)}
+.line,.root-line,.chev{fill:none;stroke:var(--arrow);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.root-line{stroke:var(--root)}
+.tip{fill:var(--arrow)}.rootTip{fill:var(--root)}
+</style>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="tip" d="M0 0 10 5 0 10z"/></marker><marker id="rootTip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="rootTip" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="bg" width="1080" height="944" rx="32"/>
+<text class="head" x="40" y="50" text-anchor="start">You</text>
+<text class="head" x="560" y="50" text-anchor="start">Your agent</text>
+<rect class="card" x="40" y="68" width="150" height="78" rx="16"/>
+<text class="title" x="115.0" y="102.5" text-anchor="middle">Popover</text>
+<text class="cap" x="115.0" y="125.5" text-anchor="middle">menu bar</text>
+<rect class="card" x="205" y="68" width="150" height="78" rx="16"/>
+<text class="title" x="280.0" y="102.5" text-anchor="middle">Window</text>
+<text class="cap" x="280.0" y="125.5" text-anchor="middle">4 pages</text>
+<rect class="card" x="370" y="68" width="150" height="78" rx="16"/>
+<text class="title" x="445.0" y="102.5" text-anchor="middle">Shortcut</text>
+<text class="cap" x="445.0" y="125.5" text-anchor="middle">⌃⇧⌘O</text>
+<rect class="card" x="560" y="68" width="220" height="78" rx="16"/>
+<text class="title" x="670.0" y="102.5" text-anchor="middle">4 agent skills</text>
+<text class="cap" x="670.0" y="125.5" text-anchor="middle">what to run, when to ask</text>
+<rect class="card" x="840" y="68" width="200" height="78" rx="16"/>
+<text class="title" x="940.0" y="102.5" text-anchor="middle">whole CLI</text>
+<text class="cap" x="940.0" y="125.5" text-anchor="middle">text or JSON</text>
+<path class="line" d="M780 107H834" marker-end="url(#tip)"/>
+<rect class="group" x="24" y="226" width="1032" height="474" rx="28"/>
+<text class="head" x="48" y="262" text-anchor="start">Whole.app</text>
+<text class="cap" x="610" y="262" text-anchor="middle">one process · holds the permissions</text>
+<path class="line" d="M280 146V280" marker-end="url(#tip)"/>
+<path class="line" d="M940 146V280" marker-end="url(#tip)"/>
+<rect class="bg" x="216.0" y="183" width="128" height="26" rx="13"/>
+<text class="cap" x="280" y="201" text-anchor="middle">clicks and keys</text>
+<rect class="bg" x="837.0" y="183" width="206" height="26" rx="13"/>
+<text class="cap" x="940" y="201" text-anchor="middle">one request per connection</text>
+<rect class="card" x="48" y="286" width="472" height="74" rx="16"/>
+<text class="title" x="284.0" y="318.5" text-anchor="middle">Interface</text>
+<text class="cap" x="284.0" y="341.5" text-anchor="middle">SwiftUI · AppKit · one sampling clock</text>
+<rect class="card" x="560" y="286" width="472" height="74" rx="16"/>
+<text class="title" x="796.0" y="318.5" text-anchor="middle">Local API</text>
+<text class="cap" x="796.0" y="341.5" text-anchor="middle">Unix socket · whole/v1 · time and size limits</text>
+<path class="line" d="M284 360V396" marker-end="url(#tip)"/>
+<path class="line" d="M796 360V396" marker-end="url(#tip)"/>
+<rect class="inner" x="48" y="402" width="984" height="274" rx="20"/>
+<text class="head" x="68" y="433" text-anchor="start">WholeKit</text>
+<text class="cap" x="1012" y="433" text-anchor="end">shared logic, tested without the app</text>
+<rect class="card" x="68.0" y="450" width="148" height="96" rx="16"/>
+<text class="title" x="142.0" y="483.0" text-anchor="middle">Monitor</text>
+<text class="cap" x="142.0" y="506.0" text-anchor="middle">CPU · GPU</text>
+<text class="cap" x="142.0" y="526.0" text-anchor="middle">memory · heat</text>
+<rect class="card" x="227.2" y="450" width="148" height="96" rx="16"/>
+<text class="title" x="301.2" y="483.0" text-anchor="middle">Network</text>
+<text class="cap" x="301.2" y="506.0" text-anchor="middle">speed · apps</text>
+<text class="cap" x="301.2" y="526.0" text-anchor="middle">diagnosis</text>
+<rect class="card" x="386.4" y="450" width="148" height="96" rx="16"/>
+<text class="title" x="460.4" y="483.0" text-anchor="middle">Quick Capture</text>
+<text class="cap" x="460.4" y="506.0" text-anchor="middle">screen text</text>
+<text class="cap" x="460.4" y="526.0" text-anchor="middle">to clipboard</text>
+<rect class="card" x="545.6" y="450" width="148" height="96" rx="16"/>
+<text class="title" x="619.6" y="483.0" text-anchor="middle">Disk</text>
+<text class="cap" x="619.6" y="506.0" text-anchor="middle">scan · folders</text>
+<text class="cap" x="619.6" y="526.0" text-anchor="middle">categories</text>
+<rect class="card" x="704.8" y="450" width="148" height="96" rx="16"/>
+<text class="title" x="778.8" y="483.0" text-anchor="middle">Clean</text>
+<text class="cap" x="778.8" y="506.0" text-anchor="middle">safe caches</text>
+<text class="cap" x="778.8" y="526.0" text-anchor="middle">only</text>
+<rect class="card" x="864.0" y="450" width="148" height="96" rx="16"/>
+<text class="title" x="938.0" y="483.0" text-anchor="middle">Keep Awake</text>
+<text class="cap" x="938.0" y="506.0" text-anchor="middle">timed</text>
+<text class="cap" x="938.0" y="526.0" text-anchor="middle">lid closed</text>
+<path class="line plain" d="M778.8 546V574"/>
+<rect class="path" x="68" y="574" width="784.8" height="80" rx="16"/>
+<text class="step" x="146.5" y="610" text-anchor="middle">Reviewed rules</text>
+<text class="small" x="146.5" y="632" text-anchor="middle">fixed list</text>
+<text class="step" x="303.4" y="610" text-anchor="middle">Plan</text>
+<text class="small" x="303.4" y="632" text-anchor="middle">expires in 15 min</text>
+<path class="chev" d="M222.0 608l5 5-5 5"/>
+<text class="step" x="460.4" y="610" text-anchor="middle">Recheck</text>
+<text class="small" x="460.4" y="632" text-anchor="middle">every item</text>
+<path class="chev" d="M378.9 608l5 5-5 5"/>
+<text class="step" x="617.4" y="610" text-anchor="middle">Delete</text>
+<text class="small" x="617.4" y="632" text-anchor="middle">one guarded path</text>
+<path class="chev" d="M535.9 608l5 5-5 5"/>
+<text class="step" x="774.3" y="610" text-anchor="middle">Receipt</text>
+<text class="small" x="774.3" y="632" text-anchor="middle">what was removed</text>
+<path class="chev" d="M692.8 608l5 5-5 5"/>
+<path class="line" d="M427 700V768" marker-end="url(#tip)"/>
+<rect class="bg" x="324.0" y="720" width="206" height="26" rx="13"/>
+<text class="cap" x="427" y="738" text-anchor="middle">reads and guarded actions</text>
+<path class="root-line" d="M938.0 546V768" marker-end="url(#rootTip)"/>
+<rect class="bg" x="884.0" y="720" width="108" height="26" rx="13"/>
+<text class="rootcap" x="938.0" y="738" text-anchor="middle">signed XPC</text>
+<rect class="group" x="24" y="774" width="802" height="146" rx="28"/>
+<text class="head" x="48" y="808" text-anchor="start">macOS</text>
+<rect class="card" x="48.0" y="824" width="181" height="74" rx="16"/>
+<text class="title" x="138.5" y="856.5" text-anchor="middle">Sensors</text>
+<text class="cap" x="138.5" y="879.5" text-anchor="middle">IOKit · SMC, read-only</text>
+<rect class="card" x="237.5" y="824" width="181" height="74" rx="16"/>
+<text class="title" x="328.0" y="856.5" text-anchor="middle">File system</text>
+<text class="cap" x="328.0" y="879.5" text-anchor="middle">never follows links</text>
+<rect class="card" x="427.0" y="824" width="181" height="74" rx="16"/>
+<text class="title" x="517.5" y="856.5" text-anchor="middle">Network</text>
+<text class="cap" x="517.5" y="879.5" text-anchor="middle">fixed targets</text>
+<rect class="card" x="616.5" y="824" width="181" height="74" rx="16"/>
+<text class="title" x="707.0" y="856.5" text-anchor="middle">Screen</text>
+<text class="cap" x="707.0" y="879.5" text-anchor="middle">Vision text</text>
+<rect class="rootbox" x="846" y="774" width="210" height="146" rx="28"/>
+<text class="title" x="951" y="826" text-anchor="middle">Lid helper</text>
+<text class="cap" x="951" y="852" text-anchor="middle">the only root process</text>
+<text class="cap" x="951" y="874" text-anchor="middle">lid-closed sleep only</text>
+</svg>

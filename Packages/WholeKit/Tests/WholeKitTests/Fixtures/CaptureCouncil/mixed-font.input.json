@@ -1,0 +1,133 @@
+{
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.042780744491086639,
+        0.93303571446848221,
+        0.43048129147046232,
+        0.01909722222222221
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.042780744491086639,
+            0.93303571446848221,
+            0.43048129147046232,
+            0.01909722222222221
+          ],
+          "text" : "Use the command line"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Use the command line"
+    },
+    {
+      "box" : [
+        0.042780746842620128,
+        0.87936046552254188,
+        0.82352941504352173,
+        0.029121677080790165
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.042780746842620128,
+            0.89680232565108242,
+            0.82352941504352173,
+            0.011679817286748717
+          ],
+          "text" : "The command line client connects to the running application and prints the result. This"
+        },
+        {
+          "box" : [
+            0.042780758614957892,
+            0.87936046518804278,
+            0.54545452518550219,
+            0.011627906844729474
+          ],
+          "text" : "paragraph establishes the normal body size for the page."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The command line client connects to the running application and prints the result. This paragraph establishes the normal body size for the page."
+    },
+    {
+      "box" : [
+        0.042780750995634803,
+        0.8501984128358393,
+        0.26470587743471752,
+        0.010266703272622801
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.042780750995634803,
+            0.8501984128358393,
+            0.26470587743471752,
+            0.010266703272622801
+          ],
+          "text" : "pip install whole-cli"
+        }
+      ],
+      "title" : false,
+      "transcript" : "pip install whole-cli"
+    },
+    {
+      "box" : [
+        0.042607672469228433,
+        0.80113120857141007,
+        0.88795868337970885,
+        0.031199572578309076
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.042686544383469298,
+            0.81722753277145765,
+            0.88787434895833328,
+            0.015103170796046173
+          ],
+          "text" : "The command uses the same point size as the body text. Its wider characters must not turn it"
+        },
+        {
+          "box" : [
+            0.042780746676969524,
+            0.80232558158267331,
+            0.14438503038937645,
+            0.010174418252612005
+          ],
+          "text" : "into a heading."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The command uses the same point size as the body text. Its wider characters must not turn it into a heading."
+    },
+    {
+      "box" : [
+        0.042780744491086639,
+        0.93303571446848221,
+        0.43048129147046232,
+        0.01909722222222221
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.042780744491086639,
+            0.93303571446848221,
+            0.43048129147046232,
+            0.01909722222222221
+          ],
+          "text" : "Use the command line"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Use the command line"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

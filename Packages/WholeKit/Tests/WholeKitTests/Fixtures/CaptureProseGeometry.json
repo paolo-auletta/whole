@@ -1,0 +1,259 @@
+[
+  {
+    "name": "two-column",
+    "paragraphs": [
+      {
+        "lines": [
+          {
+            "height": 0.02802718821026029,
+            "text": "Reading across columns",
+            "width": 0.46899464228381843,
+            "x": 0.04214370085359946,
+            "y": 0.926639072117069
+          }
+        ],
+        "structure": false,
+        "text": "Reading across columns",
+        "level": 1
+      },
+      {
+        "lines": [
+          {
+            "height": 0.010191722048653484,
+            "text": "A document can arrange ordinary prose in",
+            "width": 0.40106950873109304,
+            "x": 0.042780753519425625,
+            "y": 0.8968023257608757
+          },
+          {
+            "height": 0.01027247120463659,
+            "text": "two columns. Each paragraph still contains",
+            "width": 0.4090909217590611,
+            "x": 0.042780742189879095,
+            "y": 0.8793604652957594
+          },
+          {
+            "height": 0.01549153905066225,
+            "text": "complete sentences, and its wrapped lines",
+            "width": 0.4068294995451627,
+            "x": 0.04259194090039306,
+            "y": 0.8591832066894476
+          },
+          {
+            "height": 0.011674049354734817,
+            "text": "belong together when the text is copied.",
+            "width": 0.3877005241777255,
+            "x": 0.04278075384580361,
+            "y": 0.8444767442571095
+          }
+        ],
+        "structure": false,
+        "text": "A document can arrange ordinary prose in two columns. Each paragraph still contains complete sentences, and its wrapped lines belong together when the text is copied.",
+        "level": 0
+      },
+      {
+        "lines": [
+          {
+            "height": 0.01271442572275805,
+            "text": "The first column explains the capture",
+            "width": 0.3532397126498288,
+            "x": 0.04262681926812281,
+            "y": 0.8131287201374295
+          },
+          {
+            "height": 0.011627906844729474,
+            "text": "process. Vision reads the selected image on",
+            "width": 0.41978609267979455,
+            "x": 0.042780747476947725,
+            "y": 0.796511628118333
+          },
+          {
+            "height": 0.01316791252484395,
+            "text": "the device, then the converter keeps the",
+            "width": 0.38502673841502566,
+            "x": 0.04278074831563837,
+            "y": 0.7775297619430832
+          },
+          {
+            "height": 0.011685585218762506,
+            "text": "recognized words and restores the reading",
+            "width": 0.41176470752176086,
+            "x": 0.04010695093511562,
+            "y": 0.7616279070476373
+          },
+          {
+            "height": 0.0097301025239247,
+            "text": "order.",
+            "width": 0.05966408786164027,
+            "x": 0.0424711092359128,
+            "y": 0.746157402775792
+          }
+        ],
+        "structure": false,
+        "text": "The first column explains the capture process. Vision reads the selected image on the device, then the converter keeps the recognized words and restores the reading order.",
+        "level": 0
+      },
+      {
+        "lines": [
+          {
+            "height": 0.010260935813661609,
+            "text": "Short labels are different from these",
+            "width": 0.34491978475492296,
+            "x": 0.04278074914921842,
+            "y": 0.715029761690267
+          },
+          {
+            "height": 0.011668281422721027,
+            "text": "paragraphs. Several aligned labels may",
+            "width": 0.37433153962435783,
+            "x": 0.04278075409979146,
+            "y": 0.6961805557295185
+          },
+          {
+            "height": 0.011697120609737599,
+            "text": "describe rows of data, while long passages",
+            "width": 0.4090909217590611,
+            "x": 0.04278074211426857,
+            "y": 0.6787790698396343
+          },
+          {
+            "height": 0.014534883082859107,
+            "text": "supply context that belongs outside a table.",
+            "width": 0.42513369207512847,
+            "x": 0.03743315602125925,
+            "y": 0.6598837213946169
+          }
+        ],
+        "structure": false,
+        "text": "Short labels are different from these paragraphs. Several aligned labels may describe rows of data, while long passages supply context that belongs outside a table.",
+        "level": 0
+      },
+      {
+        "lines": [
+          {
+            "height": 0.011679817286748828,
+            "text": "The second column discusses the result.",
+            "width": 0.3903743378103596,
+            "x": 0.5160427775289008,
+            "y": 0.896802325652993
+          }
+        ],
+        "structure": false,
+        "text": "The second column discusses the result.",
+        "level": 0
+      },
+      {
+        "lines": [
+          {
+            "height": 0.013081395436847054,
+            "text": "Plain text keeps paragraph breaks, and",
+            "width": 0.3689839680989584,
+            "x": 0.5160427751760955,
+            "y": 0.8779069767049553
+          },
+          {
+            "height": 0.011691352677723699,
+            "text": "Markdown adds structure only when the",
+            "width": 0.38502673841502566,
+            "x": 0.5133689835960418,
+            "y": 0.8618551588884509
+          },
+          {
+            "height": 0.011674049354734928,
+            "text": "image provides enough evidence to support",
+            "width": 0.4224599063124288,
+            "x": 0.5133689771905278,
+            "y": 0.844476744255757
+          },
+          {
+            "height": 0.011627906844729474,
+            "text": "it.",
+            "width": 0.024064171150939173,
+            "x": 0.5106951869799162,
+            "y": 0.827034883869994
+          }
+        ],
+        "structure": false,
+        "text": "Plain text keeps paragraph breaks, and Markdown adds structure only when the image provides enough evidence to support it.",
+        "level": 0
+      },
+      {
+        "lines": [
+          {
+            "height": 0.012889825162433421,
+            "text": "Readers should be able to paste this article",
+            "width": 0.41205062517836755,
+            "x": 0.5158742020265358,
+            "y": 0.7957469173193601
+          },
+          {
+            "height": 0.011679817286748717,
+            "text": "without obtaining an accidental",
+            "width": 0.3021390453321203,
+            "x": 0.513368979853017,
+            "y": 0.7790178570723811
+          },
+          {
+            "height": 0.010232096626645037,
+            "text": "spreadsheet. The empty space between",
+            "width": 0.38502673841502566,
+            "x": 0.5133689835916181,
+            "y": 0.763081395530156
+          },
+          {
+            "height": 0.01027823913665038,
+            "text": "columns separates prose rather than",
+            "width": 0.35294116991295665,
+            "x": 0.5133689871995741,
+            "y": 0.74553571418341
+          },
+          {
+            "height": 0.010197489507614566,
+            "text": "defining table cells.",
+            "width": 0.18983956950984593,
+            "x": 0.5133689851521308,
+            "y": 0.7281746033476966
+          }
+        ],
+        "structure": false,
+        "text": "Readers should be able to paste this article without obtaining an accidental spreadsheet. The empty space between columns separates prose rather than defining table cells.",
+        "level": 0
+      },
+      {
+        "lines": [
+          {
+            "height": 0.011668281422720916,
+            "text": "Geometry is useful evidence, but alignment",
+            "width": 0.4144384932844606,
+            "x": 0.5160427852801664,
+            "y": 0.6961805557251519
+          },
+          {
+            "height": 0.010243632017620019,
+            "text": "alone is insufficient. Line counts and",
+            "width": 0.34759357051762274,
+            "x": 0.5133689900117264,
+            "y": 0.6802325583195602
+          },
+          {
+            "height": 0.013081395436846943,
+            "text": "sentence length help keep this ordinary",
+            "width": 0.38235295265232583,
+            "x": 0.508021384495167,
+            "y": 0.6598837208915025
+          },
+          {
+            "height": 0.010185954116639695,
+            "text": "two-column page in paragraphs.",
+            "width": 0.3181818156481877,
+            "x": 0.5106951882916744,
+            "y": 0.6453373015258773
+          }
+        ],
+        "structure": false,
+        "text": "Geometry is useful evidence, but alignment alone is insufficient. Line counts and sentence length help keep this ordinary two-column page in paragraphs.",
+        "level": 0
+      }
+    ]
+  }
+]

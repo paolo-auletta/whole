@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8>
+<style>
+body { font: 17px/1.35 -apple-system; margin: 24px; color: #111; background: white; }
+h1 { font-size: 28px; margin: 0 0 18px; }
+p, pre { margin: 0; } section { margin-bottom: 24px; }
+pre { font: inherit; } span { white-space: nowrap; }
+</style>
+
+<h1>Pipeline and choice options</h1>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" | tee report.txt</pre><p>then inspect the report.</p></section>
+<section><p>To generate the report from all events in the build first run</p><pre>echo this is "a test" | "Scripts/sort" -u</pre><p>then inspect the report.</p></section>
+<section><p><span>Choose summary | report.pdf for</span> each workflow.</p></section>
+<section><p><span>choose summary | detailed for</span> all "dev -u prod" jobs.</p></section>
+<script>
+for (const span of document.querySelectorAll('p > span:first-child')) {
+    span.parentElement.style.width = (span.getBoundingClientRect().width + 2) + 'px';
+}
+</script>

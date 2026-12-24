@@ -1,0 +1,231 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.030523248675807673,
+        0.8834688345946431,
+        0.6700581620379192,
+        0.048917529799721415
+      ],
+      "text" : "From the March issue of City News and Community Updates"
+    },
+    {
+      "box" : [
+        0.030523263383423788,
+        0.7777777776230916,
+        0.3197674262814406,
+        0.03529040379957715
+      ],
+      "text" : "The parks department will open its"
+    },
+    {
+      "box" : [
+        0.029069762868274347,
+        0.7289772728269702,
+        0.32703488977943984,
+        0.03525036898526279
+      ],
+      "text" : "new trail this summer after workers"
+    },
+    {
+      "box" : [
+        0.028972002012484042,
+        0.670027097389867,
+        0.3155641137099848,
+        0.04066541628404097
+      ],
+      "text" : "finish installing the final signs and"
+    },
+    {
+      "box" : [
+        0.0289361142434526,
+        0.620409690782454,
+        0.2634130152260385,
+        0.04061711484735653
+      ],
+      "text" : "check the route for hazards."
+    },
+    {
+      "box" : [
+        0.43895349196231853,
+        0.7777777776090493,
+        0.30377906241068026,
+        0.03529040379957715
+      ],
+      "text" : "The city council approved longer"
+    },
+    {
+      "box" : [
+        0.4333333331321839,
+        0.7209302323462077,
+        0.32500000000000007,
+        0.04668340466239229
+      ],
+      "text" : "opening hours at the public library"
+    },
+    {
+      "box" : [
+        0.4333333393252797,
+        0.6744186041029703,
+        0.3541666542611471,
+        0.038759691065007984
+      ],
+      "text" : "after residents asked for more time to"
+    },
+    {
+      "box" : [
+        0.43883282336627244,
+        0.6204558040256487,
+        0.2881063879989996,
+        0.040761275724931156
+      ],
+      "text" : "use its services each weekend."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.030523248675807673,
+        0.8834688345946431,
+        0.6700581620379192,
+        0.048917529799721415
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.030523248675807673,
+            0.8834688345946431,
+            0.6700581620379192,
+            0.048917529799721415
+          ],
+          "text" : "From the March issue of City News and Community Updates"
+        }
+      ],
+      "title" : false,
+      "transcript" : "From the March issue of City News and Community Updates"
+    },
+    {
+      "box" : [
+        0.028739999767813454,
+        0.6198946395998712,
+        0.32756025733017335,
+        0.19576911926269536
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.030523263383423788,
+            0.7777777776230916,
+            0.3197674262814406,
+            0.03529040379957715
+          ],
+          "text" : "The parks department will open its"
+        },
+        {
+          "box" : [
+            0.029069762868274347,
+            0.7289772728269702,
+            0.32703488977943984,
+            0.03525036898526279
+          ],
+          "text" : "new trail this summer after workers"
+        },
+        {
+          "box" : [
+            0.028972002012484042,
+            0.670027097389867,
+            0.3155641137099848,
+            0.04066541628404097
+          ],
+          "text" : "finish installing the final signs and"
+        },
+        {
+          "box" : [
+            0.0289361142434526,
+            0.620409690782454,
+            0.2634130152260385,
+            0.04061711484735653
+          ],
+          "text" : "check the route for hazards."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The parks department will open its new trail this summer after workers finish installing the final signs and check the route for hazards."
+    },
+    {
+      "box" : [
+        0.433130636241832,
+        0.6201627033796364,
+        0.35456187550614526,
+        0.19439959092573678
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.43895349196231853,
+            0.7777777776090493,
+            0.30377906241068026,
+            0.03529040379957715
+          ],
+          "text" : "The city council approved longer"
+        },
+        {
+          "box" : [
+            0.4333333331321839,
+            0.7209302323462077,
+            0.32500000000000007,
+            0.04668340466239229
+          ],
+          "text" : "opening hours at the public library"
+        },
+        {
+          "box" : [
+            0.4333333393252797,
+            0.6744186041029703,
+            0.3541666542611471,
+            0.038759691065007984
+          ],
+          "text" : "after residents asked for more time to"
+        },
+        {
+          "box" : [
+            0.43883282336627244,
+            0.6204558040256487,
+            0.2881063879989996,
+            0.040761275724931156
+          ],
+          "text" : "use its services each weekend."
+        }
+      ],
+      "title" : false,
+      "transcript" : "The city council approved longer opening hours at the public library after residents asked for more time to use its services each weekend."
+    },
+    {
+      "box" : [
+        0.030523248675807673,
+        0.8834688345946431,
+        0.6700581620379192,
+        0.048917529799721415
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.030523248675807673,
+            0.8834688345946431,
+            0.6700581620379192,
+            0.048917529799721415
+          ],
+          "text" : "From the March issue of City News and Community Updates"
+        }
+      ],
+      "title" : true,
+      "transcript" : "From the March issue of City News and Community Updates"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

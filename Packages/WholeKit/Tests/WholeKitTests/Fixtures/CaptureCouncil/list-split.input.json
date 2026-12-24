@@ -1,0 +1,144 @@
+{
+  "lists": [
+    {
+      "box": [0.05521526172830625, 0.6795875202240033, 0.28784644232855905, 0.14797088160659333],
+      "items": [
+        {
+          "box": [0.05668604748555077, 0.7812121213881877, 0.2863372100260895, 0.04606060600420003],
+          "depth": 0,
+          "kind": "unordered",
+          "line": {
+            "box": [0.05668604748555077, 0.8081818183014786, 0.24418604532877602, 0.01909090909090916],
+            "text": "• Install the command-line"
+          },
+          "marker": "• ",
+          "text": "Install the command-line tools trom the developer site.",
+          "transcript": "• Install the command-line tools trom the developer site."
+        },
+        {
+          "box": [0.05660671969760055, 0.7178787881212645, 0.28069719102647567, 0.047520776334339376],
+          "depth": 0,
+          "kind": "unordered",
+          "line": {
+            "box": [0.05660671969760055, 0.7431954277516504, 0.28069719102647567, 0.022204136703953492],
+            "text": "• Enable server-side rendering"
+          },
+          "marker": "• ",
+          "text": "Enable server-side rendering in the advanced options.",
+          "transcript": "• Enable server-side rendering in the advanced options."
+        },
+        {
+          "box": [0.05523255983165898, 0.6798732173906206, 0.23255813598632807, 0.02073284264766806],
+          "depth": 0,
+          "kind": "unordered",
+          "line": {
+            "box": [0.05523255983165898, 0.6798732173906206, 0.23255813598632807, 0.02073284264766806],
+            "text": "• Restart the application."
+          },
+          "marker": "• ",
+          "text": "Restart the application.",
+          "transcript": "• Restart the application."
+        }
+      ]
+    }
+  ],
+  "paragraphs": [
+    {
+      "box": [0.03769237437781764, 0.9084235826323598, 0.42752007378472223, 0.0426877478397254],
+      "lines": [
+        {
+          "box": [0.03769237437781764, 0.9084235826323598, 0.42752007378472223, 0.0426877478397254],
+          "text": "Prepare the application"
+        }
+      ],
+      "title": false,
+      "transcript": "Prepare the application"
+    },
+    {
+      "box": [0.03633720607891222, 0.852614897020761, 0.6090116373697916, 0.02223358732281311],
+      "lines": [
+        {
+          "box": [0.03633720607891222, 0.852614897020761, 0.6090116373697916, 0.02223358732281311],
+          "text": "Check the following requirements before installing the latest release."
+        }
+      ],
+      "title": false,
+      "transcript": "Check the following requirements before installing the latest release."
+    },
+    {
+      "box": [0.05668604627029689, 0.7812121213599847, 0.2863372124565972, 0.046060606060606024],
+      "lines": [
+        {
+          "box": [0.05668604748555077, 0.8081818183014786, 0.24418604532877602, 0.01909090909090916],
+          "text": "• Install the command-line"
+        },
+        {
+          "box": [0.0755813934979684, 0.7812121213881877, 0.26744186401367187, 0.019104835625850747],
+          "text": "tools trom the developer site."
+        }
+      ],
+      "title": false,
+      "transcript": "• Install the command-line tools trom the developer site."
+    },
+    {
+      "box": [0.056539301281259405, 0.7170951250891859, 0.28076670328776043, 0.048304591323390045],
+      "lines": [
+        {
+          "box": [0.05660671969760055, 0.7431954277516504, 0.28069719102647567, 0.022204136703953492],
+          "text": "• Enable server-side rendering"
+        },
+        {
+          "box": [0.07412790925456256, 0.7178787881212645, 0.22674418131510418, 0.02063151272860453],
+          "text": "in the advanced options."
+        }
+      ],
+      "title": false,
+      "transcript": "• Enable server-side rendering in the advanced options."
+    },
+    {
+      "box": [0.05523255983165898, 0.6798732173906206, 0.23255813598632807, 0.02073284264766806],
+      "lines": [
+        {
+          "box": [0.05523255983165898, 0.6798732173906206, 0.23255813598632807, 0.02073284264766806],
+          "text": "• Restart the application."
+        }
+      ],
+      "title": false,
+      "transcript": "• Restart the application."
+    },
+    {
+      "box": [0.03599559653827604, 0.6271093289562328, 0.14614752875434028, 0.026854042284416346],
+      "lines": [
+        {
+          "box": [0.03599559653827604, 0.6271093289562328, 0.14614752875434028, 0.026854042284416346],
+          "text": "Finish setup"
+        }
+      ],
+      "title": false,
+      "transcript": "Finish setup"
+    },
+    {
+      "box": [0.03633722184600357, 0.5878787878539098, 0.5843023003472222, 0.0206790565721916],
+      "lines": [
+        {
+          "box": [0.03633722184600357, 0.5878787878539098, 0.5843023003472222, 0.0206790565721916],
+          "text": "Keep this page open while you set up the rest of the environment."
+        }
+      ],
+      "title": false,
+      "transcript": "Keep this page open while you set up the rest of the environment."
+    },
+    {
+      "box": [0.03769237437781764, 0.9084235826323598, 0.42752007378472223, 0.0426877478397254],
+      "lines": [
+        {
+          "box": [0.03769237437781764, 0.9084235826323598, 0.42752007378472223, 0.0426877478397254],
+          "text": "Prepare the application"
+        }
+      ],
+      "title": true,
+      "transcript": "Prepare the application"
+    }
+  ],
+  "tables": []
+}

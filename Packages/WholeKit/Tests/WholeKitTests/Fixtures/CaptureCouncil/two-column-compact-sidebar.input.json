@@ -1,0 +1,267 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.03478619691305205,
+        0.8422670870642281,
+        0.5554454985119047,
+        0.057094834645589176
+      ],
+      "text" : "Configure your environment"
+    },
+    {
+      "box" : [
+        0.03337279069593075,
+        0.7625170158904607,
+        0.6062179928734188,
+        0.033344039916992196
+      ],
+      "text" : "Choose a workspace for deployment. Teams usually start with a"
+    },
+    {
+      "box" : [
+        0.03337347909722662,
+        0.728650734837871,
+        0.5626078287760417,
+        0.0325438372294109
+      ],
+      "text" : "development configuration and customize each workspace"
+    },
+    {
+      "box" : [
+        0.03323982955885796,
+        0.6936610536464616,
+        0.10648545764741443,
+        0.0313770802815756
+      ],
+      "text" : "separately."
+    },
+    {
+      "box" : [
+        0.03488371662505479,
+        0.6056910566116634,
+        0.318313961937314,
+        0.04268292744954427
+      ],
+      "text" : "Verify the connection"
+    },
+    {
+      "box" : [
+        0.03343022908690807,
+        0.5304166667497888,
+        0.5421511695498512,
+        0.03259146372477206
+      ],
+      "text" : "Confirm the status page before continuing. Contact your"
+    },
+    {
+      "box" : [
+        0.0334302295261107,
+        0.4979166671754802,
+        0.4665697733561199,
+        0.028506097793579155
+      ],
+      "text" : "administrator if the workspace is still unavailable."
+    },
+    {
+      "box" : [
+        0.7076806815155456,
+        0.7668599810616775,
+        0.12245564233689077,
+        0.02802819252014166
+      ],
+      "text" : "On this page"
+    },
+    {
+      "box" : [
+        0.7076910398610627,
+        0.7024354147402182,
+        0.16743774414062507,
+        0.029756689071655296
+      ],
+      "text" : "Verify connection"
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.03478619691305205,
+        0.8422670870642281,
+        0.5554454985119047,
+        0.057094834645589176
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.03478619691305205,
+            0.8422670870642281,
+            0.5554454985119047,
+            0.057094834645589176
+          ],
+          "text" : "Configure your environment"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Configure your environment"
+    },
+    {
+      "box" : [
+        0.03289301985387811,
+        0.693658595410465,
+        0.607136735462007,
+        0.10778937021891277
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.03337279069593075,
+            0.7625170158904607,
+            0.6062179928734188,
+            0.033344039916992196
+          ],
+          "text" : "Choose a workspace for deployment. Teams usually start with a"
+        },
+        {
+          "box" : [
+            0.03337347909722662,
+            0.728650734837871,
+            0.5626078287760417,
+            0.0325438372294109
+          ],
+          "text" : "development configuration and customize each workspace"
+        },
+        {
+          "box" : [
+            0.03323982955885796,
+            0.6936610536464616,
+            0.10648545764741443,
+            0.0313770802815756
+          ],
+          "text" : "separately."
+        }
+      ],
+      "title" : false,
+      "transcript" : "Choose a workspace for deployment. Teams usually start with a development configuration and customize each workspace separately."
+    },
+    {
+      "box" : [
+        0.03488371662505479,
+        0.6056910566116634,
+        0.318313961937314,
+        0.04268292744954427
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.03488371662505479,
+            0.6056910566116634,
+            0.318313961937314,
+            0.04268292744954427
+          ],
+          "text" : "Verify the connection"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Verify the connection"
+    },
+    {
+      "box" : [
+        0.03343022908690807,
+        0.4979166669626345,
+        0.5421511695498512,
+        0.06509146372477215
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.03343022908690807,
+            0.5304166667497888,
+            0.5421511695498512,
+            0.03259146372477206
+          ],
+          "text" : "Confirm the status page before continuing. Contact your"
+        },
+        {
+          "box" : [
+            0.0334302295261107,
+            0.4979166671754802,
+            0.4665697733561199,
+            0.028506097793579155
+          ],
+          "text" : "administrator if the workspace is still unavailable."
+        }
+      ],
+      "title" : false,
+      "transcript" : "Confirm the status page before continuing. Contact your administrator if the workspace is still unavailable."
+    },
+    {
+      "box" : [
+        0.7076806815155456,
+        0.7668599810616775,
+        0.12245564233689077,
+        0.02802819252014166
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.7076806815155456,
+            0.7668599810616775,
+            0.12245564233689077,
+            0.02802819252014166
+          ],
+          "text" : "On this page"
+        }
+      ],
+      "title" : false,
+      "transcript" : "On this page"
+    },
+    {
+      "box" : [
+        0.7076910398610627,
+        0.7024354147402182,
+        0.16743774414062507,
+        0.029756689071655296
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.7076910398610627,
+            0.7024354147402182,
+            0.16743774414062507,
+            0.029756689071655296
+          ],
+          "text" : "Verify connection"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Verify connection"
+    },
+    {
+      "box" : [
+        0.03478619691305205,
+        0.8422670870642281,
+        0.5554454985119047,
+        0.057094834645589176
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.03478619691305205,
+            0.8422670870642281,
+            0.5554454985119047,
+            0.057094834645589176
+          ],
+          "text" : "Configure your environment"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Configure your environment"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

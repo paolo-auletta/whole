@@ -1,0 +1,362 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.02866051519490765,
+        0.8923490757736596,
+        0.22465571448916483,
+        0.056765263875325545
+      ],
+      "text" : "Compatibility"
+    },
+    {
+      "box" : [
+        0.02899893910156264,
+        0.8231710217972393,
+        0.5568357921781995,
+        0.03629731655120849
+      ],
+      "text" : "If the application version is < 4.2, install the legacy client after"
+    },
+    {
+      "box" : [
+        0.029026512871784926,
+        0.7885871670325657,
+        0.5727614993140812,
+        0.030832564036051502
+      ],
+      "text" : "confirming the installation is complete and check the output for"
+    },
+    {
+      "box" : [
+        0.027616279837298544,
+        0.7520325206727553,
+        0.09883720761253721,
+        0.022550812562306732
+      ],
+      "text" : "any errors."
+    },
+    {
+      "box" : [
+        0.029069763550645264,
+        0.6910569108066584,
+        0.5552325657435826,
+        0.030609755516052273
+      ],
+      "text" : "If the available disk space is > 1.5 GB, download the complete"
+    },
+    {
+      "box" : [
+        0.029069766943862603,
+        0.6565040649278345,
+        0.5755813961937314,
+        0.02642276446024583
+      ],
+      "text" : "development package for your operating system before running"
+    },
+    {
+      "box" : [
+        0.02733522072285718,
+        0.6199187479554885,
+        0.11252732958112444,
+        0.026280244191487667
+      ],
+      "text" : "the installer."
+    },
+    {
+      "box" : [
+        0.04360465319409328,
+        0.546666666361808,
+        0.5595930190313431,
+        0.03260162671407063
+      ],
+      "text" : "• If a release is < 3.8, choose the legacy mode and follow the"
+    },
+    {
+      "box" : [
+        0.06680092307559582,
+        0.5132657645697842,
+        0.5364734104701451,
+        0.030102920532226518
+      ],
+      "text" : "instructions in the section below for compatibility changes."
+    },
+    {
+      "box" : [
+        0.04349604790069037,
+        0.46035394830425036,
+        0.548228527250744,
+        0.03943504333496095
+      ],
+      "text" : "• When the menu shows Development | Production, choose"
+    },
+    {
+      "box" : [
+        0.06976745220829655,
+        0.42666666636971073,
+        0.482558114188058,
+        0.028750000000000053
+      ],
+      "text" : "Development for local testing and Production only for"
+    },
+    {
+      "box" : [
+        0.0695580953086958,
+        0.387981400997392,
+        0.11378774188813709,
+        0.02673556327819826
+      ],
+      "text" : "deployment."
+    }
+  ],
+  "lists" : [
+    {
+      "box" : [
+        0.043249866953139954,
+        0.38565895833689734,
+        0.5601068405877977,
+        0.19563713709513342
+      ],
+      "items" : [
+        {
+          "box" : [
+            0.04360465319409328,
+            0.5132657645697842,
+            0.5596696803516477,
+            0.06600252850609445
+          ],
+          "depth" : 0,
+          "kind" : "unordered",
+          "line" : {
+            "box" : [
+              0.04360465319409328,
+              0.546666666361808,
+              0.5595930190313431,
+              0.03260162671407063
+            ],
+            "text" : "• If a release is < 3.8, choose the legacy mode and follow the"
+          },
+          "marker" : "• ",
+          "text" : "If a release is < 3.8, choose the legacy mode and follow the instructions in the section below for compatibility changes.",
+          "transcript" : "• If a release is < 3.8, choose the legacy mode and follow the instructions in the section below for compatibility changes."
+        },
+        {
+          "box" : [
+            0.04349604790069037,
+            0.387981400997392,
+            0.548228527250744,
+            0.11180759064181933
+          ],
+          "depth" : 0,
+          "kind" : "unordered",
+          "line" : {
+            "box" : [
+              0.04349604790069037,
+              0.46035394830425036,
+              0.548228527250744,
+              0.03943504333496095
+            ],
+            "text" : "• When the menu shows Development | Production, choose"
+          },
+          "marker" : "• ",
+          "text" : "When the menu shows Development | Production, choose Development for local testing and Production only for deployment.",
+          "transcript" : "• When the menu shows Development | Production, choose Development for local testing and Production only for deployment."
+        }
+      ]
+    }
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.02866051519490765,
+        0.8923490757736596,
+        0.22465571448916483,
+        0.056765263875325545
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02866051519490765,
+            0.8923490757736596,
+            0.22465571448916483,
+            0.056765263875325545
+          ],
+          "text" : "Compatibility"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Compatibility"
+    },
+    {
+      "box" : [
+        0.027569274553308702,
+        0.7519473920832423,
+        0.5742471059163411,
+        0.10753476460774747
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02899893910156264,
+            0.8231710217972393,
+            0.5568357921781995,
+            0.03629731655120849
+          ],
+          "text" : "If the application version is < 4.2, install the legacy client after"
+        },
+        {
+          "box" : [
+            0.029026512871784926,
+            0.7885871670325657,
+            0.5727614993140812,
+            0.030832564036051502
+          ],
+          "text" : "confirming the installation is complete and check the output for"
+        },
+        {
+          "box" : [
+            0.027616279837298544,
+            0.7520325206727553,
+            0.09883720761253721,
+            0.022550812562306732
+          ],
+          "text" : "any errors."
+        }
+      ],
+      "title" : false,
+      "transcript" : "If the application version is < 4.2, install the legacy client after confirming the installation is complete and check the output for any errors."
+    },
+    {
+      "box" : [
+        0.02733480376153907,
+        0.6190315726925819,
+        0.5773797716413226,
+        0.10369793891906731
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.029069763550645264,
+            0.6910569108066584,
+            0.5552325657435826,
+            0.030609755516052273
+          ],
+          "text" : "If the available disk space is > 1.5 GB, download the complete"
+        },
+        {
+          "box" : [
+            0.029069766943862603,
+            0.6565040649278345,
+            0.5755813961937314,
+            0.02642276446024583
+          ],
+          "text" : "development package for your operating system before running"
+        },
+        {
+          "box" : [
+            0.02733522072285718,
+            0.6199187479554885,
+            0.11252732958112444,
+            0.026280244191487667
+          ],
+          "text" : "the installer."
+        }
+      ],
+      "title" : false,
+      "transcript" : "If the available disk space is > 1.5 GB, download the complete development package for your operating system before running the installer."
+    },
+    {
+      "box" : [
+        0.043510123398051395,
+        0.5132656504455528,
+        0.5598214285714286,
+        0.06761275609334305
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.04360465319409328,
+            0.546666666361808,
+            0.5595930190313431,
+            0.03260162671407063
+          ],
+          "text" : "• If a release is < 3.8, choose the legacy mode and follow the"
+        },
+        {
+          "box" : [
+            0.06680092307559582,
+            0.5132657645697842,
+            0.5364734104701451,
+            0.030102920532226518
+          ],
+          "text" : "instructions in the section below for compatibility changes."
+        }
+      ],
+      "title" : false,
+      "transcript" : "• If a release is < 3.8, choose the legacy mode and follow the instructions in the section below for compatibility changes."
+    },
+    {
+      "box" : [
+        0.04331890970837731,
+        0.3857006770253609,
+        0.5484163556780134,
+        0.11408894220987953
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.04349604790069037,
+            0.46035394830425036,
+            0.548228527250744,
+            0.03943504333496095
+          ],
+          "text" : "• When the menu shows Development | Production, choose"
+        },
+        {
+          "box" : [
+            0.06976745220829655,
+            0.42666666636971073,
+            0.482558114188058,
+            0.028750000000000053
+          ],
+          "text" : "Development for local testing and Production only for"
+        },
+        {
+          "box" : [
+            0.0695580953086958,
+            0.387981400997392,
+            0.11378774188813709,
+            0.02673556327819826
+          ],
+          "text" : "deployment."
+        }
+      ],
+      "title" : false,
+      "transcript" : "• When the menu shows Development | Production, choose Development for local testing and Production only for deployment."
+    },
+    {
+      "box" : [
+        0.02866051519490765,
+        0.8923490757736596,
+        0.22465571448916483,
+        0.056765263875325545
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02866051519490765,
+            0.8923490757736596,
+            0.22465571448916483,
+            0.056765263875325545
+          ],
+          "text" : "Compatibility"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Compatibility"
+    }
+  ],
+  "tables" : [
+
+  ]
+}

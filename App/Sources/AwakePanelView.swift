@@ -1,0 +1,676 @@
+import AppKit
+import SwiftUI
+import WholeKit
+
+/// The popover's Awake section (docs/design/README.md, "Keep awake"), under `PopoverView`'s header: Keep awake's gauge
+/// in the gauges' row, its lengths and its action beside it, and under the shared divider, whether it also keeps the
+/// Mac awake with the lid closed. The header, the divider under the first row and the footer are `PopoverView`'s.
+///
+/// - **The gauge** (`AwakeGauge`) is the time left: its ring empties as the time runs out, the number in the middle
+///   is the time left, rounded up. Until stopped, the ring is full with `∞`; off, it's unlit with a resting cup. A
+///   display while running; clickable to start while off.
+/// - **The lengths** (`ChoiceGrid`): 15 min, 30 min, 1 h, 2 h, until stopped and a custom length. While Keep awake
+///   runs, three pills add 15 minutes, 30 minutes or an hour without restarting its assertions or its lid hold.
+/// - **The action line:** on the left, when it ends (`Until 15:45`), since when it runs until stopped, or that the
+///   Mac sleeps as usual; on the right **Start ↩** or **Stop ⌘ .**, a footer's shortcut button (no capsule).
+/// - **The lid row** (`SwitchRow`): the switch is remembered, and while Keep awake runs it holds or lets go at once.
+///   Its line says what it does now, and when the helper needs allowing, opens System Settings.
+///
+/// It reads nothing on its own and adds nothing to the sampling clock: the time left redraws only when its text or a
+/// tick changes (`AwakeSchedule`), and only while the section shows.
+struct AwakePanelView: View {
+    let awake: AwakeModel
+    var onResize: (CGSize) -> Void = { _ in }
+    /// The first row's height, where `PopoverView` draws the divider under it.
+    var onFirstRow: (CGFloat) -> Void = { _ in }
+
+    static let start = KeyboardShortcut(.return, modifiers: [])
+    static let stop = KeyboardShortcut(".", modifiers: .command)
+
+    @State private var customEditing = false
+
+    var body: some View {
+        let snapshot = awake.snapshot
+        VStack(spacing: 0) {
+            hero(snapshot)
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { onFirstRow($0) }
+            // `PopoverView` draws this divider for every section, so it stays through a switch: it keeps its place.
+            Divider().hidden()
+            lidRow(snapshot)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: PanelGrid.width)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+            onResize(CGSize(width: PanelGrid.width, height: height))
+        }
+        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+        // Back from System Settings with the helper allowed: the lid is held without another click.
+        .onAppear { awake.retryLid() }
+    }
+
+    // MARK: The first row
+
+    /// The gauge in the CPU gauge's place and size, the lengths and the action in the room the other two cards take.
+    /// The right column fills exactly the gauge card's height: its choices lead, and the action sits at its bottom,
+    /// aligned as Network's test line is. Switching between two rows, one row or the custom editor never resizes it.
+    private func hero(_ snapshot: KeepAwakeCoordinator.Snapshot) -> some View {
+        HStack(spacing: PanelGrid.cardGap) {
+            AwakeGauge(session: snapshot.session, start: snapshot.isOn ? nil : { awake.start() })
+                .frame(width: PanelGrid.cardWidth)
+            VStack(alignment: .leading, spacing: 0) {
+                choices(snapshot)
+                Spacer(minLength: PanelGrid.actionGap)
+                actionLine(snapshot)
+            }
+            // The lengths, the custom picker and the Start/Stop keycaps between the content edges (`PanelGrid`), as the
+            // Network's figures and the footer are.
+            .padding(.horizontal, PanelGrid.surfacePadding)
+            .padding(.top, GaugeView.topPadding)
+            // Aligns the action line's text baseline with the gauge's Off/On label below the ring.
+            .padding(.bottom, GaugeView.bottomPadding - WholeMetrics.lineGap)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(PanelGrid.surface)
+    }
+
+    @ViewBuilder private func choices(_ snapshot: KeepAwakeCoordinator.Snapshot) -> some View {
+        ZStack(alignment: .topLeading) {
+            if customEditing, !snapshot.isOn {
+                AwakeCustomDuration(duration: awake.duration) {
+                    awake.select($0)
+                } cancel: {
+                    customEditing = false
+                }
+                .transition(.opacity)
+            } else if snapshot.isOn {
+                runningChoices(snapshot)
+                    .transition(.opacity)
+            } else {
+                ChoiceGrid(
+                    items: presetItems, columns: 3,
+                    selection: presetSelection, label: "Keep awake for",
+                    onSelect: { choice in
+                        switch choice {
+                        case .preset(let duration): awake.select(duration)
+                        case .custom:
+                            customEditing = true
+                            // The editor's initial values are already the chosen length, even without a scroll or click.
+                            awake.select(Self.customInitial(from: awake.duration))
+                        }
+                    },
+                    onDoubleSelect: { choice in
+                        if case .preset(let duration) = choice {
+                            awake.select(duration)
+                            awake.start()
+                        }
+                    }
+                )
+                .transition(.opacity)
+            }
+        }
+        .wholeAnimation(WholeMotion.swap, value: customEditing)
+        .wholeAnimation(WholeMotion.swap, value: snapshot.isOn)
+        .onChange(of: snapshot.isOn) { _, isOn in if isOn { customEditing = false } }
+    }
+
+    /// While Keep awake runs: timed sessions offer a titled row of add-time pills centered in the two-row slot;
+    /// indefinite sessions show a calm status note instead of disabled pills over empty space.
+    @ViewBuilder private func runningChoices(_ snapshot: KeepAwakeCoordinator.Snapshot) -> some View {
+        if snapshot.session?.endsAt != nil {
+            VStack(alignment: .leading, spacing: WholeMetrics.chartGap) {
+                Text("Add time")
+                    .font(WholeType.label)
+                    .foregroundStyle(.secondary)
+                ChoiceGrid(
+                    items: awake.presets[.extend].compactMap { choice -> ChoiceGrid<Int>.Item? in
+                        guard case .preset(.minutes(let minutes)) = choice else { return nil }
+                        return .init(value: minutes, title: "+\(choice.title)")
+                    },
+                    columns: 3, selection: nil, label: "Add time", onSelect: { awake.extend(by: $0) }
+                )
+            }
+
+        } else {
+            VStack(alignment: .leading, spacing: WholeMetrics.lineGap) {
+                Text("Awake until stopped")
+                    .font(WholeType.label)
+                    .foregroundStyle(.primary)
+                Text(
+                    awake.activeLidClosed && snapshot.lid == .holding
+                        ? "Lid hold on. Display idle sleep blocked." : "Mac stays awake with no timer."
+                )
+                .font(WholeType.caption)
+                .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var presetSelection: AwakePresets.Choice {
+        let choice = AwakePresets.Choice.preset(awake.duration)
+        return awake.presets[.start].contains(choice) ? choice : .custom
+    }
+
+    private var presetItems: [ChoiceGrid<AwakePresets.Choice>.Item] {
+        awake.presets[.start].map { choice in
+            let label: AwakePresets.Choice =
+                choice == .custom && presetSelection == .custom
+                ? .preset(awake.duration) : choice
+            return .init(value: choice, title: label.title, symbol: choice == .preset(.indefinitely) ? "infinity" : nil)
+        }
+    }
+
+    private static func customInitial(from duration: AwakeDuration) -> AwakeDuration {
+        guard case .minutes(let minutes) = duration else { return .minutes(60) }
+        return .minutes(min(max(minutes, 1), AwakeDuration.maximum))
+    }
+
+    /// When it ends or since when it runs, or that the Mac sleeps as usual, Rounded and secondary; then Start or Stop.
+    private func actionLine(_ snapshot: KeepAwakeCoordinator.Snapshot) -> some View {
+        HStack(spacing: WholeMetrics.boxGap) {
+            Text(actionStatus(snapshot))
+                .font(WholeType.label)
+                .monospacedDigit()
+                .foregroundStyle(snapshot.failed ? AnyShapeStyle(WholeColors.errorText) : AnyShapeStyle(.secondary))
+                .lineLimit(1)
+                .contentTransition(.opacity)
+                .wholeAnimation(WholeMotion.swap, value: actionStatus(snapshot))
+            Spacer(minLength: 0)
+            Group {
+                if snapshot.isOn {
+                    ShortcutButton("Stop", shortcut: Self.stop) { awake.stop() }
+                } else {
+                    ShortcutButton("Start", shortcut: Self.start) { awake.start() }
+                }
+            }
+            .fixedSize()
+        }
+        // The keycaps' height, whichever button shows, so the row doesn't move between them.
+        .frame(minHeight: Keycap.size)
+    }
+
+    private func actionStatus(_ snapshot: KeepAwakeCoordinator.Snapshot) -> String {
+        if snapshot.failed { return "Couldn’t start" }
+        guard snapshot.isOn else { return "Sleeps as usual" }
+        if awake.activeLidClosed && snapshot.lid == .holding { return "Lid stay-awake on" }
+        return snapshot.session?.endsAt == nil ? "No timer" : "Keeping awake"
+    }
+
+    // MARK: The lid
+
+    private func lidRow(_ snapshot: KeepAwakeCoordinator.Snapshot) -> some View {
+        SwitchRow(
+            symbol: "laptopcomputer", title: "Stay awake with the lid closed",
+            isOn: Binding(get: { awake.activeLidClosed }, set: { awake.setLidClosed($0) })
+        ) {
+            lidDetail(snapshot)
+        }
+    }
+
+    @ViewBuilder private func lidDetail(_ snapshot: KeepAwakeCoordinator.Snapshot) -> some View {
+        let lidClosed = awake.activeLidClosed
+        if lidClosed && snapshot.isOn && snapshot.lid == .needsApproval {
+            // The sentence, then its action on a line of its own, lined up with it (the inline button's padding drawn
+            // outside the text's edge), so neither wraps around the other.
+            VStack(alignment: .leading, spacing: WholeMetrics.lineGap) {
+                Text("Allow \(AppIdentity.name) in Login Items.")
+                    .foregroundStyle(WholeColors.warningText)
+                Button("Open Settings…") { awake.openLoginItems() }
+                    .buttonStyle(.inline)
+                    .padding(.horizontal, -InlineButtonStyle.padding.width)
+                    .padding(.vertical, -InlineButtonStyle.padding.height)
+            }
+        } else {
+            Text(AwakePresentation.lidLine(lidClosed: lidClosed, snapshot: snapshot))
+                .foregroundStyle(Self.lidInk(snapshot))
+                .lineLimit(1)
+                .contentTransition(.opacity)
+                .wholeAnimation(WholeMotion.swap, value: Self.lidLine(lidClosed: lidClosed, snapshot: snapshot))
+        }
+    }
+
+    private static func lidInk(_ snapshot: KeepAwakeCoordinator.Snapshot) -> AnyShapeStyle {
+        switch snapshot.lid {
+        case .unavailable: AnyShapeStyle(WholeColors.errorText)
+        case .lowBattery: AnyShapeStyle(WholeColors.warningText)
+        default: AnyShapeStyle(.secondary)
+        }
+    }
+
+    /// What the lid does now, in one short sentence (`AwakePresentation`, tested in WholeKit).
+    static func lidLine(lidClosed: Bool, snapshot: KeepAwakeCoordinator.Snapshot) -> String {
+        guard lidClosed else { return "Closing the lid sleeps the Mac." }
+        guard snapshot.isOn else { return "Closing the lid sleeps the Mac until started." }
+        switch snapshot.lid {
+        case .holding: return "Lid hold on. Display idle sleep blocked."
+        case .lowBattery: return "Battery at or below \(PowerSource.lowBatteryPercent)%: lid sleeps Mac."
+        case .unavailable: return "\(AppIdentity.name)’s helper couldn’t be reached."
+        case .needsApproval: return "Allow \(AppIdentity.name) in Login Items."
+        case .starting, .off: return "Starting…"
+        }
+    }
+}
+
+/// Keep awake's gauge: the CPU gauge's ring (`GaugeTicks`), sizes and paddings, in the awake ramp (one gold,
+/// brightening along the arc: `WholeColors.awake(at:)`). Timed, it's lit to the share of the length left and
+/// empties as it runs out; inside, the time left in the value style (`1:24`, `42`, `40`: rounded up, never 0) with its
+/// unit (`h`, `min`, `s`) in the arc's open bottom, where the CPU's temperature goes, and under the ring `On`. Until
+/// stopped, every tick is lit, `∞` inside and `On` under it. Off, the ring is unlit with a resting cup, `Off` under
+/// it. A display while running; clickable to start while off.
+///
+/// Starting, the ring sweeps on in gold behind a soft edge while the cup blurs into the time; stopping or ending, it
+/// winds back and the cup returns (`SweepTicks`, `WholeMotion.melt`).
+///
+/// It redraws only when what it shows changes (`AwakeSchedule`): when the number's text or the lit count would, so once
+/// a minute or less, then every second in the last minute. Nothing while it's off or until stopped.
+struct AwakeGauge: View {
+    let session: KeepAwakeCoordinator.Session?
+    var start: (() -> Void)? = nil
+    @Environment(\.wholeTheme) private var theme
+    @State private var hovered = false
+
+    var body: some View {
+        // One button and one timeline, running or not, so a start and a stop move what's there instead of replacing it.
+        TimelineView(AwakeSchedule(startedAt: session?.startedAt, endsAt: session?.endsAt)) { context in
+            let now = session.map { max($0.startedAt, context.date) } ?? context.date
+            let reading = AwakeReading(session: session, now: now)
+            Button {
+                start?()
+            } label: {
+                gauge(reading)
+                    .modifier(ChartGaugeHighlight(hovered: canStart))
+                    .contentShape(theme.shape(.card)).focusRing(theme.shape(.card))
+            }
+            .buttonStyle(.still)
+            .disabled(start == nil)
+            .pointerOver { hovered = $0 }
+            .accessibilityRemoveTraits(start == nil ? .isButton : [])
+            .accessibilityLabel(start == nil ? "Keep awake" : "Start Keep Awake")
+            .accessibilityValue(reading.spoken)
+        }
+    }
+
+    /// Under the pointer while a click would start it.
+    private var canStart: Bool { hovered && start != nil }
+
+    private func gauge(_ reading: AwakeReading) -> some View {
+        return VStack(spacing: GaugeView.titleGap) {
+            dial(reading)
+            let subtitle =
+                session?.span ?? reading.title
+            Text(subtitle)
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.85)
+                .font(WholeType.label)
+                .foregroundStyle(.secondary)
+                .contentTransition(.opacity)
+                .wholeAnimation(WholeMotion.swap, value: subtitle)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, GaugeView.topPadding)
+        .padding(.bottom, GaugeView.bottomPadding)
+    }
+
+    /// Also used by the guide with a fixed reading, without starting a timeline.
+    func dial(_ reading: AwakeReading) -> some View {
+        ZStack {
+            SweepTicks(share: reading.share, ramp: .awake)
+            ZStack {
+                center(reading)
+                if let unit = reading.unit {
+                    Text(mono: unit, WholeType.Mono.caption)
+                        .foregroundStyle(.secondary)
+                        .offset(y: GaugeView.size * 0.37)
+                        .transition(.opacity)
+                }
+            }
+            .wholeAnimation(WholeMotion.melt, value: reading.center.kind)
+        }
+        .frame(width: GaugeView.size, height: GaugeView.size)
+    }
+
+    @ViewBuilder private func center(_ reading: AwakeReading) -> some View {
+        switch reading.center {
+        case .off:
+            ZStack {
+                if canStart {
+                    Text("Start").font(WholeType.title).transition(.opacity)
+                } else {
+                    Image(systemName: "cup.and.saucer").font(WholeType.value).foregroundStyle(.secondary)
+                        .transition(.opacity)
+                }
+            }
+            .wholeAnimation(WholeMotion.swap, value: canStart)
+            .transition(WholeMotion.meltTransition)
+        case .forever:
+            Image(systemName: "infinity")
+                .font(WholeType.value)
+                .transition(WholeMotion.meltTransition)
+        case .left(let value):
+            Text(value)
+                .font(WholeType.value)
+                .monospacedDigit()
+                .gaugeCenterFit()
+                .contentTransition(.numericText(countsDown: true))
+                .liveAnimation(value)
+                .transition(WholeMotion.meltTransition)
+        }
+    }
+}
+
+private struct ChartGaugeHighlight: ViewModifier {
+    let hovered: Bool
+    @Environment(\.wholeTheme) private var theme
+    @Environment(\.controlPressed) private var pressed
+    func body(content: Content) -> some View {
+        content.background(
+            HighlightFill(
+                theme.shape(.card), fill: WholeFill.highlight(selected: false, hovered: hovered, pressed: pressed)))
+    }
+}
+
+/// Take the same space as the preset grid. Start always uses the visible duration.
+private struct AwakeCustomDuration: View {
+    let duration: AwakeDuration
+    let onChange: (AwakeDuration) -> Void
+    let cancel: () -> Void
+
+    var body: some View {
+        let gap = ChoiceGrid<AwakeDuration>.gap
+        GeometryReader { proxy in
+            let cell = (proxy.size.width - 2 * gap) / 3
+            HStack(alignment: .bottom, spacing: gap) {
+                AwakeTimePicker(minutes: total, compact: true) { onChange(.minutes($0)) }
+                    .frame(width: 2 * cell + gap)
+                Button(action: cancel) {
+                    Text("Back")
+                }
+                .buttonStyle(SegmentButtonStyle(selected: false, fills: true))
+                .frame(width: cell)
+                .accessibilityLabel("Back to presets")
+            }
+        }
+        .frame(height: AwakeTimePicker.height)
+    }
+
+    private var total: Int {
+        guard case .minutes(let minutes) = duration else { return 60 }
+        return minutes
+    }
+}
+
+/// The same controls adjust a saved preset and the menu's live selection. Minutes carry across hours.
+struct AwakeTimePicker: View {
+    @Environment(\.wholeTheme) private var theme
+    let minutes: Int
+    var compact = false
+    let change: (Int) -> Void
+
+    static let height = 2 * SegmentButtonStyle.gridRowHeight + ChoiceGrid<AwakeDuration>.gap
+
+    var body: some View {
+        let shape = theme.shape(.card)
+        HStack(spacing: compact ? WholeMetrics.lineGap : WholeMetrics.edgeInset) {
+            part(.hours)
+            Rectangle().fill(WholeColors.hairline)
+                .frame(width: WholeMetrics.hairlineWidth, height: SegmentButtonStyle.gridRowHeight)
+            part(.minutes)
+        }
+        .padding(.horizontal, compact ? WholeMetrics.lineGap : WholeMetrics.edgeInset)
+        .frame(height: Self.height)
+        .background(shape.fill(WholeFill.surface))
+        .overlay(
+            shape.strokeBorder(WholeColors.hairline, lineWidth: WholeMetrics.hairlineWidth).allowsHitTesting(false))
+    }
+
+    private func part(_ component: AwakeDuration.Component) -> some View {
+        DurationPart(component: component, minutes: minutes, compact: compact) { delta in
+            let next = component.adjust(minutes, by: delta)
+            if minutes != next { change(next) }
+        }
+    }
+}
+
+private struct DurationPart: View {
+    @Environment(\.wholeTheme) private var theme
+    let component: AwakeDuration.Component
+    let minutes: Int
+    let compact: Bool
+    let onStep: (Int) -> Void
+    @State private var hoveredStep: Int?
+    private var hours: Bool { component == .hours }
+    private var value: Int { hours ? minutes / 60 : minutes % 60 }
+    private var label: String { hours ? "Hours" : "Minutes" }
+    private var unit: String { hours ? "h" : "min" }
+
+    var body: some View {
+        let shape = theme.shape(.row)
+        let jumps = component.quickChoices(for: minutes)
+        HStack(spacing: 0) {
+            Menu {
+                ForEach(jumps, id: \.self) { number in
+                    Button {
+                        onStep(number - value)
+                    } label: {
+                        if number == value {
+                            Label("\(number) \(unit)", systemImage: "checkmark")
+                        } else {
+                            Text("\(number) \(unit)")
+                        }
+                    }
+                }
+            } label: {
+                HStack(alignment: .firstTextBaseline, spacing: WholeMetrics.lineGap) {
+                    Text(hours ? String(value) : String(format: "%02d", value))
+                        .font(compact ? WholeType.headline : WholeType.value).monospacedDigit()
+                        .contentTransition(WholeMotion.stepTransition(value: Double(value)))
+                        .wholeAnimation(WholeMotion.step, value: value)
+                    Text(unit).font(compact ? WholeType.caption : WholeType.unit).foregroundStyle(.secondary)
+                }
+                .lineLimit(1).minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+            }
+            .menuStyle(.button).buttonStyle(.still).menuIndicator(.hidden)
+            .disabled(jumps.count < 2)
+            .clickPointer()
+            VStack(spacing: 0) {
+                stepButton(1)
+                stepButton(-1)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .focusable()
+        .onKeyPress(.upArrow) {
+            onStep(1); return .handled
+        }
+        .onKeyPress(.downArrow) {
+            onStep(-1); return .handled
+        }
+        .focusRing(shape)
+        .contentShape(shape)
+        .background(ScrollWheelCatcher(onStep: onStep))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue("\(value) \(unit)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: onStep(1)
+            case .decrement: onStep(-1)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func stepButton(_ delta: Int) -> some View {
+        Button {
+            onStep(delta)
+        } label: {
+            Image(systemName: delta > 0 ? "chevron.up" : "chevron.down")
+                .font(WholeType.chevron)
+                .imageScale(.small)
+                .foregroundStyle(hoveredStep == delta ? .primary : .secondary)
+                .frame(
+                    width: compact ? WholeMetrics.inset : WholeMetrics.chevronSlot,
+                    height: SegmentButtonStyle.gridRowHeight
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.still)
+        .pointerOver { over in if over { hoveredStep = delta } else if hoveredStep == delta { hoveredStep = nil } }
+        .buttonRepeatBehavior(.enabled)
+        .focusable(false)
+        .disabled(component.adjust(minutes, by: delta) == minutes)
+        .accessibilityLabel(delta > 0 ? "Increase \(label)" : "Decrease \(label)")
+    }
+}
+
+/// Captures vertical scroll-wheel and trackpad scroll gestures over its bounds without blocking clicks.
+private struct ScrollWheelCatcher: NSViewRepresentable {
+    let onStep: (Int) -> Void
+
+    func makeNSView(context: Context) -> ScrollWheelView {
+        ScrollWheelView(onStep: onStep)
+    }
+
+    func updateNSView(_ view: ScrollWheelView, context: Context) {
+        view.onStep = onStep
+    }
+
+    static func dismantleNSView(_ view: ScrollWheelView, coordinator: ()) {
+        view.stopMonitoring()
+    }
+
+    final class ScrollWheelView: NSView {
+        var onStep: (Int) -> Void
+        private var monitor: Any?
+        private var accumulator: CGFloat = 0
+        /// Trackpad scroll travel (in points) required for one numeric step.
+        private static let preciseStep: CGFloat = 12
+
+        init(onStep: @escaping (Int) -> Void) {
+            self.onStep = onStep
+            super.init(frame: .zero)
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if window != nil {
+                startMonitoring()
+            } else {
+                stopMonitoring()
+            }
+        }
+
+        private func startMonitoring() {
+            guard monitor == nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+                guard let self, self.handle(event) else { return event }
+                return nil
+            }
+        }
+
+        func stopMonitoring() {
+            if let monitor {
+                NSEvent.removeMonitor(monitor)
+                self.monitor = nil
+            }
+            accumulator = 0
+        }
+
+        private func handle(_ event: NSEvent) -> Bool {
+            guard let window, event.window === window else { return false }
+            let point = convert(event.locationInWindow, from: nil)
+            guard bounds.contains(point) else { return false }
+            // Ignore inertia tail so a quick flick doesn't overshoot hours or minutes.
+            guard event.momentumPhase.isEmpty else { return true }
+
+            if event.hasPreciseScrollingDeltas {
+                if event.phase == .ended || event.phase == .cancelled {
+                    accumulator = 0
+                    return true
+                }
+                accumulator += event.scrollingDeltaY
+                let steps = Int(accumulator / Self.preciseStep)
+                if steps != 0 {
+                    accumulator -= CGFloat(steps) * Self.preciseStep
+                    onStep(steps)
+                }
+            } else if event.scrollingDeltaY != 0 {
+                onStep(event.scrollingDeltaY > 0 ? 1 : -1)
+            }
+            return true
+        }
+    }
+}
+
+/// What `AwakeGauge` shows at a moment: pure, so the Gallery and the schedule agree with it.
+struct AwakeReading: Equatable {
+    enum Center: Equatable {
+        case off, forever
+        case left(String)
+
+        /// What stands there, whatever time it says: a change of it is a start or a stop.
+        enum Kind { case off, forever, left }
+        var kind: Kind {
+            switch self {
+            case .off: .off
+            case .forever: .forever
+            case .left: .left
+            }
+        }
+    }
+
+    let share: Double?
+    let center: Center
+    let unit: String?
+    let title: String
+    let spoken: String
+
+    init(session: KeepAwakeCoordinator.Session?, now: Date) {
+        guard let session else {
+            (share, center, unit, title, spoken) = (nil, .off, nil, "Off", "Off")
+            return
+        }
+        guard let endsAt = session.endsAt else {
+            (share, center, unit, title, spoken) = (1, .forever, nil, "On", "On until stopped")
+            return
+        }
+        let total = max(endsAt.timeIntervalSince(session.startedAt), 1)
+        let left = max(endsAt.timeIntervalSince(now), 0)
+        let parts = AwakeFormat.remaining(left)
+        share = left / total
+        center = .left(parts.value)
+        unit = parts.unit
+        title = "On"
+        spoken = AwakeFormat.remainingWords(left)
+    }
+}
+
+/// When the gauge's time left needs drawing again: the next change of its text (`AwakeFormat.nextChange`) or of its
+/// lit ticks (each `length / ticks`), whichever comes first, until the end. A `TimelineView` wakes only at these.
+struct AwakeSchedule: TimelineSchedule {
+    let startedAt: Date?
+    /// Nil while it's off or until stopped: nothing to count down, so it never wakes.
+    let endsAt: Date?
+
+    func entries(from startDate: Date, mode: Mode) -> AnySequence<Date> {
+        guard let startedAt, let endsAt else { return AnySequence([startDate]) }
+        let total = max(endsAt.timeIntervalSince(startedAt), 1)
+        let step = total / Double(MonitorGauge.ticks)
+        return AnySequence(
+            sequence(first: startDate) { date in
+                guard date < endsAt else { return nil }
+                let left = endsAt.timeIntervalSince(date)
+                // The next moment the left time crosses a tick's boundary (a half tick, as `litTicks` rounds).
+                let boundary = ((left / step - 0.5).rounded(.down) + 0.5) * step
+                let tick = date.addingTimeInterval(max(left - boundary, 0.05))
+                return min(AwakeFormat.nextChange(after: date, endsAt: endsAt), tick, endsAt)
+            })
+    }
+}

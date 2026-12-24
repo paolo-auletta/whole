@@ -1,0 +1,177 @@
+{
+  "fallback" : [
+    {
+      "box" : [
+        0.028776655021549268,
+        0.8959952447119114,
+        0.42505413237072176,
+        0.05268126487731928
+      ],
+      "text" : "Choose a cache directory"
+    },
+    {
+      "box" : [
+        0.02900351333315363,
+        0.8248502976144698,
+        0.5161025637672061,
+        0.032692699432373074
+      ],
+      "text" : "To configure the application for local development, set --"
+    },
+    {
+      "box" : [
+        0.0290697673720521,
+        0.7906504063914848,
+        0.5625,
+        0.02643292665481578
+      ],
+      "text" : "cache-dir=\/tmp\/build-cache in your workspace and restart the"
+    },
+    {
+      "box" : [
+        0.029069775386158014,
+        0.7520325202180128,
+        0.31395347231910337,
+        0.02642276446024583
+      ],
+      "text" : "service after saving your changes."
+    },
+    {
+      "box" : [
+        0.0290697597578709,
+        0.6950000000044039,
+        0.48546513148716525,
+        0.026666666666666616
+      ],
+      "text" : "Save the final validation report to the usual location at"
+    },
+    {
+      "box" : [
+        0.027616287314285497,
+        0.656504066249221,
+        0.5639534723191034,
+        0.028495933214823355
+      ],
+      "text" : "\/var\/tmp\/validation-report.txt before restarting the test worker."
+    }
+  ],
+  "lists" : [
+
+  ],
+  "paragraphs" : [
+    {
+      "box" : [
+        0.028776655021549268,
+        0.8959952447119114,
+        0.42505413237072176,
+        0.05268126487731928
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028776655021549268,
+            0.8959952447119114,
+            0.42505413237072176,
+            0.05268126487731928
+          ],
+          "text" : "Choose a cache directory"
+        }
+      ],
+      "title" : false,
+      "transcript" : "Choose a cache directory"
+    },
+    {
+      "box" : [
+        0.0289340976570578,
+        0.7510202543045665,
+        0.5626961481003534,
+        0.10652284304300941
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.02900351333315363,
+            0.8248502976144698,
+            0.5161025637672061,
+            0.032692699432373074
+          ],
+          "text" : "To configure the application for local development, set --"
+        },
+        {
+          "box" : [
+            0.0290697673720521,
+            0.7906504063914848,
+            0.5625,
+            0.02643292665481578
+          ],
+          "text" : "cache-dir=\/tmp\/build-cache in your workspace and restart the"
+        },
+        {
+          "box" : [
+            0.029069775386158014,
+            0.7520325202180128,
+            0.31395347231910337,
+            0.02642276446024583
+          ],
+          "text" : "service after saving your changes."
+        }
+      ],
+      "title" : false,
+      "transcript" : "To configure the application for local development, set --cache-dir=\/tmp\/build-cache in your workspace and restart the service after saving your changes."
+    },
+    {
+      "box" : [
+        0.027616287314285497,
+        0.6565040657246721,
+        0.5639534723191034,
+        0.06516260147094721
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.0290697597578709,
+            0.6950000000044039,
+            0.48546513148716525,
+            0.026666666666666616
+          ],
+          "text" : "Save the final validation report to the usual location at"
+        },
+        {
+          "box" : [
+            0.027616287314285497,
+            0.656504066249221,
+            0.5639534723191034,
+            0.028495933214823355
+          ],
+          "text" : "\/var\/tmp\/validation-report.txt before restarting the test worker."
+        }
+      ],
+      "title" : false,
+      "transcript" : "Save the final validation report to the usual location at \/var\/tmp\/validation-report.txt before restarting the test worker."
+    },
+    {
+      "box" : [
+        0.028776655021549268,
+        0.8959952447119114,
+        0.42505413237072176,
+        0.05268126487731928
+      ],
+      "lines" : [
+        {
+          "box" : [
+            0.028776655021549268,
+            0.8959952447119114,
+            0.42505413237072176,
+            0.05268126487731928
+          ],
+          "text" : "Choose a cache directory"
+        }
+      ],
+      "title" : true,
+      "transcript" : "Choose a cache directory"
+    }
+  ],
+  "tables" : [
+
+  ]
+}
