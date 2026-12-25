@@ -48,7 +48,7 @@ import Testing
 
     @Test func startsOnTheWelcomeWithEveryPage() {
         let flow = OnboardingFlow()
-        #expect(flow.steps == [.welcome, .tools, .keepAwake, .quickCapture, .fullDiskAccess, .appearance, .done])
+        #expect(flow.steps == [.welcome, .tools, .quickCapture, .keepAwake, .fullDiskAccess, .appearance, .done])
         #expect(flow.step == .welcome)
         #expect(flow.canContinue)
         #expect(!flow.canGoBack)
@@ -69,6 +69,9 @@ import Testing
         flow.holdsLid = false
         #expect(!flow.steps.contains(.keepAwake))
         flow.holdsLid = true
+        // After Screen Recording, so the guide can ring Whole's switch.
+        _ = flow.advance()
+        #expect(flow.step == .quickCapture)
         _ = flow.advance()
         #expect(flow.step == .keepAwake)
     }
@@ -82,7 +85,7 @@ import Testing
         #expect(flow.update(LidAccess.allowed) == false)
         #expect(flow.canContinue)
         #expect(flow.advanceAfterGrant(on: .keepAwake) == true)
-        #expect(flow.step == .quickCapture)
+        #expect(flow.step == .fullDiskAccess)
 
         // Allowed, but the helper doesn't answer: the page says so and never holds the user.
         var broken = Self.flow(on: .keepAwake)
@@ -163,7 +166,7 @@ import Testing
         #expect(flow.step == .tools)
         _ = flow.advance()
         flow.skip()
-        #expect(flow.step == .quickCapture)
+        #expect(flow.step == .keepAwake)
         flow.skip()
         #expect(flow.step == .fullDiskAccess)
         flow.skip()
@@ -177,9 +180,12 @@ import Testing
         // Still there, showing "Allowed", until the beat ends.
         #expect(flow.step == .quickCapture)
         #expect(flow.advanceAfterGrant(on: .quickCapture) == true)
-        #expect(flow.step == .fullDiskAccess)
+        #expect(flow.step == .keepAwake)
         // A second call does nothing.
         #expect(flow.advanceAfterGrant(on: .quickCapture) == false)
+        flow.update(LidAccess.allowed)
+        #expect(flow.advanceAfterGrant(on: .keepAwake) == true)
+        #expect(flow.step == .fullDiskAccess)
         flow.update(Self.report(.granted))
         #expect(flow.advanceAfterGrant(on: .fullDiskAccess) == true)
         #expect(flow.step == .appearance)
@@ -190,7 +196,7 @@ import Testing
         back.update(Self.report(.granted))
         back.back()
         #expect(back.advanceAfterGrant(on: .fullDiskAccess) == false)
-        #expect(back.step == .quickCapture)
+        #expect(back.step == .keepAwake)
 
         var revoked = Self.flow(on: .fullDiskAccess)
         revoked.update(Self.report(.granted))
@@ -529,5 +535,51 @@ import Testing
         #expect(!reopens(nil))
         #expect(!reopens(nil, outside: false, asked: true))
         #expect(!reopens(Self.settings, ending: true))
+    }
+}
+
+// MARK: Whole's switch in System Settings
+
+@Suite struct SettingsRowsTests {
+    static let size = CGSize(width: 740, height: 585)
+
+    /// A piece of text from the window's top-left corner, as Vision gives it.
+    static func piece(_ text: String, x: CGFloat, y: CGFloat, width: CGFloat = 65, height: CGFloat = 16)
+        -> RecognizedPiece
+    {
+        .init(
+            text: text,
+            box: CGRect(
+                x: x / size.width, y: 1 - (y + height) / size.height, width: width / size.width,
+                height: height / size.height))
+    }
+
+    @Test func findsTheSwitchOnWholesRow() throws {
+        let pieces = [
+            Self.piece("Visual Studio Code.app", x: 304, y: 231, width: 150), Self.piece("Whole.app", x: 304, y: 283),
+            Self.piece("Not running in background", x: 304, y: 301, width: 150),
+        ]
+        let frame = try #require(SettingsRows.switchFrame(of: "Whole", in: pieces, size: Self.size))
+        // Measured in System Settings: 673…711 across, middle on the name's.
+        #expect(abs(frame.minX - 673) < 1)
+        #expect(abs(frame.midY - 291) < 1)
+    }
+
+    @Test func openAtLoginHasNoSwitch() {
+        let pieces = [Self.piece("Whole.app", x: 304, y: 200), Self.piece("Application", x: 480, y: 200)]
+        #expect(SettingsRows.switchFrame(of: "Whole", in: pieces, size: Self.size) == nil)
+        let both = pieces + [Self.piece("Whole", x: 304, y: 400)]
+        #expect(SettingsRows.switchFrame(of: "Whole", in: both, size: Self.size)?.midY == 408)
+    }
+
+    @Test func aRowOutOfViewOrInTheSidebarHasNone() {
+        #expect(SettingsRows.switchFrame(of: "Whole", in: [], size: Self.size) == nil)
+        #expect(
+            SettingsRows.switchFrame(of: "Whole", in: [Self.piece("Whole", x: 304, y: 20)], size: Self.size) == nil)
+        #expect(
+            SettingsRows.switchFrame(of: "Whole", in: [Self.piece("Whole", x: 60, y: 300)], size: Self.size) == nil)
+        #expect(
+            SettingsRows.switchFrame(of: "Whole", in: [Self.piece("Wholesale", x: 304, y: 300)], size: Self.size)
+                == nil)
     }
 }

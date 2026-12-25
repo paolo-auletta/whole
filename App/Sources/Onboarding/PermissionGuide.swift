@@ -78,8 +78,15 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
                 URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles")!
             case .screenRecording:
                 URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!
-            case .openAtLogin, .lidHelper:
+            case .openAtLogin:
                 URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")!
+            case .lidHelper:
+                // An extension point it doesn't know scrolls the page to its extensions, right after Background App
+                // Activity's last rows, where Whole is (macOS 27.2). Without that the page just opens at its top.
+                URL(
+                    string:
+                        "x-apple.systempreferences:com.apple.LoginItems-Settings.extension?extensionPointIdentifier=dev.whole.app"
+                )!
             }
         }
 
@@ -88,12 +95,18 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
             case .fullDiskAccess: "Drag \(AppIdentity.name) into the Full Disk Access list above"
             case .screenRecording: "Drag \(AppIdentity.name) into the Screen Recording list above"
             case .openAtLogin: "Add or remove \(AppIdentity.name) in Open at Login above"
-            case .lidHelper: "Scroll down to \(AppIdentity.name) and turn it on"
+            case .lidHelper: "Turn on \(AppIdentity.name) in the list above"
             }
         }
 
-        /// The lid helper's switch is far down a long list, past another list that has Whole in it too.
-        var isBelow: Bool { self == .lidHelper }
+        var detail: String? {
+            guard self == .lidHelper else { return nil }
+            return
+                "Then confirm with Touch ID or your password. If you don’t see \(AppIdentity.name), scroll up a little."
+        }
+
+        /// Opening the lid helper's page again would scroll it past Whole.
+        var opensOnce: Bool { self == .lidHelper }
 
         /// What the tile shows. Login Items has Whole already: registering lists it there.
         var hint: AppTile.Hint {
@@ -146,6 +159,8 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
     private var panel: GuidePanel?
     private weak var tile: DragTileView?
     private var flight: TileFlight?
+    /// Around Whole's switch, on the lid helper's page.
+    private var ring: SettingsSwitchRing?
     private var timer: Timer?
     private var observers: [NSObjectProtocol] = []
     private let opened = Date()
@@ -178,13 +193,14 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         let panel = GuidePanel()
         panel.delegate = self
         let hint = pane.hint
-        let card = GuideCard(instruction: pane.instruction, isBelow: pane.isBelow) { [weak self] in
+        let card = GuideCard(instruction: pane.instruction, detail: pane.detail) { [weak self] in
             self?.close()
         } tile: {
             DragTile(hint: hint) { [weak self] view in self?.tile = view }
         }
         panel.setContent(card)
         self.panel = panel
+        if pane == .lidHelper { ring = SettingsSwitchRing(name: AppIdentity.name) }
 
         if let click, !ReduceMotion.isOn {
             panel.alphaValue = 0
@@ -218,6 +234,8 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         timer = nil
         flight?.end()
         flight = nil
+        ring?.close()
+        ring = nil
         observers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
         observers = []
         panel?.delegate = nil
@@ -254,7 +272,7 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         }
         if !sawSettings {
             sawSettings = true
-            if coldLaunch { reopenPane() }
+            if coldLaunch, !pane.opensOnce { reopenPane() }
         }
         let moving = lastSettingsFrame != nil && lastSettingsFrame != frame
         if userMoved, let last = lastSettingsFrame, last.origin != frame.origin {
@@ -282,6 +300,7 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
             placing = false
         }
         flight?.launch()
+        ring?.follow(frame)
         schedule(after: moving ? Self.movingInterval : Self.frontInterval)
     }
 
@@ -295,6 +314,7 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
     }
 
     private func hide() {
+        ring?.hide()
         guard let panel, panel.isVisible else { return }
         panel.orderOut(nil)
     }

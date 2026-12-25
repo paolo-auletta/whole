@@ -2,8 +2,7 @@ import AppKit
 import SwiftUI
 import WholeKit
 
-/// The onboarding's own window: small for the welcome (`WholeMetrics.onboardingWelcome`), then wide
-/// (`onboardingWindow`), with the traffic lights over a transparent title bar and the window movable by its background. It's a real window for the Dock icon,
+/// The onboarding's own window, one size on every page (`WholeMetrics.onboardingWindow`), with the traffic lights over a transparent title bar and the window movable by its background. It's a real window for the Dock icon,
 /// like the main one (`DockIconController`). Built when it opens and released when it closes.
 ///
 /// It opens on its own at the first launch, and at each launch until it's completed, on the page it reached (System
@@ -26,8 +25,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private var window: NSWindow?
     private var model: OnboardingModel?
     private var beat: Task<Void, Never>?
-    /// The window is changing size between the welcome and the other pages.
-    private var crossing: Task<Void, Never>?
     /// Set as the app quits (Settings' "Quit & Reopen"): a window closed by quitting doesn't complete the onboarding.
     private var terminating = false
     private var terminationObserver: NSObjectProtocol?
@@ -118,7 +115,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
         window.collectionBehavior = [.fullScreenNone]
-        window.setContentSize(Self.size(model.flow.step))
+        window.setContentSize(WholeMetrics.onboardingWindow)
         window.standardWindowButton(.zoomButton)?.isEnabled = false
         // Named in the Window menu, Mission Control and ⌘Tab's window list.
         window.title = "Welcome to Whole"
@@ -174,34 +171,15 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     }
 
     private func primary() {
-        guard let model, crossing == nil else { return }
-        if model.flow.step == .welcome { return cross { _ = $0.advance() } }
+        guard let model else { return }
         if model.flow.advance() { return finish() }
         moved()
     }
 
     private func back() {
-        guard let model, crossing == nil else { return }
-        if model.flow.index == 1 { return cross { $0.back() } }
+        guard let model else { return }
         model.flow.back()
         moved()
-    }
-
-    /// Between the welcome and the wide pages: the window changes size as one page gives its place to the other
-    /// (`WholeMotion.windowPage`). A second click waits until it has settled.
-    private func cross(_ change: @escaping (inout OnboardingFlow) -> Void) {
-        guard let model else { return }
-        change(&model.flow)
-        moved()
-        guard animates else { return }
-        crossing = Task { [weak self] in
-            guard (try? await Task.sleep(for: .seconds(WholeMotion.windowGrow))) != nil else { return }
-            self?.crossing = nil
-        }
-    }
-
-    private var animates: Bool {
-        !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && !WholeMotion.isReduced
     }
 
     /// Skip for Now: on without the permission.
@@ -220,35 +198,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         record.markReached(step)
         if step != .fullDiskAccess { access.dismissGuide() }
         PermissionGuide.closeCurrent()
-        resize(for: step)
-    }
-
-    private static func size(_ step: OnboardingStep) -> CGSize {
-        step == .welcome ? WholeMetrics.onboardingWelcome : WholeMetrics.onboardingWindow
-    }
-
-    /// Grows after the welcome, and shrinks back to it, around the window's center and inside its screen.
-    private func resize(for step: OnboardingStep) {
-        guard let window else { return }
-        let size = window.frameRect(forContentRect: CGRect(origin: .zero, size: Self.size(step))).size
-        guard size != window.frame.size else { return }
-        var frame = CGRect(
-            x: (window.frame.midX - size.width / 2).rounded(), y: (window.frame.midY - size.height / 2).rounded(),
-            width: size.width, height: size.height)
-        if let screen = window.screen?.visibleFrame {
-            frame.origin.x = max(screen.minX, min(frame.minX, screen.maxX - size.width))
-            frame.origin.y = max(screen.minY, min(frame.minY, screen.maxY - size.height))
-        }
-        guard animates else {
-            window.setFrame(frame, display: true)
-            return
-        }
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = WholeMotion.windowGrow
-            let curve = WholeMotion.windowGrowCurve
-            context.timingFunction = CAMediaTimingFunction(controlPoints: curve.0, curve.1, curve.2, curve.3)
-            window.animator().setFrame(frame, display: true)
-        }
     }
 
     /// The last page's Continue: complete, close, and open the menu bar panel once the app has stepped back. Closing
@@ -287,8 +236,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         if !terminating { record.markCompleted() }
         beat?.cancel()
         beat = nil
-        crossing?.cancel()
-        crossing = nil
         lidCheck?.cancel()
         lidCheck = nil
         if let activationObserver { NotificationCenter.default.removeObserver(activationObserver) }

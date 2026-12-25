@@ -443,7 +443,6 @@ enum WholeMetrics {
     /// Between the bar's two pieces when one fills the room the other leaves.
     static let barGap: CGFloat = 10
     /// The onboarding window: small for the welcome, then wide, with a page's words and controls beside its picture.
-    static let onboardingWelcome = CGSize(width: 600, height: 460)
     static let onboardingWindow = CGSize(width: 940, height: 580)
     /// A page's column of words and controls, and the picture, which sits `onboardingInset`
     /// in from the window's edges.

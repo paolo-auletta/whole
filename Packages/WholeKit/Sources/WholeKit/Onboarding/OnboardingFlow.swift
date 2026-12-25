@@ -6,10 +6,11 @@ public enum OnboardingStep: String, Sendable, Equatable, CaseIterable {
     case welcome
     /// Which of the three tools (Speed Test, Keep Awake, Quick Capture) are on.
     case tools
-    /// Staying awake with the lid closed, which macOS asks to allow. Only while Keep Awake is on, on a Mac with a lid.
-    case keepAwake
     /// Quick Capture's shortcut and Screen Recording. Only while the tool is on.
     case quickCapture
+    /// Staying awake with the lid closed, which macOS asks to allow. Only while Keep Awake is on, on a Mac with a lid.
+    /// After Screen Recording, which lets the guide find Whole's switch in System Settings and ring it.
+    case keepAwake
     /// Why Whole needs Full Disk Access, its state, and the button that opens System Settings.
     case fullDiskAccess
     /// Light or dark, the corners and the surface.
@@ -83,7 +84,7 @@ public enum FullDiskAccessStatus: Sendable, Equatable {
 /// The onboarding's pages and where the user is in them. Pure state: the window shows it and the app feeds it each
 /// permission's state and which tools are on.
 ///
-/// Welcome → Tools → Keep Awake → Quick Capture → Full Disk Access → Appearance → You're set. Keep Awake's and Quick
+/// Welcome → Tools → Quick Capture → Keep Awake → Full Disk Access → Appearance → You're set. Keep Awake's and Quick
 /// Capture's pages are there while the tool is on. A permission granted before the onboarding opened needs no page. Granted later, its page stays, so
 /// the page dots don't jump while the user is on them.
 public struct OnboardingFlow: Sendable, Equatable {

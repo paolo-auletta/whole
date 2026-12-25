@@ -40,8 +40,8 @@ import WholeKit
     }
 }
 
-/// The onboarding: Welcome → Tools → Keep Awake → Quick Capture → Full Disk Access → Appearance → You're set (only the
-/// pages needed; `OnboardingFlow`), in its own window. The welcome is a small centered page. The window then opens over the next page, and every
+/// The onboarding: Welcome → Tools → Quick Capture → Keep Awake → Full Disk Access → Appearance → You're set (only the
+/// pages needed; `OnboardingFlow`), in its own window. The welcome is centered; its picture and words then slide in over the same window, and every
 /// other page is a headline (`OnboardingTitle`) over short rows, a card each, on the left, beside one picture as tall as
 /// the window. What leaves fades out before what's next fades in, and the dots and the buttons stay where they are.
 struct OnboardingView: View {
@@ -60,15 +60,18 @@ struct OnboardingView: View {
 
     var body: some View {
         let flow = model.flow
+        let started = flow.step != .welcome
+        // Both are always there, so the first click has nothing to build and a second one turns the motion around.
         ZStack {
-            if flow.step == .welcome {
-                welcome.fixedSize().transition(reduceMotion ? .opacity : WholeMotion.windowPage)
-            } else {
-                // At its final size while the window opens over it, so nothing in it moves.
-                setup(flow)
-                    .frame(width: WholeMetrics.onboardingWindow.width, height: WholeMetrics.onboardingWindow.height)
-                    .transition(reduceMotion ? .opacity : WholeMotion.windowPage)
-            }
+            welcome
+                .scaleEffect(started && !reduceMotion ? WholeMotion.welcomeScale : 1)
+                .opacity(started ? 0 : 1)
+                .animation(arrival(started ? WholeMotion.welcomeOut : WholeMotion.welcomeIn), value: started)
+                .disabled(started)
+                .accessibilityHidden(started)
+            setup(flow, started: started)
+                .disabled(!started)
+                .accessibilityHidden(!started)
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .ignoresSafeArea()
@@ -85,42 +88,56 @@ struct OnboardingView: View {
         .onboardingPage(direction: flow.direction, reduceMotion: reduceMotion)
     }
 
+    /// The welcome's hand-over to the first page, or a plain cross-fade.
+    private func arrival(_ animation: Animation) -> Animation {
+        reduceMotion ? WholeMotion.crossfade : animation
+    }
+
     private var welcome: some View {
         VStack(spacing: Self.gap) {
             AppIconTile(icon: NSApp.applicationIconImage)
             OnboardingTitle(words: .init(lead: "Welcome to Whole", rest: "Your Mac, one click away"), centered: true)
-            primaryButton(.welcome).padding(.top, WholeMetrics.boxGap)
+            primaryButton(.welcome, active: model.flow.step == .welcome).padding(.top, WholeMetrics.boxGap)
         }
     }
 
-    private func setup(_ flow: OnboardingFlow) -> some View {
-        HStack(spacing: 0) {
+    private func setup(_ flow: OnboardingFlow, started: Bool) -> some View {
+        // Behind the welcome, the first page waits.
+        let step = started ? flow.step : .tools
+        return HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Self.gap) {
                 // The welcome isn't one of the steps.
-                PageDots(count: flow.steps.count - 1, current: flow.index - 1)
+                PageDots(count: flow.steps.count - 1, current: max(0, flow.index - 1))
                 ZStack(alignment: .topLeading) {
-                    page(flow.step)
+                    page(step)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .id(flow.step)
+                        .id(step)
                         .transition(transition(flow))
                 }
-                bar(flow)
+                bar(flow, step: step, active: started)
             }
             .frame(width: WholeMetrics.onboardingColumn)
             .padding(.top, Self.top)
             .padding(.bottom, Self.bottom)
             .frame(maxWidth: .infinity)
+            .offset(x: started || reduceMotion ? 0 : WholeMotion.arrivalWordsShift)
+            .opacity(started ? 1 : 0)
+            .animation(arrival(started ? WholeMotion.arrivalWords : WholeMotion.welcomeOut), value: started)
             ZStack {
                 // The same desktop under every picture, so only what's on it changes.
                 AppearanceWallpaper().clipShape(theme.shape(.card))
-                picture(flow.step)
-                    .id(pictured(flow.step))
+                picture(step)
+                    .id(pictured(step))
                     .transition(reduceMotion ? .opacity : WholeMotion.handOver)
             }
             // In place as the page opens: the gauges filling and the page arriving are two motions at once.
             .environment(\.fillsOnOpen, false)
             .frame(width: WholeMetrics.onboardingPicture)
             .padding([.vertical, .trailing], WholeMetrics.onboardingInset)
+            // Solid all the way, from outside the window.
+            .offset(x: started || reduceMotion ? 0 : WholeMetrics.onboardingPicture + WholeMetrics.onboardingInset)
+            .opacity(started || !reduceMotion ? 1 : 0)
+            .animation(arrival(started ? WholeMotion.arrival : WholeMotion.departure), value: started)
         }
     }
 
@@ -184,7 +201,8 @@ struct OnboardingView: View {
         }
     }
 
-    private func primaryButton(_ step: OnboardingStep) -> some View {
+    /// `active`: on the side that's showing, so Return never presses the other one's.
+    private func primaryButton(_ step: OnboardingStep, active: Bool) -> some View {
         let label = Self.primaryLabel(step)
         return Button {
             model.primary()
@@ -192,20 +210,18 @@ struct OnboardingView: View {
             ZStack { Text(label).id(label).transition(reduceMotion ? .opacity : WholeMotion.handOver) }
         }
         .buttonStyle(.capsule(.primary, leadsOn: true))
-        .keyboardShortcut(.defaultAction)
+        .keyboardShortcut(active ? .defaultAction : nil)
     }
 
-    private func bar(_ flow: OnboardingFlow) -> some View {
+    private func bar(_ flow: OnboardingFlow, step: OnboardingStep, active: Bool) -> some View {
         HStack(spacing: WholeMetrics.boxGap) {
-            if flow.canGoBack {
-                Button("Back") { model.back() }.buttonStyle(.capsule(.secondary))
-            }
+            Button("Back") { model.back() }.buttonStyle(.capsule(.secondary))
             Spacer(minLength: 0)
             if flow.canSkip {
                 Button("Skip for Now") { model.skip() }.buttonStyle(.capsule(.quiet))
                     .transition(reduceMotion ? .opacity : WholeMotion.handOver)
             }
-            primaryButton(flow.step).disabled(!flow.canContinue)
+            primaryButton(step, active: active).disabled(!flow.canContinue)
         }
     }
 

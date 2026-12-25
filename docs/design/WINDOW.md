@@ -396,8 +396,7 @@ What Whole does, what to turn on, what that needs, and how it looks, in that ord
 pictures and rows, with our palette, SF Pro Rounded, and filled pills.
 
 - **Its own window,** not resizable, the standard window background with the traffic lights over a transparent title bar,
-  movable by its background. It's 600 × 460 pt for the welcome, then grows around its center to 940 × 580 pt (back to
-  it, it shrinks) in one motion, opening over the next page, which stands still: it's never empty. Every page
+  movable by its background. It's 940 × 580 pt on every page. Every page
   after the welcome has two sides: a 356 pt column on the window itself (the **page dots**, a two-line
   headline as the window's pages have (`OnboardingTitle`: what matters, then the rest in secondary), short
   rows, and the buttons at the bottom) beside one 484 pt picture, 12 pt in from the window's
@@ -413,13 +412,16 @@ pictures and rows, with our palette, SF Pro Rounded, and filled pills.
   and shows its tab; for Quick Capture, which has no tab, the panel's Quick Capture button lights up. The panel's tabs
   can be clicked. The rest of it is a picture with example readings, so a new Mac has something to show and nothing is
   tested or held.
+- **Press ⌃⇧⌘O / to copy text** (only while Quick Capture is on; the headline has the current keys): its shortcut with the
+  recorder, and Screen Recording, beside its three steps on one desktop. macOS tells a running app about that grant only
+  after it reopens, so once Allow… is clicked the row says to choose Quit & Reopen.
 - **Stay awake / even with the lid closed** (only while Keep Awake is on, on a Mac with a lid): Background Activity, the
   lid helper's switch in Login Items, beside the panel on its Awake tab, whose lid switch turns on with the grant.
   Allow registers the helper and opens Settings with the guide. "Allowed" means the helper answered, not only that its
   switch is on, so everything picked here works once the onboarding ends.
-- **Press ⌃⇧⌘O / to copy text** (only while Quick Capture is on; the headline has the current keys): its shortcut with the
-  recorder, and Screen Recording, beside its three steps on one desktop. macOS tells a running app about that grant only
-  after it reopens, so once Allow… is clicked the row says to choose Quit & Reopen.
+  The guide opens Login Items already scrolled to Whole's row and rings its switch (`SettingsSwitchRing`), when Screen
+  Recording lets it see where that is: this page comes after Quick Capture's for that. The card says to turn it on, and
+  that macOS then asks for Touch ID or the password.
 - **See everything / that fills your disk:** Full Disk Access, with a picture of the folders macOS protects, locked until
   it's granted and measured after. A partial grant names the folders Whole still can't read ("Whole still can't read Mail
   and Safari.").

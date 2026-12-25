@@ -1374,12 +1374,19 @@
                     }
                     .frame(width: GuideCard<EmptyView>.width)
                     .wholeSurface(.panel, in: .rect(cornerRadius: GuideCard<EmptyView>.radius))
-                    GuideCard(instruction: "Scroll down to \(AppIdentity.name) and turn it on", isBelow: true) {
+                    GuideCard(
+                        instruction: PermissionGuide.Pane.lidHelper.instruction,
+                        detail: PermissionGuide.Pane.lidHelper.detail
+                    ) {
                     } tile: {
                         AppTile(icon: AppIdentity.icon, name: AppIdentity.name, hint: .turnOn)
                     }
                     .frame(width: GuideCard<EmptyView>.width)
                     .wholeSurface(.panel, in: .rect(cornerRadius: GuideCard<EmptyView>.radius))
+                    SwitchRing()
+                        .frame(
+                            width: SettingsRows.switchSize.width + 2 * SwitchRing.margin,
+                            height: SettingsRows.switchSize.height + 2 * SwitchRing.margin)
                 }
                 Specimen("OnboardingView, live: its buttons move between the pages (onboardingPage)") {
                     OnboardingView(model: GalleryOnboarding.live)

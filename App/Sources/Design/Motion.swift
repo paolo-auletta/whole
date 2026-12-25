@@ -210,24 +210,28 @@ enum WholeMotion {
     static let barResult = Duration.seconds(2.6)
     /// How long "Allowed" shows on the Full Disk Access page before the onboarding moves on by itself.
     static let grantBeat = Duration.seconds(1.2)
-    /// The guide's switch waiting before it turns on, once the tile has landed.
-    static let switchHintWait = Duration.seconds(1.6)
+    /// The guide's switch showing what to do, over and over: off for a moment, then on for longer.
+    static let switchHintOff = Duration.seconds(1.1)
+    static let switchHintOn = Duration.seconds(2.4)
     /// "You're set": the pointer waiting, going to the ring, and its click, before the panel opens.
     static let ringWait = Duration.seconds(0.5)
     static let ringReach = Animation.smooth(duration: 0.7)
     static let ringReachWait = Duration.seconds(0.75)
     static let ringPress = Duration.seconds(0.14)
     static let ringLeave = Duration.seconds(0.9)
-    /// The onboarding's window changing size after the welcome and back to it, as one motion: the window opens over
-    /// the next page, which stands still at its final size and is there from the first frames, so the window is never
-    /// empty. The old page is gone before the new one can be read.
-    static let windowGrow: TimeInterval = 0.46
-    static let windowGrowCurve: (Float, Float, Float, Float) = (0.32, 0.08, 0.12, 1)
-    static var windowPage: AnyTransition {
-        .asymmetric(
-            insertion: .opacity.animation(.easeOut(duration: 0.28).delay(0.05)),
-            removal: .opacity.animation(.easeOut(duration: 0.09)))
-    }
+    /// From the welcome to the first page and back, in a window that stays still. The picture leads, sliding in from the
+    /// side the user is going to; the words follow it and the welcome leaves at once, both with less motion. Going back
+    /// everything leaves together, faster.
+    static let welcomeOut = Animation.easeOut(duration: 0.14)
+    static let welcomeIn = Animation.smooth(duration: 0.4).delay(0.2)
+    static let welcomeScale: CGFloat = 0.96
+    static let arrival = Animation.smooth(duration: 0.65)
+    static let arrivalWords = Animation.smooth(duration: 0.45).delay(0.12)
+    static let departure = Animation.smooth(duration: 0.4)
+    static let arrivalWordsShift: CGFloat = 20
+    /// The ring around a switch in System Settings: landing on it, then pulsing.
+    static let ringLand = Animation.smooth(duration: 0.35)
+    static let ringPulse = Animation.easeOut(duration: 1.5).repeatForever(autoreverses: false)
     /// How long the pointer rests on something before its tip shows (`wholeTip`), as a system tooltip waits.
     static let tipDelay = Duration.seconds(0.5)
     /// How long the capture's toast stays: text copied, then a short notice (no text found), then one with something

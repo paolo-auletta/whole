@@ -261,7 +261,7 @@ struct AppTile: View {
     }
 }
 
-/// A switch that turns on by itself a moment after it shows: what to look for in Settings' list, and what to do there.
+/// A switch that keeps turning on by itself: what to look for in Settings' list, and what to do there.
 /// Drawn, not a `Toggle`: the guide's panel is never key, and macOS draws a switch in such a window gray.
 private struct SwitchHint: View {
     @State private var on = false
@@ -276,9 +276,40 @@ private struct SwitchHint: View {
             }
             .frame(width: Self.size.width, height: Self.size.height)
             .task {
-                guard (try? await Task.sleep(for: WholeMotion.switchHintWait)) != nil else { return }
-                withAnimation(WholeMotion.isReduced ? nil : WholeMotion.page) { on = true }
+                if WholeMotion.isReduced { return on = true }
+                while (try? await Task.sleep(for: on ? WholeMotion.switchHintOn : WholeMotion.switchHintOff)) != nil {
+                    withAnimation(WholeMotion.page) { on.toggle() }
+                }
             }
+    }
+}
+
+/// Around a switch in System Settings (`SettingsSwitchRing`): a ring that lands on it, and another that keeps leaving
+/// it. Still under Reduce Motion.
+struct SwitchRing: View {
+    @State private var landed = false
+    @State private var pulsing = false
+
+    /// Room around the switch for the ring and its pulse.
+    static let margin: CGFloat = 34
+    private static let gap: CGFloat = 7
+    private static let width: CGFloat = 3
+    private static let reach: CGFloat = 16
+
+    var body: some View {
+        ZStack {
+            Capsule().strokeBorder(WholeColors.choiceRing, lineWidth: Self.width)
+                .padding(Self.margin - Self.gap - Self.width - (pulsing ? Self.reach : 0))
+                .opacity(pulsing || WholeMotion.isReduced ? 0 : 0.7)
+            Capsule().strokeBorder(WholeColors.choiceRing, lineWidth: Self.width)
+                .padding(Self.margin - Self.gap - Self.width - (landed ? 0 : Self.reach))
+                .opacity(landed ? 1 : 0)
+        }
+        .onAppear {
+            withAnimation(WholeMotion.isReduced ? nil : WholeMotion.ringLand) { landed = true }
+            if !WholeMotion.isReduced { withAnimation(WholeMotion.ringPulse) { pulsing = true } }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -288,8 +319,8 @@ private struct SwitchHint: View {
 /// with the text above.
 struct GuideCard<Tile: View>: View {
     let instruction: String
-    /// The arrow: up to the list over the card, or down to what's further along in it.
-    var isBelow = false
+    /// A second, quieter line: what comes next.
+    var detail: String?
     let close: () -> Void
     @ViewBuilder let tile: Tile
 
@@ -301,7 +332,7 @@ struct GuideCard<Tile: View>: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: isBelow ? "arrow.down" : "arrow.up").foregroundStyle(.secondary).accessibilityHidden(
+                Image(systemName: "arrow.up").foregroundStyle(.secondary).accessibilityHidden(
                     true)
                 Text(instruction).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 4)
@@ -314,6 +345,13 @@ struct GuideCard<Tile: View>: View {
             }
             .font(WholeType.title)
             .padding(.horizontal, WholeMetrics.inset - WholeMetrics.edgeInset)
+            if let detail {
+                Text(detail).font(WholeType.body).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, WholeMetrics.inset - WholeMetrics.edgeInset)
+                    .padding(.bottom, 4)
+            }
             tile.frame(height: AppTile.height)
         }
         .padding(.top, WholeMetrics.headerPadding)

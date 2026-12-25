@@ -293,9 +293,9 @@ feel, light/dark rendering and system Reduce Motion. No energy measurement is cl
   `WholeMotion.dim` (the last scan's rows in the drawer and the window), and a toast rises and fades in and out over 0.2 s (`WholeMotion.toast`).
   `WholeMotion` names every one: an `Animation` for SwiftUI, a `TimeInterval` for AppKit and Core Animation, a
   `Duration` for a wait.
-- **The onboarding's window** opens over its next page as one motion (`WholeMotion.windowGrow`, `windowPage`): the page
-  stands still at its final size and shows from the first frames, while the old one goes in 90 ms. An empty window
-  between the two read as a flash.
+- **The onboarding's window never changes size.** It grew after the welcome, and however the pages met in it, a moving
+  window with changing content read as a glitch. Now the picture leads, sliding in solid from outside it over 0.65 s, the words follow
+  with 20 pt, and the welcome has gone in 0.14 s (`WholeMotion.arrival`). Back takes everything out at once, faster.
 - **The onboarding hands over, never overlaps** (`WholeMotion.handOver`, `AnyTransition.onboardingPage`): what leaves fades out in 100 ms, then the
   next page fades in over 240 ms, 10 pt into place from the side the user is going to. What's the same on both
   sides stays still: the wallpaper under every picture, the panel's header and footer. The panel's height moves
