@@ -431,12 +431,13 @@ pictures and rows, with our palette, SF Pro Rounded, and filled pills.
 - **Allow opens System Settings on Full Disk Access with a guide over it:** a glass card on the bottom of Settings'
   list pane, 16 pt in from its right and bottom edges, or under or above the window when it's too small. "↑ Drag Whole into the Full Disk Access list above",
   a close button, and the app's tile, to drag into the list. It follows Settings' window, hides while Settings isn't in
-  front or a sheet or a prompt covers it (so it never sits over a confirmation), stays where the user moves it, and
+  front or a sheet or a prompt covers it (so it never sits over a confirmation), keeps where the user moves it, and
   goes when Settings closes. When access is granted it closes and the onboarding comes back in front.
-  Every other button that opens System Settings brings the same card: Screen Recording ("↑ Turn on Whole in the list
-  above") and Login Items, for Open at Login and the lid helper ("↑ Turn on Whole in the lists above"). Their lists
-  already have Whole, so their tile only shows what to look for and doesn't drag.
-- **Quit & Reopen:** Settings offers to relaunch Whole after a grant. Until the onboarding is finished, or its window
+  Every other button that opens System Settings brings the same card. Screen Recording's tile drags too, since asking
+  doesn't always list Whole there. Login Items ("↑ Turn on Whole in the lists above", for Open at Login and the lid
+  helper) takes no drop and already has Whole, so its tile has no hand and doesn't drag.
+- **Quit & Reopen:** Settings offers to relaunch Whole after a grant. If Settings quits it, Whole opens itself again
+  (`PermissionReopen`); the user's own Quit stays a quit. Until the onboarding is finished, or its window
   closed, each launch opens it again on the page it reached, so a grant, a quit or an update never loses it.
 - It opens on its own at the first launch only (a menu bar app has nothing else that says it started). When the
   `whole` command starts Whole in the background first, it waits until the user opens Whole. `install.sh` starts it over

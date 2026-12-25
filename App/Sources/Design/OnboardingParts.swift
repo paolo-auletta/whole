@@ -221,6 +221,8 @@ struct AppTile: View {
     @Environment(\.wholeTheme) private var theme
     let icon: NSImage
     let name: String
+    /// False where Settings' list takes no drop: no hand.
+    var drags = true
 
     static let height: CGFloat = 48
     static let iconSize: CGFloat = 32
@@ -233,9 +235,11 @@ struct AppTile: View {
                 .frame(width: Self.iconSize, height: Self.iconSize)
             Text(name).font(WholeType.title).lineLimit(1)
             Spacer(minLength: 0)
-            Image(systemName: "hand.draw")
-                .font(WholeType.body)
-                .foregroundStyle(.tertiary)
+            if drags {
+                Image(systemName: "hand.draw")
+                    .font(WholeType.body)
+                    .foregroundStyle(.tertiary)
+            }
         }
         .padding(.horizontal, WholeMetrics.rowPadding)
         .frame(height: Self.height)

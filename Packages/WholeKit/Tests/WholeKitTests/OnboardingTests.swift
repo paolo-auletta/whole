@@ -461,3 +461,25 @@ import Testing
         #expect(near.y == 100)
     }
 }
+
+@Suite struct PermissionReopenTests {
+    private func reopens(
+        asked: Bool = true, front: Bool = true, sender: String? = nil, outside: Bool = true, ending: Bool = false
+    ) -> Bool {
+        PermissionReopen.reopens(
+            asked: asked, settingsInFront: front, quitSender: sender, fromOutside: outside, sessionEnding: ending)
+    }
+
+    @Test func reopensAfterSettingsQuitsItForAPermission() {
+        #expect(reopens())
+        #expect(reopens(sender: SettingsWindows.bundleIdentifier))
+    }
+
+    @Test func staysQuitOtherwise() {
+        #expect(!reopens(asked: false))
+        #expect(!reopens(front: false))
+        #expect(!reopens(outside: false))
+        #expect(!reopens(ending: true))
+        #expect(!reopens(sender: "com.apple.dock"))
+    }
+}

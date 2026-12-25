@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Serial, so Monitor reads never overlap and their results arrive in order.
     private let monitorQueue = DispatchQueue(label: "dev.whole.monitor", qos: .utility)
     private var statusItem: StatusItemController?
+    /// The quit under way is System Settings', for a permission: open again after it.
+    private var reopensAfterQuit = false
     private var cpu = CPULoadSensor()
     /// Read from the system in `applicationDidFinishLaunching`, after `SystemEvents` subscribes.
     private var policy = SamplingPolicy()
@@ -260,6 +262,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// scan, which is saved once it's reconciled with what the run deleted, bounded by `DiskSaveHold.defaultShutdownTimeout`
     /// (`applicationWillTerminate` waits for that save).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        // Read now: the event and the frontmost app are gone once the cleanup below is done.
+        reopensAfterQuit = Self.quitIsForPermission()
         let speedTest = speedTest
         let keepAwake = keepAwake
         let cleanEngine = cleanEngine
@@ -283,6 +287,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         disk.flushPendingSaves()
         systemEvents?.stop()
         host?.stop()
+        if reopensAfterQuit { Self.reopenOnceQuit() }
+    }
+
+    /// Settings' "Quit & Reopen" after a grant doesn't always reopen a menu bar app, so Whole does it (`PermissionReopen`).
+    private static func quitIsForPermission() -> Bool {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let quit = event.flatMap { $0.eventID == AEEventID(kAEQuitApplication) ? $0 : nil }
+        let sender = quit?.attributeDescriptor(forKeyword: AEKeyword(keySenderPIDAttr))
+            .flatMap { NSRunningApplication(processIdentifier: $0.int32Value)?.bundleIdentifier }
+        return PermissionReopen.reopens(
+            asked: PermissionGuide.askedForReopening,
+            settingsInFront: NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+                == SettingsWindows.bundleIdentifier,
+            quitSender: sender, fromOutside: quit != nil,
+            sessionEnding: quit?.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil)
+    }
+
+    /// Leaves a shell that waits for this process to end (30 s at most), then opens the app through LaunchServices. If
+    /// Settings has reopened it already, that only brings its window forward.
+    private static func reopenOnceQuit() {
+        let waiter = Process()
+        waiter.executableURL = URL(filePath: "/bin/sh")
+        waiter.arguments = [
+            "-c",
+            "n=0; while /bin/kill -0 \"$1\" 2>/dev/null; do n=$((n+1)); [ $n -gt 300 ] && exit; /bin/sleep 0.1; done; "
+                + "exec /usr/bin/open \"$2\"",
+            "sh", String(getpid()), AppIdentity.bundleURL.path,
+        ]
+        try? waiter.run()
     }
 
     /// Serves status (including quick capture), system, network, Awake, disk and clean requests. A failure is
