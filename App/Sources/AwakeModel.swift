@@ -362,9 +362,10 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
     /// The daemon's state, registering it first when it isn't: the first registration asks the user to allow it in
     /// System Settings, so it's `requiresApproval` until they do. `again` registers even when it says it is.
     ///
-    /// The public download's approval holds for one build of the helper (`LidHelperTrust.pinnedBuild`), so a record
-    /// from another build is removed first. Registering over it keeps the old build's record, and the old job in
-    /// launchd, which then blocks the new one even once the user allows it.
+    /// The public download's approval holds for one build of the helper (`LidHelperTrust.pinnedBuild`). macOS refuses
+    /// another build once, then makes a new record for it that the user has to allow, and leaves the refused job in
+    /// launchd, where it blocks the new one even once allowed. So a record from another build, or one still to be
+    /// allowed, is removed first, and the job with it.
     private func registered(again: Bool = false) async -> SMAppService.Status {
         let (plistName, helper) = (plistName, helper)
         return await withCheckedContinuation { continuation in
@@ -380,7 +381,8 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
                 // macOS BTM reports `.notFound` (record not found, -95) for a LaunchDaemon that has never been
                 // registered before, not `.notRegistered`. Register in both cases.
                 let missing = before == .notRegistered || before == .notFound
-                if again || missing || stale {
+                let refused = before == .requiresApproval && build != nil
+                if again || missing || stale || refused {
                     if !missing, build != nil { Self.unregister(service) }
                     // Right after a removal macOS can refuse the registration and leave none: again, a moment later.
                     for attempt in 1...Self.registerAttempts {
