@@ -614,7 +614,7 @@ Extensible. Every state is a success (exit 0). An app that lacks `disk.rescan` r
 parameter is a `usage` error.
 
 Whole also refreshes by itself when free space has moved 1 GB or more from the last scan, in either direction, whoever
-moved it: see the [Disk page](design/WINDOW.md#disk-analyzer).
+moved it, if it has Full Disk Access: see the [Disk page](design/WINDOW.md#disk-analyzer).
 
 ## `whole disk analyze`
 

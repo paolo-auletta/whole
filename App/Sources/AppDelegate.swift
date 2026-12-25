@@ -77,6 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         let disk = DiskAnalyzerModel(store: diskStore)
+        disk.hasFullAccess = { [probe] in await probe.check().fullDiskAccess == .granted }
         self.disk = disk
         let speedTest = SpeedTestCoordinator(store: .defaults(.standard))
         self.speedTest = speedTest

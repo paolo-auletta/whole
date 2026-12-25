@@ -150,7 +150,8 @@ Disk restores the saved overview at launch. Free space is live: the headline, th
 the same. The folders come from the last scan, which refreshes itself with one utility-priority scan on two workers:
 
 - when free space is 1 GB or more away from the last scan's, up or down, for 15 s (`DiskRefreshPolicy`), at most once
-  every five minutes while the page shows, every 30 minutes otherwise, and not in Low Power Mode or on a hot Mac;
+  every five minutes while the page shows, every 30 minutes otherwise, and not in Low Power Mode, on a hot Mac or
+  without Full Disk Access (macOS would ask about each folder);
 - when an agent runs `whole disk rescan` after a cleanup;
 - when the Disk page shows and the scan is at least 24 hours old.
 

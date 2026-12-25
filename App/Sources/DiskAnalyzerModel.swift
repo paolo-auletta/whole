@@ -187,8 +187,20 @@ enum DiskScanRoot {
                     self.refreshPolicy.due(available: usage.availableBytes, watched: self.visible), allowAutomatic,
                     self.canRefresh
                 else { return }
-                self.start(automatic: true)
+                self.startUnasked()
             }
+        }
+    }
+
+    /// Whether Whole has Full Disk Access (`ProtectedRootsAccessProbe`, which never prompts).
+    @ObservationIgnored var hasFullAccess: () async -> Bool = { false }
+
+    /// A scan nobody asked for: only with Full Disk Access. Without it macOS would ask about Downloads, Documents and
+    /// the rest, one prompt after another, over whatever the user is doing.
+    private func startUnasked() {
+        Task { [weak self] in
+            guard let self, await self.hasFullAccess(), self.canRefresh else { return }
+            self.start(automatic: true)
         }
     }
 
@@ -289,7 +301,7 @@ enum DiskScanRoot {
         guard !attempted, canRefresh, !session.resultIsFixture, let date = scanSummary?.scannedAt,
             Date().timeIntervalSince(date) >= 86400, quickClean?.reviewOpen != true
         else { return }
-        start(automatic: true)
+        startUnasked()
     }
 
     func start(automatic: Bool = false) {
