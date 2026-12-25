@@ -270,8 +270,13 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     static let finishWait: TimeInterval = 0.6
 
     #if DEBUG
-        /// `-WholeDebugGuide YES`: presses Allow as the window opens, flying from its center.
+        /// `-WholeDebugGuide YES`: presses Allow as the window opens, flying from its center. On Keep Awake's page, a
+        /// moment later, for its grant.
         func pressAllowForDebugging() {
+            if model?.flow.step == .keepAwake {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.allowLid() }
+                return
+            }
             access.requestAccess(flyingFrom: window.map { NSPoint(x: $0.frame.midX, y: $0.frame.midY) })
         }
 

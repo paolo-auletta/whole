@@ -182,7 +182,8 @@ import WholeKit
     /// Whether the lid can be held, asking the helper itself. Unless `asking`, a helper the user hasn't allowed yet is
     /// left alone: only registering it makes macOS ask.
     func lidAccess(asking: Bool) async -> LidAccess {
-        guard !pinned else { return .needsApproval }
+        // A picture grants it when asked, so the Gallery can show the page both ways.
+        guard !pinned else { return asking ? .allowed : .needsApproval }
         guard hasLidHelper else { return .unavailable }
         if !asking, !(await LidHelper.isAllowed()) { return .needsApproval }
         return LidAccess(await coordinator.tryLid())

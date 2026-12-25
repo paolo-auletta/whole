@@ -229,7 +229,7 @@ The detailed descriptions below describe Full. Reduced changes only these behavi
 
 The strong ease-out is a timing curve with control points 0.23, 1, 0.32, 1. Hover, tip, swap, dim,
 panel fades, menu bar activity, capture feedback, permission-guide flight and wait durations retain their
-existing values. Permission hint/action crossfades remain synchronized in both styles. Reduced is an app
+existing values. Permission hint/action hand-overs remain synchronized in both styles. Reduced is an app
 preference; it does not change the system Accessibility setting. Pending human checks include interactive
 feel, light/dark rendering and system Reduce Motion. No energy measurement is claimed for this preference.
 
@@ -301,8 +301,8 @@ feel, light/dark rendering and system Reduce Motion. No energy measurement is cl
   with `WholeMotion.page`, and its gauges are already full. On "You're set" the pointer takes 0.7 s to the ring
   (`WholeMotion.ringReach`) and the panel opens on its click. The page dots' pill, the
   buttons and their labels move with the page. Under Reduce Motion it's a plain 0.2 s cross-fade
-  (`WholeMotion.crossfade`). A permission grant cross-fades its hint and Allow/"✓ Allowed" action together in place
-  (`WholeMotion.swap`, 0.12 s, ease out), with no scale or layout spring. Its icon and title don't animate, though a hint that wrapped to two lines
+  (`WholeMotion.crossfade`). A permission grant hands over its hint and Allow/"✓ Allowed" action together in place
+  (`WholeMotion.handOver`: the old words gone in 70 ms, then the new ones), as do the buttons' labels, with no scale or layout spring. Its icon and title don't animate, though a hint that wrapped to two lines
   leaves the row a line shorter once the fade ends; Reduce Motion switches both at once. A permission's page holds the grant for 1.2 s (`WholeMotion.grantBeat`), then moves on to the next one.
 - **The tile's flight:** clicking Allow lifts a copy of the app's tile out of the row (0.18 s, rising
   12 pt, scale 0.7 → 0.8, fading in) while System Settings opens; once the guide card is on screen it arcs over to

@@ -7,7 +7,7 @@ import WholeKit
 /// What the onboarding window shows, shared between its controller (which feeds it reports and acts on its buttons)
 /// and the view.
 @Observable final class OnboardingModel {
-    var flow: OnboardingFlow
+    var flow: OnboardingFlow { didSet { if flow.step != oldValue.step { showTab(for: flow.step) } } }
     /// Quick Capture, for its switch, its shortcut and Screen Recording.
     @ObservationIgnored let capture: QuickCapture
     /// Whether this Mac has a lid, and this build the helper that holds it.
@@ -29,6 +29,16 @@ import WholeKit
         self.flow = flow
         self.capture = capture
         self.canHoldLid = canHoldLid
+        showTab(for: flow.step)
+    }
+
+    /// With the page, so the panel arrives on its tab: Keep Awake's own, and all the colors for the look.
+    private func showTab(for step: OnboardingStep) {
+        switch step {
+        case .keepAwake: section = .awake
+        case .appearance: section = .monitor
+        default: break
+        }
     }
 }
 
@@ -75,7 +85,6 @@ struct OnboardingView: View {
         .onChange(of: MenuBarSettingsModel.shared.popover.awake) { _, on in
             model.flow.holdsLid = on && model.canHoldLid
         }
-        .onChange(of: flow.step, initial: true) { _, step in if step == .keepAwake { model.section = .awake } }
         .onChange(of: model.capture.screenRecording) { _, access in model.recording(access) }
     }
 
@@ -183,9 +192,14 @@ struct OnboardingView: View {
     }
 
     private func primaryButton(_ step: OnboardingStep) -> some View {
-        Button(Self.primaryLabel(step)) { model.primary() }
-            .buttonStyle(.capsule(.primary, leadsOn: true))
-            .keyboardShortcut(.defaultAction)
+        let label = Self.primaryLabel(step)
+        return Button {
+            model.primary()
+        } label: {
+            ZStack { Text(label).id(label).transition(reduceMotion ? .opacity : WholeMotion.handOver) }
+        }
+        .buttonStyle(.capsule(.primary, leadsOn: true))
+        .keyboardShortcut(.defaultAction)
     }
 
     private func bar(_ flow: OnboardingFlow) -> some View {
@@ -196,6 +210,7 @@ struct OnboardingView: View {
             Spacer(minLength: 0)
             if flow.canSkip {
                 Button("Skip for Now") { model.skip() }.buttonStyle(.capsule(.quiet))
+                    .transition(reduceMotion ? .opacity : WholeMotion.handOver)
             }
             primaryButton(flow.step).disabled(!flow.canContinue)
         }
@@ -558,10 +573,11 @@ struct MenuBarPreview: View {
             click = .done
             return
         }
-        model.section = .monitor
         click = .waiting
         do {
             try await Task.sleep(for: WholeMotion.ringWait)
+            // Once the panel has gone, so no tab moves while it fades.
+            model.section = .monitor
             click = .aiming
             try await Task.sleep(for: WholeMotion.ringReachWait)
             click = .pressed
@@ -664,8 +680,8 @@ struct MenuBarPreview: View {
                 model: PanelExample.monitor, network: PanelExample.network,
                 onFirstRow: { if $0 > 0 { firstRow = $0 } })
         case .awake:
-            // On its own page, allowing the lid turns its switch on in the picture.
-            let lid = model.flow.step == .keepAwake && model.flow.lid == .allowed
+            // Allowing the lid turns its switch on in the picture.
+            let lid = model.flow.lid == .allowed
             AwakePanelView(
                 awake: lid ? PanelExample.awakeLidClosed : PanelExample.awake,
                 onFirstRow: { if $0 > 0 { firstRow = $0 } })

@@ -110,10 +110,9 @@ struct PermissionRow: View {
         }
     }
 
-    /// Hint and action answer the same grant event, with one fade and no layout spring or delayed callback.
-    private var grantTransition: AnyTransition {
-        .opacity.animation(ReduceMotion.animation(WholeMotion.swap, reduceMotion))
-    }
+    /// Hint and action answer the same grant event together, the old words gone before the new ones come, with no
+    /// layout spring or delayed callback.
+    private var grantTransition: AnyTransition { reduceMotion ? .identity : WholeMotion.handOver }
 
     @ViewBuilder private var hintText: some View {
         switch hint {

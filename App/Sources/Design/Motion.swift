@@ -124,7 +124,7 @@ enum WholeMotion {
     static let pageOut = Animation.easeOut(duration: 0.1)
     static let pageIn = Animation.easeOut(duration: 0.24).delay(0.09)
     static let pageShift: CGFloat = 10
-    /// The onboarding's page changing (`AnyTransition.onboardingPage`): the page dots' pill and the buttons' labels move with it (a grant's "Allowed" cross-fades in `swap`). A critically damped
+    /// The onboarding's page changing (`AnyTransition.onboardingPage`): the page dots' pill and the buttons' labels move with it (a grant's "Allowed" takes `handOver`). A critically damped
     /// spring.
     static var page: Animation { isReduced ? shortReveal : Animation.smooth(duration: 0.35) }
     /// A piece of the window's bar growing and shrinking (`WindowBarPiece`), with the least of a settle at the end, and
