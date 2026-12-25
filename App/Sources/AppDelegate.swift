@@ -290,18 +290,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if reopensAfterQuit { Self.reopenOnceQuit() }
     }
 
-    /// Settings' "Quit & Reopen" after a grant doesn't always reopen a menu bar app, so Whole does it (`PermissionReopen`).
+    /// Settings' "Quit & Reopen" after a grant doesn't bring a menu bar app back, so Whole does it (`PermissionReopen`).
     private static func quitIsForPermission() -> Bool {
         let event = NSAppleEventManager.shared().currentAppleEvent
         let quit = event.flatMap { $0.eventID == AEEventID(kAEQuitApplication) ? $0 : nil }
         let sender = quit?.attributeDescriptor(forKeyword: AEKeyword(keySenderPIDAttr))
-            .flatMap { NSRunningApplication(processIdentifier: $0.int32Value)?.bundleIdentifier }
-        return PermissionReopen.reopens(
-            asked: PermissionGuide.askedForReopening,
-            settingsInFront: NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-                == SettingsWindows.bundleIdentifier,
+            .flatMap { executablePath(of: $0.int32Value) }
+        let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        let reopens = PermissionReopen.reopens(
             quitSender: sender, fromOutside: quit != nil,
-            sessionEnding: quit?.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil)
+            sessionEnding: quit?.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil,
+            askedInSettings: PermissionGuide.askedForReopening && front == SettingsWindows.bundleIdentifier)
+        if quit != nil {
+            Logger(subsystem: "dev.whole", category: "quit").notice(
+                "Asked to quit by \(sender ?? "unknown", privacy: .public); reopens: \(reopens)")
+        }
+        return reopens
+    }
+
+    private static func executablePath(of pid: pid_t) -> String? {
+        var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        guard pid > 0, proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return nil }
+        return String(cString: buffer)
     }
 
     /// Leaves a shell that waits for this process to end (30 s at most), then opens the app through LaunchServices. If

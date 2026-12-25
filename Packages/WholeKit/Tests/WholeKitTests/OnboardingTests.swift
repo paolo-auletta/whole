@@ -463,23 +463,25 @@ import Testing
 }
 
 @Suite struct PermissionReopenTests {
+    private static let settings = PermissionReopen.settingsPage + "Contents/MacOS/SecurityPrivacyExtension"
+
     private func reopens(
-        asked: Bool = true, front: Bool = true, sender: String? = nil, outside: Bool = true, ending: Bool = false
+        _ sender: String?, outside: Bool = true, ending: Bool = false, asked: Bool = false
     ) -> Bool {
         PermissionReopen.reopens(
-            asked: asked, settingsInFront: front, quitSender: sender, fromOutside: outside, sessionEnding: ending)
+            quitSender: sender, fromOutside: outside, sessionEnding: ending, askedInSettings: asked)
     }
 
-    @Test func reopensAfterSettingsQuitsItForAPermission() {
-        #expect(reopens())
-        #expect(reopens(sender: SettingsWindows.bundleIdentifier))
+    @Test func reopensAfterSettingsQuitsIt() {
+        #expect(reopens(Self.settings))
+        #expect(reopens(nil, asked: true))
     }
 
     @Test func staysQuitOtherwise() {
-        #expect(!reopens(asked: false))
-        #expect(!reopens(front: false))
-        #expect(!reopens(outside: false))
-        #expect(!reopens(ending: true))
-        #expect(!reopens(sender: "com.apple.dock"))
+        #expect(!reopens("/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock", asked: true))
+        #expect(!reopens("/tmp" + Self.settings))
+        #expect(!reopens(nil))
+        #expect(!reopens(nil, outside: false, asked: true))
+        #expect(!reopens(Self.settings, ending: true))
     }
 }

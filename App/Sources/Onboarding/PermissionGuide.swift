@@ -66,8 +66,11 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         /// Privacy & Security › Screen & System Audio Recording: drag Whole into the list. Asking doesn't reliably list
         /// it there, and a drop adds it, turned on.
         case screenRecording
-        /// General › Login Items & Extensions: Open at Login, and the lid helper under Allow in the Background.
-        case loginItems
+        /// General › Login Items & Extensions, its list Open at Login.
+        case openAtLogin
+        /// The same page, further down: Background App Activity, where the lid helper is Whole's switch. Being in Open
+        /// at Login doesn't allow it.
+        case lidHelper
 
         var url: URL {
             switch self {
@@ -75,7 +78,8 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
                 URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles")!
             case .screenRecording:
                 URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!
-            case .loginItems: URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")!
+            case .openAtLogin, .lidHelper:
+                URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")!
             }
         }
 
@@ -83,25 +87,32 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
             switch self {
             case .fullDiskAccess: "Drag \(AppIdentity.name) into the Full Disk Access list above"
             case .screenRecording: "Drag \(AppIdentity.name) into the Screen Recording list above"
-            case .loginItems: "Turn on \(AppIdentity.name) in the lists above"
+            case .openAtLogin: "Add or remove \(AppIdentity.name) in Open at Login above"
+            case .lidHelper: "Scroll to Background App Activity, turn on \(AppIdentity.name)"
             }
         }
 
-        /// Login Items takes no drop: registering lists Whole there, with its switch.
-        var dragsTile: Bool { self != .loginItems }
+        /// Login Items has Whole already: registering lists it there.
+        var dragsTile: Bool { needsReopen }
 
         /// macOS applies the grant only to a new process, so Settings asks to quit Whole.
-        var needsReopen: Bool { self != .loginItems }
+        var needsReopen: Bool { self == .fullDiskAccess || self == .screenRecording }
     }
 
     /// The one guide open for a pane other than Full Disk Access (`FullDiskAccessController` keeps that one).
     private static var current: PermissionGuide?
 
     /// Opens Settings on `pane` with the guide over it, closing one already open.
-    static func show(_ pane: Pane, flyingFrom click: NSPoint? = AppActivation.click(in: NSApp.keyWindow)) {
+    static func show(
+        _ pane: Pane, flyingFrom click: NSPoint? = AppActivation.click(in: NSApp.keyWindow),
+        onClose: @escaping () -> Void = {}
+    ) {
         current?.close()
         let guide = PermissionGuide(pane: pane)
-        guide.onClose = { [weak guide] in if current === guide { current = nil } }
+        guide.onClose = { [weak guide] in
+            if current === guide { current = nil }
+            onClose()
+        }
         current = guide
         guide.open(flyingFrom: click)
     }

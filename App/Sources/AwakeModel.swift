@@ -25,6 +25,11 @@ import WholeKit
     /// A picture of one state (the onboarding's; Debug: the Gallery, `-WholeDebugAwake`): it never follows the coordinator, and its
     /// actions change only the picture.
     @ObservationIgnored private var pinned = false
+    /// The user just asked for the lid here (its switch, or Start with it on): if it needs allowing, Settings opens.
+    /// A start from the command line never does.
+    @ObservationIgnored private var askedForLid = false
+    /// Looks for the approval while the guide over Settings is open.
+    @ObservationIgnored private var approvalPoll: Timer?
 
     private static let presetsKey = "WholeAwakePresets"
     private(set) var presets = AwakePresets()
@@ -55,6 +60,7 @@ import WholeKit
             for await snapshot in await coordinator.updates() {
                 guard let self else { return }
                 if snapshot != self.snapshot { self.snapshot = snapshot }
+                self.guideIfAsked()
             }
         }
     }
@@ -115,6 +121,7 @@ import WholeKit
     func start() {
         guard !pinned else { return pin(on: true) }
         let (duration, lidClosed) = (duration, lidClosed)
+        askedForLid = lidClosed
         Task { await coordinator.start(duration, lidClosed: lidClosed) }
     }
 
@@ -143,6 +150,7 @@ import WholeKit
         self.lidClosed = lidClosed
         defaults.set(lidClosed, forKey: Self.lidKey)
         guard !pinned else { return }
+        askedForLid = lidClosed && isOn
         Task { await coordinator.setLidClosed(lidClosed) }
     }
 
@@ -153,9 +161,39 @@ import WholeKit
         Task { await coordinator.retryLid() }
     }
 
-    /// System Settings on Login Items & Extensions, where the lid helper is allowed.
+    /// System Settings on Login Items & Extensions, where the lid helper is allowed. While the guide is open it looks
+    /// for the approval, then closes the guide and holds the lid.
     func openLoginItems() {
-        PermissionGuide.show(.loginItems)
+        approvalPoll?.invalidate()
+        PermissionGuide.show(.lidHelper) { [weak self] in
+            self?.approvalPoll?.invalidate()
+            self?.approvalPoll = nil
+        }
+        let poll = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkApproval() }
+        }
+        poll.tolerance = 0.25
+        RunLoop.main.add(poll, forMode: .common)
+        approvalPoll = poll
+    }
+
+    private func checkApproval() {
+        Task { [weak self] in
+            guard await LidHelper.isAllowed(), let self, self.approvalPoll != nil else { return }
+            PermissionGuide.closeCurrent()
+            self.retryLid()
+        }
+    }
+
+    private func guideIfAsked() {
+        guard askedForLid else { return }
+        switch snapshot.lid {
+        case .needsApproval:
+            askedForLid = false
+            openLoginItems()
+        case .off, .starting: break
+        default: askedForLid = false
+        }
     }
 
     #if DEBUG
@@ -220,6 +258,17 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
         let plist = Bundle.main.bundleURL.appending(path: "Contents/Library/LaunchDaemons").appending(path: plistName)
         guard FileManager.default.fileExists(atPath: plist.path), Self.helperRequirement(label: label) != nil else {
             return nil
+        }
+    }
+
+    /// Whether the user allows the helper in Login Items now.
+    static func isAllowed() async -> Bool {
+        guard let id = Bundle.main.bundleIdentifier else { return false }
+        let plistName = LidHelperIdentity.plistName(appBundleID: id)
+        return await withCheckedContinuation { continuation in
+            LaunchAtLogin.queue.async {
+                continuation.resume(returning: SMAppService.daemon(plistName: plistName).status == .enabled)
+            }
         }
     }
 

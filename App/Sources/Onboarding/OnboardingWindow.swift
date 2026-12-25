@@ -69,6 +69,9 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             record.markShown(on: flow.step)
             access.addReportHandler(for: self) { [weak self] report in self?.reported(report) }
             access.viewerOpened()
+            // Reopened after the grant: Screen Recording is known at once, so nothing else would report it. Full Disk
+            // Access comes with the first report.
+            if step == .quickCapture, capture.screenRecording == .granted { granted(on: .quickCapture) }
         }
         if StatusItemController.hidden, let window {
             // Behind the desktop picture, as the hidden main window.

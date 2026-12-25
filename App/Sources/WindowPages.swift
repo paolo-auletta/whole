@@ -39,7 +39,7 @@ struct SettingsSection: View {
 
     /// System Settings on Login Items & Extensions, with the guide over it.
     static func openLoginItems() {
-        PermissionGuide.show(.loginItems)
+        PermissionGuide.show(.openAtLogin)
     }
 }
 
@@ -769,10 +769,10 @@ struct ScreenRecordingRow: View {
         switch capture.screenRecording {
         case .granted where brief: .note("Ready to read text")
         case .denied where brief:
-            asked ? .action("Turn it on, then Quit & Reopen") : .note("Nothing is recorded or kept")
+            asked ? .action("Drag it in, then Quit & Reopen") : .note("Nothing is recorded or kept")
         case .granted: .note("Lets \(AppIdentity.name) read the text you select. Nothing is recorded or kept.")
         case .denied where asked:
-            .action("Turn on \(AppIdentity.name) in System Settings, then choose Quit & Reopen.")
+            .action("Drag \(AppIdentity.name) into the list in System Settings, then choose Quit & Reopen.")
         case .denied: .action("Needed to read the text you select. Nothing is recorded or kept.")
         case .unknown: .pending("Checking…")
         }

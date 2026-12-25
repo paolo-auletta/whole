@@ -115,11 +115,11 @@ import os
         screenRecording = ScreenGrab.access
     }
 
-    /// Settings' Allow…: asks once (macOS's prompt, the first time, which also lists Whole in System Settings), then
-    /// opens the Screen Recording pane.
+    /// Settings' Allow…: opens the Screen Recording pane with the guide, whose tile adds Whole to the list. macOS's own
+    /// prompt would only cover it and lead to the same place.
     func requestPermission() {
-        if !ScreenGrab.requestAccess() { ScreenGrab.openSettings() }
         refreshPermission()
+        if screenRecording != .granted { ScreenGrab.openSettings() }
     }
 
     private func register() {
