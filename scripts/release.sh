@@ -10,7 +10,7 @@
 # be replaced: with a new one install.sh refuses to update, and everyone grants Full Disk Access again. Its private key
 # lives in its own keychain on the maintainer's Mac, never in the repository or in CI.
 #
-# Without a team signature the lid helper can't check who talks to it, so the download doesn't include it.
+# The lid helper ships too: it and the app check each other by this certificate (`LidHelperTrust`).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,6 +20,7 @@ readonly KEYCHAIN="$HOME/Library/Keychains/whole-release.keychain-db"
 readonly PASSWORD_ITEM="Whole release keychain"
 readonly OUT="$ROOT/.build/release"
 readonly APP="$OUT/Whole.app"
+readonly HELPER="$APP/Contents/MacOS/whole-awake-helper"
 
 # As in the Makefile: the full Xcode, even if xcode-select points at the Command Line Tools.
 if [[ -z "${DEVELOPER_DIR:-}" && "$(xcode-select -p 2>/dev/null)" == *CommandLineTools* &&
@@ -112,15 +113,13 @@ build() {
 	rm -rf "$OUT"
 	mkdir -p "$OUT"
 	ditto "$built" "$APP"
-	rm "$APP/Contents/MacOS/whole-awake-helper"
-	rm -r "$APP/Contents/Library/LaunchDaemons"
-	rmdir "$APP/Contents/Library"
 	cp LICENSE "$APP/Contents/Resources/Licenses/Whole-LICENSE.txt"
 	xattr -cr "$APP"
 	# The debug map names every object file by its path on this Mac.
-	xcrun strip -S -x "$APP/Contents/MacOS/Whole" "$APP/Contents/Helpers/whole" 2>/dev/null
+	xcrun strip -S -x "$APP/Contents/MacOS/Whole" "$APP/Contents/Helpers/whole" "$HELPER" 2>/dev/null
 
 	sign "$certificate" --identifier dev.whole.cli "$APP/Contents/Helpers/whole"
+	sign "$certificate" --identifier dev.whole.app.awake-helper "$HELPER"
 	sign "$certificate" --identifier dev.whole.app --entitlements App/Whole.entitlements "$APP"
 	check "$certificate"
 
@@ -133,7 +132,10 @@ check() {
 	local certificate="$1" file info
 	codesign --verify --strict --deep -R="identifier \"dev.whole.app\" and certificate leaf = H\"$certificate\"" "$APP" ||
 		die "the app's signature is wrong."
-	for file in "$APP/Contents/MacOS/Whole" "$APP/Contents/Helpers/whole"; do
+	codesign --verify --strict -R="identifier \"dev.whole.app.awake-helper\" and certificate leaf = H\"$certificate\"" \
+		"$HELPER" || die "the lid helper's signature is wrong."
+	[[ -f "$APP/Contents/Library/LaunchDaemons/dev.whole.app.awake-helper.plist" ]] || die "the lid helper's plist is missing."
+	for file in "$APP/Contents/MacOS/Whole" "$APP/Contents/Helpers/whole" "$HELPER"; do
 		# Read in full first: with pipefail, `grep -q` ending the pipe early would change the answer.
 		info="$(codesign -dv --entitlements - "$file" 2>&1)" || die "can't read the signature of $file."
 		[[ "$info" == *"flags=0x10000(runtime)"* ]] || die "$file has no Hardened Runtime."

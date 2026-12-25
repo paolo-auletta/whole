@@ -37,10 +37,9 @@ struct SettingsSection: View {
         return "\(AppIdentity.name) \(short)" + (build.map { " (\($0))" } ?? "")
     }
 
-    /// System Settings on Login Items & Extensions.
+    /// System Settings on Login Items & Extensions, with the guide over it.
     static func openLoginItems() {
-        guard let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") else { return }
-        NSWorkspace.shared.open(url)
+        PermissionGuide.show(.loginItems)
     }
 }
 

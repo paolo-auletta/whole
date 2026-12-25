@@ -53,12 +53,9 @@ enum ScreenGrab {
     /// that it only answers. Only ever called for something the user did (a capture, Settings' Allow…).
     @discardableResult static func requestAccess() -> Bool { CGRequestScreenCaptureAccess() }
 
-    /// System Settings › Privacy & Security › Screen & System Audio Recording.
+    /// System Settings › Privacy & Security › Screen & System Audio Recording, with the guide over it.
     static func openSettings() {
-        guard
-            let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
-        else { return }
-        NSWorkspace.shared.open(url)
+        PermissionGuide.show(.screenRecording)
     }
 }
 

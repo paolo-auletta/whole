@@ -43,10 +43,10 @@ jobs:
       - name: The first open shows the onboarding
         run: test "$(defaults read dev.whole.app OnboardingShown)" = 1
 
-      - name: Keep Awake says the lid mode isn't there, and asks for nothing
+      - name: Keep Awake's lid mode waits for the user to allow the helper
         run: |
           ~/.local/bin/whole awake start --for 5m --lid-closed --json | tee awake.json
-          grep -q '"state":"unavailable"' awake.json
+          grep -q '"state":"needs-approval"' awake.json
           ~/.local/bin/whole awake stop --json
 
       - name: Update over a running copy

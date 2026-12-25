@@ -155,7 +155,7 @@ import WholeKit
 
     /// System Settings on Login Items & Extensions, where the lid helper is allowed.
     func openLoginItems() {
-        SMAppService.openSystemSettingsLoginItems()
+        PermissionGuide.show(.loginItems)
     }
 
     #if DEBUG
@@ -208,10 +208,12 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
     private var holding = false
     /// Bumped on every `hold()` / `release()` so a stale post-interruption re-hold cannot race with a release.
     private var epoch = 0
+    /// Whether this launch already registered the helper again after it didn't answer (`hold()`).
+    private var reregistered = false
     private var onHoldLost: (@Sendable () -> Void)?
 
-    /// Nil when this build has no helper, or no team signature the app and the helper could check each other by (an
-    /// unsigned build, the public download): macOS would ask the user to allow a helper that can never answer.
+    /// Nil when this build has no helper, or no signature the app and the helper could check each other by (an unsigned
+    /// or ad hoc build): macOS would ask the user to allow a helper that can never answer.
     init?(appBundleID: String) {
         label = LidHelperIdentity.label(appBundleID: appBundleID)
         plistName = LidHelperIdentity.plistName(appBundleID: appBundleID)
@@ -231,7 +233,29 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
         case .requiresApproval: return .needsApproval
         default: return .unavailable
         }
-        guard var connection = connect() else { return .unavailable }
+        if await tryHold() { return .held }
+        // Another build of Whole (one from source, signed by a team, then the download, or the other way round) can
+        // leave a record that says enabled while launchd has no helper of this build's to answer. Registering again
+        // loads this build's, once per launch. Unregistering first would turn Whole off in Login Items.
+        guard
+            lock.withLock({ () -> Bool in
+                defer { reregistered = true }
+                return !reregistered
+            })
+        else { return .unavailable }
+        Self.log.notice("Lid helper didn't answer; registering it again")
+        switch await registered(again: true) {
+        case .enabled: break
+        // Refused: Whole is off in Login Items, where the user can turn it back on.
+        case .requiresApproval, .notRegistered: return .needsApproval
+        default: return .unavailable
+        }
+        return await tryHold() ? .held : .unavailable
+    }
+
+    /// Asks the registered helper to hold, with one reconnect. False if it never answers.
+    private func tryHold() async -> Bool {
+        guard var connection = connect() else { return false }
         var held = await acquire(connection)
         if !held {
             // Registration may return enabled just before launchd can answer. Drop a stale first connection and try
@@ -239,14 +263,14 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
             Self.log.notice("First lid hold failed; reconnecting for one retry")
             invalidate(connection)
             try? await Task.sleep(for: Self.retryDelay)
-            guard let retried = connect() else { return .unavailable }
+            guard let retried = connect() else { return false }
             connection = retried
             held = await acquire(connection)
         }
         if !held {
             invalidate(connection)
         }
-        return held ? .held : .unavailable
+        return held
     }
 
     func release() async {
@@ -266,8 +290,8 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
     }
 
     /// The daemon's state, registering it first when it isn't: the first registration asks the user to allow it in
-    /// System Settings, so it's `requiresApproval` until they do.
-    private func registered() async -> SMAppService.Status {
+    /// System Settings, so it's `requiresApproval` until they do. `again` registers even when it says it is.
+    private func registered(again: Bool = false) async -> SMAppService.Status {
         let plistName = plistName
         return await withCheckedContinuation { continuation in
             LaunchAtLogin.queue.async {
@@ -276,7 +300,7 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
                 Self.log.info("Lid helper status before registration: \(Self.status(before), privacy: .public)")
                 // macOS BTM reports `.notFound` (record not found, -95) for a LaunchDaemon that has never been
                 // registered before, not `.notRegistered`. Register in both cases.
-                if before == .notRegistered || before == .notFound {
+                if again || before == .notRegistered || before == .notFound {
                     do {
                         try service.register()
                     } catch {
@@ -316,7 +340,7 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
             if let connection { return connection }
             // Fail closed on unsigned builds (matching the helper's own code-signing check).
             guard let requirement = Self.helperRequirement(label: label) else {
-                Self.log.error("Refusing to connect to lid helper without a team code-signing requirement")
+                Self.log.error("Refusing to connect to lid helper without a code-signing requirement")
                 return nil
             }
             let connection = NSXPCConnection(machServiceName: label, options: .privileged)
@@ -420,19 +444,9 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
         return timedOut.0
     }
 
-    /// The helper this app trusts: its identifier, signed by the app's own team. Nil for an unsigned build.
+    /// The helper this app trusts: its identifier, signed like the app (`LidHelperTrust`). Nil for an unsigned build.
     private static func helperRequirement(label: String) -> String? {
-        var code: SecCode?
-        guard SecCodeCopySelf([], &code) == errSecSuccess, let code else { return nil }
-        var staticCode: SecStaticCode?
-        guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode else { return nil }
-        var info: CFDictionary?
-        guard
-            SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info)
-                == errSecSuccess,
-            let team = (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String, !team.isEmpty
-        else { return nil }
-        return "identifier \"\(label)\" and anchor apple generic and certificate leaf[subject.OU] = \"\(team)\""
+        LidHelperTrust.requirement(identifier: label)
     }
 
     /// Resumes a continuation once: XPC may call both the reply and the error handler.

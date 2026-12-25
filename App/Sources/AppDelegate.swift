@@ -191,7 +191,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.mainMenu = MainMenu.make()
         let dockIcon = DockIconController()
         mainWindow.onShow = { dockIcon.update() }
-        onboarding.onShow = { dockIcon.update() }
+        // Until the onboarding is done it's the only thing Whole shows: the menu bar icon appears as it closes, and its
+        // last Continue opens the panel under it.
+        onboarding.onShow = { [weak statusItem] in
+            statusItem?.isShown = false
+            dockIcon.update()
+        }
+        onboarding.onClose = { [weak statusItem] in statusItem?.isShown = true }
         onboarding.onFinish = { [weak statusItem] in statusItem?.open() }
         access.onGranted = { [weak self] in
             guard let self else { return }
@@ -201,6 +207,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mainWindow.onDiskVisibility = { [weak statusItem] visible in statusItem?.diskVisible = visible }
         self.statusItem = statusItem
         openOnboardingIfDue()
+        if !onboarding.isOpen { statusItem.isShown = true }
         // Queued before the socket opens, on the queue status reads use, so the first `whole status` waits for it
         // (up to its 1 s read timeout).
         registerLaunchAtLoginOnce()

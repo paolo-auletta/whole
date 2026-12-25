@@ -106,6 +106,7 @@ final class FullDiskAccessController {
     /// that was in Whole's window: the guide's tile flies from there.
     func requestAccess(flyingFrom click: NSPoint?) {
         guide?.close()
+        PermissionGuide.closeCurrent()
         let guide = PermissionGuide()
         guide.onClose = { [weak self, weak guide] in
             guard let self, self.guide === guide else { return }

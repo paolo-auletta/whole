@@ -1,11 +1,10 @@
 import Foundation
-import Security
 import WholeKit
 
 // The lid helper (`whole-awake-helper`): a launch daemon the app registers with `SMAppService.daemon` and the user
 // allows once in System Settings › General › Login Items & Extensions. It runs as root for one thing: turning the
 // system's `SleepDisabled` setting on while the app holds it (Keep awake with the lid closed), and off again
-// (`LidSleepGuard`). Only the app, signed by the same team, may connect. A hold lasts as long as its connection, so a
+// (`LidSleepGuard`). Only the app, signed the same way, may connect. A hold lasts as long as its connection, so a
 // quit or a crash of the app lets the Mac sleep again. It reconciles at launch (it runs at load, so at every boot too)
 // and exits once nothing holds and nobody is connected; launchd starts it again on the app's next connection.
 
@@ -18,20 +17,10 @@ let marker = URL(filePath: "/Library/Application Support").appending(path: label
 let lidGuard = LidSleepGuard(calls: .live(marker: marker))
 lidGuard.reconcile()
 
-/// The app this helper serves: the same team's signature with the app's identifier. Nil when the helper itself isn't
-/// signed by a team (an unsigned build), which then serves nobody.
+/// The app this helper serves: its identifier, signed like this helper (`LidHelperTrust`). Nil when the helper itself
+/// isn't signed with a certificate (an unsigned or ad hoc build), which then serves nobody.
 func clientRequirement() -> String? {
-    var code: SecCode?
-    guard SecCodeCopySelf([], &code) == errSecSuccess, let code else { return nil }
-    var staticCode: SecStaticCode?
-    guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode else { return nil }
-    var info: CFDictionary?
-    guard
-        SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info)
-            == errSecSuccess,
-        let team = (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String, !team.isEmpty
-    else { return nil }
-    return "identifier \"\(appID)\" and anchor apple generic and certificate leaf[subject.OU] = \"\(team)\""
+    LidHelperTrust.requirement(identifier: appID)
 }
 
 /// Everything below runs on the main queue: the guard isn't thread safe.

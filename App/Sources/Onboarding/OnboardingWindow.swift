@@ -186,6 +186,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         guard let step = model?.flow.step else { return }
         record.markReached(step)
         if step != .fullDiskAccess { access.dismissGuide() }
+        PermissionGuide.closeCurrent()
         resize(for: step)
     }
 
