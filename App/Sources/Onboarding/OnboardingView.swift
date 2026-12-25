@@ -7,11 +7,11 @@ import WholeKit
 /// What the onboarding window shows, shared between its controller (which feeds it reports and acts on its buttons)
 /// and the view.
 @Observable final class OnboardingModel {
-    var flow: OnboardingFlow
+    var flow: OnboardingFlow { didSet { if flow.step != oldValue.step { showTab(for: flow.step) } } }
     /// Quick Capture, for its switch, its shortcut and Screen Recording.
     @ObservationIgnored let capture: QuickCapture
-    /// Off while the window changes size between the welcome and the other pages, so only an empty window moves.
-    var contentShown = true
+    /// Whether this Mac has a lid, and this build the helper that holds it.
+    @ObservationIgnored let canHoldLid: Bool
     /// The tab the picture of the panel shows, and the tool under the pointer.
     var section = PopoverSection.monitor
     var pointed: ToolPage?
@@ -19,17 +19,29 @@ import WholeKit
     @ObservationIgnored var back: () -> Void = {}
     @ObservationIgnored var skip: () -> Void = {}
     @ObservationIgnored var allow: () -> Void = {}
+    @ObservationIgnored var allowLid: () -> Void = {}
     /// Screen Recording's state changed.
     @ObservationIgnored var recording: (ScreenRecordingAccess) -> Void = { _ in }
 
-    init(flow: OnboardingFlow, capture: QuickCapture) {
+    init(flow: OnboardingFlow, capture: QuickCapture, canHoldLid: Bool = true) {
         self.flow = flow
         self.capture = capture
+        self.canHoldLid = canHoldLid
+        showTab(for: flow.step)
+    }
+
+    /// With the page, so the panel arrives on its tab: Keep Awake's own, and all the colors for the look.
+    private func showTab(for step: OnboardingStep) {
+        switch step {
+        case .keepAwake: section = .awake
+        case .appearance: section = .monitor
+        default: break
+        }
     }
 }
 
-/// The onboarding: Welcome → Tools → Quick Capture → Full Disk Access → Appearance → You're set (only the pages
-/// needed; `OnboardingFlow`), in its own window. The welcome is a small centered page. The window then grows, and every
+/// The onboarding: Welcome → Tools → Quick Capture → Keep Awake → Full Disk Access → Appearance → You're set (only the
+/// pages needed; `OnboardingFlow`), in its own window. The welcome is centered; its picture and words then slide in over the same window, and every
 /// other page is a headline (`OnboardingTitle`) over short rows, a card each, on the left, beside one picture as tall as
 /// the window. What leaves fades out before what's next fades in, and the dots and the buttons stay where they are.
 struct OnboardingView: View {
@@ -48,26 +60,30 @@ struct OnboardingView: View {
 
     var body: some View {
         let flow = model.flow
+        let started = flow.step != .welcome
+        let done = flow.step == .done
+        // Both are always there, so the first click has nothing to build and a second one turns the motion around.
         ZStack {
-            if flow.step == .welcome {
-                welcome.transition(reduceMotion ? .opacity : .identity)
-            } else {
-                // At its final size while the window grows around it, so nothing in it moves.
-                setup(flow)
-                    .frame(width: WholeMetrics.onboardingWindow.width, height: WholeMetrics.onboardingWindow.height)
-                    .transition(reduceMotion ? .opacity : .identity)
-            }
+            welcome
+                .scaleEffect(started && !reduceMotion ? WholeMotion.welcomeScale : 1)
+                .opacity(started ? 0 : 1)
+                .animation(arrival(started ? WholeMotion.welcomeOut : WholeMotion.welcomeIn), value: started)
+                .disabled(started)
+                .accessibilityHidden(started)
+            setup(flow, started: started && !done)
+                .disabled(!started || done)
+                .accessibilityHidden(!started || done)
+            // The end answers the welcome: the two sides leave, and what's left is centered.
+            if done { finale.transition(reduceMotion ? .opacity : WholeMotion.finale) }
         }
-        .opacity(model.contentShown ? 1 : 0)
-        .allowsHitTesting(model.contentShown)
-        .animation(
-            model.contentShown ? WholeMotion.windowContentIn : WholeMotion.windowContentOut, value: model.contentShown
-        )
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .ignoresSafeArea()
         // The one motion Reduce Motion keeps: a page that just switched would read as a glitch, so it cross-fades.
         .animation(reduceMotion ? WholeMotion.crossfade : WholeMotion.page, value: flow.step)
         .onChange(of: model.capture.settings.enabled) { _, enabled in model.flow.capturesText = enabled }
+        .onChange(of: MenuBarSettingsModel.shared.popover.awake) { _, on in
+            model.flow.holdsLid = on && model.canHoldLid
+        }
         .onChange(of: model.capture.screenRecording) { _, access in model.recording(access) }
     }
 
@@ -75,42 +91,67 @@ struct OnboardingView: View {
         .onboardingPage(direction: flow.direction, reduceMotion: reduceMotion)
     }
 
+    /// The welcome's hand-over to the first page, or a plain cross-fade.
+    private func arrival(_ animation: Animation) -> Animation {
+        reduceMotion ? WholeMotion.crossfade : animation
+    }
+
     private var welcome: some View {
         VStack(spacing: Self.gap) {
             AppIconTile(icon: NSApp.applicationIconImage)
             OnboardingTitle(words: .init(lead: "Welcome to Whole", rest: "Your Mac, one click away"), centered: true)
-            primaryButton(.welcome).padding(.top, WholeMetrics.boxGap)
+            primaryButton(.welcome, active: model.flow.step == .welcome).padding(.top, WholeMetrics.boxGap)
         }
     }
 
-    private func setup(_ flow: OnboardingFlow) -> some View {
-        HStack(spacing: 0) {
+    private var finale: some View {
+        VStack(spacing: Self.gap) {
+            OnboardingTitle(words: words(.done), centered: true)
+            OnboardingFinale(model: model)
+            HStack(spacing: WholeMetrics.boxGap) {
+                Button("Back") { model.back() }.buttonStyle(.capsule(.secondary))
+                primaryButton(.done, active: true)
+            }
+        }
+    }
+
+    private func setup(_ flow: OnboardingFlow, started: Bool) -> some View {
+        // Behind the welcome the first page waits, and the last one leaves as it was.
+        let step = started ? flow.step : flow.step == .done ? .appearance : .tools
+        return HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Self.gap) {
                 // The welcome isn't one of the steps.
-                PageDots(count: flow.steps.count - 1, current: flow.index - 1)
+                PageDots(count: flow.steps.count - 1, current: max(0, flow.index - 1))
                 ZStack(alignment: .topLeading) {
-                    page(flow.step)
+                    page(step)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .id(flow.step)
+                        .id(step)
                         .transition(transition(flow))
                 }
-                bar(flow)
+                bar(flow, step: step, active: started)
             }
             .frame(width: WholeMetrics.onboardingColumn)
             .padding(.top, Self.top)
             .padding(.bottom, Self.bottom)
             .frame(maxWidth: .infinity)
+            .offset(x: started || reduceMotion ? 0 : WholeMotion.arrivalWordsShift)
+            .opacity(started ? 1 : 0)
+            .animation(arrival(started ? WholeMotion.arrivalWords : WholeMotion.welcomeOut), value: started)
             ZStack {
                 // The same desktop under every picture, so only what's on it changes.
                 AppearanceWallpaper().clipShape(theme.shape(.card))
-                picture(flow.step)
-                    .id(pictured(flow.step))
+                picture(step)
+                    .id(pictured(step))
                     .transition(reduceMotion ? .opacity : WholeMotion.handOver)
             }
             // In place as the page opens: the gauges filling and the page arriving are two motions at once.
             .environment(\.fillsOnOpen, false)
             .frame(width: WholeMetrics.onboardingPicture)
             .padding([.vertical, .trailing], WholeMetrics.onboardingInset)
+            // Solid all the way, from outside the window.
+            .offset(x: started || reduceMotion ? 0 : WholeMetrics.onboardingPicture + WholeMetrics.onboardingInset)
+            .opacity(started || !reduceMotion ? 1 : 0)
+            .animation(arrival(started ? WholeMotion.arrival : WholeMotion.departure), value: started)
         }
     }
 
@@ -119,27 +160,15 @@ struct OnboardingView: View {
             OnboardingTitle(words: words(step))
             OnboardingCards {
                 switch step {
-                case .welcome: EmptyView()
+                case .welcome, .done: EmptyView()
                 case .tools: ToolChoices(model: model)
+                case .keepAwake: LidAccessRow(access: model.flow.lid) { model.allowLid() }
                 case .quickCapture:
                     CaptureShortcutRow(capture: model.capture)
                     ScreenRecordingRow(capture: model.capture)
-                case .fullDiskAccess: FullDiskAccessRow(status: model.flow.status) { model.allow() }
+                case .fullDiskAccess:
+                    FullDiskAccessRow(status: model.flow.status, reopens: model.flow.needsReopen) { model.allow() }
                 case .appearance: AppearanceChoices()
-                case .done:
-                    OnboardingRow(symbol: "menubar.rectangle", title: "Open Whole") {
-                        Image(nsImage: MenuBarIcon.image).renderingMode(.template)
-                            .frame(height: Keycap.size)
-                            .padding(.horizontal, Keycap.horizontalPadding)
-                            .background(theme.shape(.control).fill(WholeFill.selected))
-                            .accessibilityLabel("Click the ring in the menu bar")
-                    }
-                    if model.capture.settings.enabled {
-                        OnboardingRow(symbol: QuickCapture.symbol, title: "Copy text") {
-                            Keycap(model.capture.shortcutKeys)
-                        }
-                    }
-                    OnboardingRow(symbol: "gearshape", title: "Change anything") { Keycap(["⌘", ","]) }
                 }
             }
         }
@@ -151,50 +180,56 @@ struct OnboardingView: View {
         case .tools:
             model.pointed.map { .init(lead: $0.title, rest: $0.does) }
                 ?? .init(lead: "Pick your tools", rest: "for the menu bar")
+        case .keepAwake: .init(lead: "Stay awake", rest: "even with the lid closed")
         case .quickCapture: .init(lead: "Press", rest: "to copy text", keys: model.capture.shortcutKeys)
         case .fullDiskAccess: .init(lead: "See everything", rest: "that fills your disk")
         case .appearance: .init(lead: "Make it yours", rest: "it changes as you pick")
-        case .done: .init(lead: "You’re set", rest: "Whole is in your menu bar")
+        case .done: .init(lead: "You’re set", rest: "Whole is in your menu bar, and with your agent")
         }
     }
 
     /// The pages that show the panel share one picture, which stays as they follow each other.
     private func pictured(_ step: OnboardingStep) -> OnboardingStep {
-        step == .appearance || step == .done ? .tools : step
+        step == .keepAwake || step == .appearance ? .tools : step
     }
 
     @ViewBuilder private func picture(_ step: OnboardingStep) -> some View {
         switch step {
-        case .welcome: EmptyView()
-        case .tools, .appearance, .done: MenuBarPreview(model: model, opens: step == .done)
+        case .welcome, .done: EmptyView()
+        case .tools, .keepAwake, .appearance: MenuBarPreview(model: model)
         case .quickCapture: QuickCaptureSteps(capture: model.capture, scene: true)
         case .fullDiskAccess: ProtectedFoldersPicture(measured: model.flow.status.isGranted)
         }
     }
 
-    private func primaryButton(_ step: OnboardingStep) -> some View {
-        Button(Self.primaryLabel(step)) { model.primary() }
-            .buttonStyle(.capsule(.primary, leadsOn: true))
-            .keyboardShortcut(.defaultAction)
+    /// `active`: on the side that's showing, so Return never presses the other one's.
+    private func primaryButton(_ step: OnboardingStep, active: Bool) -> some View {
+        let label = step == .fullDiskAccess && model.flow.asksToReopen ? "Reopen Whole" : Self.primaryLabel(step)
+        return Button {
+            model.primary()
+        } label: {
+            ZStack { Text(label).id(label).transition(reduceMotion ? .opacity : WholeMotion.handOver) }
+        }
+        .buttonStyle(.capsule(.primary, leadsOn: true))
+        .keyboardShortcut(active ? .defaultAction : nil)
     }
 
-    private func bar(_ flow: OnboardingFlow) -> some View {
+    private func bar(_ flow: OnboardingFlow, step: OnboardingStep, active: Bool) -> some View {
         HStack(spacing: WholeMetrics.boxGap) {
-            if flow.canGoBack {
-                Button("Back") { model.back() }.buttonStyle(.capsule(.secondary))
-            }
+            Button("Back") { model.back() }.buttonStyle(.capsule(.secondary))
             Spacer(minLength: 0)
             if flow.canSkip {
                 Button("Skip for Now") { model.skip() }.buttonStyle(.capsule(.quiet))
+                    .transition(reduceMotion ? .opacity : WholeMotion.handOver)
             }
-            primaryButton(flow.step).disabled(!flow.canContinue)
+            primaryButton(step, active: active).disabled(!flow.canContinue)
         }
     }
 
     static func primaryLabel(_ step: OnboardingStep) -> String {
         switch step {
         case .welcome: "Get Started"
-        case .tools, .quickCapture, .fullDiskAccess, .appearance: "Continue"
+        case .tools, .keepAwake, .quickCapture, .fullDiskAccess, .appearance: "Continue"
         case .done: "Open Whole"
         }
     }
@@ -488,7 +523,7 @@ struct ProtectedFoldersPicture: View {
 
 /// Where Whole lives, shown rather than told: the top right of a screen, with the ring in the menu bar and its panel
 /// hanging from it, with the tools that are on, in the chosen look. Its tabs work; the rest is a picture with example
-/// readings, so a new Mac has something to show. With `opens` ("You're set") a pointer clicks the ring first, and the
+/// readings, so a new Mac has something to show. With `opens` (`OnboardingFinale`) a pointer clicks the ring first, and the
 /// panel opens from it.
 struct MenuBarPreview: View {
     @Environment(\.wholeTheme) private var theme
@@ -498,17 +533,28 @@ struct MenuBarPreview: View {
     @State private var heldHeight: CGFloat = 0
     /// Each tab's first row, where the divider under it goes, as `PopoverView` draws it.
     @State private var firstRow: CGFloat = 0
-    @State private var click = Click.done
+    @State private var click: Click
     @Bindable var model: OnboardingModel
-    var opens = false
-    var preferences = MenuBarSettingsModel.shared
+    let opens: Bool
+    /// The panel's size.
+    let scale: CGFloat
+    let preferences: MenuBarSettingsModel
+
+    init(
+        model: OnboardingModel, opens: Bool = false, scale: CGFloat = 1.2,
+        preferences: MenuBarSettingsModel = .shared
+    ) {
+        self.model = model
+        self.opens = opens
+        self.scale = scale
+        self.preferences = preferences
+        _click = State(initialValue: opens ? .waiting : .done)
+    }
 
     /// The pointer opening the panel. `done` is the panel open with no pointer, as on the other pages.
     private enum Click { case waiting, aiming, pressed, open, done }
 
     static let barHeight: CGFloat = 24
-    /// The panel's size, and the pointer's.
-    private static let scale: CGFloat = 1.2
     private static let pointerScale: CGFloat = 1.5
     /// Where the pointer comes from, and where on the ring it clicks.
     private static let pointerStart = CGSize(width: -190, height: 260)
@@ -529,7 +575,7 @@ struct MenuBarPreview: View {
                 VStack(alignment: .trailing, spacing: PanelPlacement.gap) {
                     strip.zIndex(1)
                     panel
-                        .scaleEffect(Self.scale, anchor: .topTrailing)
+                        .scaleEffect(scale, anchor: .topTrailing)
                         .padding(.trailing, PanelPlacement.screenMargin)
                         .opacity(isOpen ? 1 : 0)
                         .wholeAnimation(WholeMotion.swap, value: isOpen)
@@ -548,10 +594,11 @@ struct MenuBarPreview: View {
             click = .done
             return
         }
-        model.section = .monitor
         click = .waiting
         do {
             try await Task.sleep(for: WholeMotion.ringWait)
+            // Once the panel has gone, so no tab moves while it fades.
+            model.section = .monitor
             click = .aiming
             try await Task.sleep(for: WholeMotion.ringReachWait)
             click = .pressed
@@ -653,7 +700,12 @@ struct MenuBarPreview: View {
             NetworkPanelView(
                 model: PanelExample.monitor, network: PanelExample.network,
                 onFirstRow: { if $0 > 0 { firstRow = $0 } })
-        case .awake: AwakePanelView(awake: PanelExample.awake, onFirstRow: { if $0 > 0 { firstRow = $0 } })
+        case .awake:
+            // Allowing the lid turns its switch on in the picture.
+            let lid = model.flow.lid == .allowed
+            AwakePanelView(
+                awake: lid ? PanelExample.awakeLidClosed : PanelExample.awake,
+                onFirstRow: { if $0 > 0 { firstRow = $0 } })
         }
     }
 }
@@ -667,13 +719,17 @@ private enum PanelExample {
                 uploadBitsPerSecond: 70_800_000, idleLatencyMs: 26, interface: nil)))
 
     /// Two hours, 36 minutes in.
-    static let awake: AwakeModel = {
+    static let awake = awake(lidClosed: false)
+    static let awakeLidClosed = awake(lidClosed: true)
+
+    private static func awake(lidClosed: Bool) -> AwakeModel {
         let start = Date.now - 36 * 60
         return AwakeModel(
             pinned: .init(
-                session: .init(startedAt: start, endsAt: start + 7200, duration: .minutes(120), lidClosed: false)),
-            duration: .minutes(120), lidClosed: false)
-    }()
+                session: .init(startedAt: start, endsAt: start + 7200, duration: .minutes(120), lidClosed: lidClosed),
+                lid: lidClosed ? .holding : .off),
+            duration: .minutes(120), lidClosed: lidClosed)
+    }
 
     /// Three minutes of traffic: a quiet line with a few downloads.
     static let monitor: MonitorModel = {
@@ -697,11 +753,34 @@ private enum PanelExample {
     }()
 }
 
+/// The lid helper as a `PermissionRow`, named as its list in Login Items.
+struct LidAccessRow: View {
+    let access: LidAccess
+    let allow: () -> Void
+
+    var body: some View {
+        PermissionRow(
+            symbol: "laptopcomputer", title: "Background Activity", hint: hint, granted: access == .allowed,
+            allow: allow)
+    }
+
+    private var hint: PermissionRow.Hint {
+        switch access {
+        case .checking: .pending("Checking…")
+        case .needsApproval: .note("You turn it on in System Settings")
+        case .allowed: .note("Ready when you close the lid")
+        case .unavailable: .error("Its helper didn’t answer")
+        }
+    }
+}
+
 /// Full Disk Access as a `PermissionRow`, saying what's missing. Its symbol is the permission's (`symbol`, Privacy &
 /// Security's raised hand), never the drive: the Disk section has that, and a permission isn't a disk.
 struct FullDiskAccessRow: View {
     @Environment(\.inOnboardingCard) private var brief
     let status: FullDiskAccessStatus
+    /// Granted, once Whole reopens.
+    var reopens = false
     let allow: () -> Void
 
     var body: some View {
@@ -713,6 +792,7 @@ struct FullDiskAccessRow: View {
     private var hint: PermissionRow.Hint {
         switch status {
         case .denied where brief: .note("You turn it on in System Settings")
+        case .granted where reopens: .action("Reopen \(AppIdentity.name) to finish")
         case .granted where brief: .note("Every folder counts")
         default: Self.hint(status)
         }

@@ -6,8 +6,11 @@ public enum OnboardingStep: String, Sendable, Equatable, CaseIterable {
     case welcome
     /// Which of the three tools (Speed Test, Keep Awake, Quick Capture) are on.
     case tools
-    /// Quick Capture's shortcut and Screen Recording, the one permission a tool needs. Only while the tool is on.
+    /// Quick Capture's shortcut and Screen Recording. Only while the tool is on.
     case quickCapture
+    /// Staying awake with the lid closed, which macOS asks to allow. Only while Keep Awake is on, on a Mac with a lid.
+    /// After Screen Recording, which lets the guide find Whole's switch in System Settings and ring it.
+    case keepAwake
     /// Why Whole needs Full Disk Access, its state, and the button that opens System Settings.
     case fullDiskAccess
     /// Light or dark, the corners and the surface.
@@ -17,7 +20,26 @@ public enum OnboardingStep: String, Sendable, Equatable, CaseIterable {
     case done
 
     /// Whether the page asks for a permission, so it can be skipped.
-    public var asksPermission: Bool { self == .quickCapture || self == .fullDiskAccess }
+    public var asksPermission: Bool { self == .keepAwake || self == .quickCapture || self == .fullDiskAccess }
+}
+
+/// Whether Whole can keep the Mac awake with the lid closed: its helper, allowed by the user in Login Items.
+public enum LidAccess: Sendable, Equatable {
+    /// Not known yet.
+    case checking
+    case needsApproval
+    /// The helper answered.
+    case allowed
+    /// Allowed, or not needed, but the helper doesn't answer.
+    case unavailable
+
+    public init(_ outcome: LidHoldOutcome) {
+        switch outcome {
+        case .held: self = .allowed
+        case .needsApproval: self = .needsApproval
+        case .unavailable: self = .unavailable
+        }
+    }
 }
 
 /// What the Full Disk Access row says, from the latest `ProtectedRootsAccessProbe` report.
@@ -60,15 +82,21 @@ public enum FullDiskAccessStatus: Sendable, Equatable {
 }
 
 /// The onboarding's pages and where the user is in them. Pure state: the window shows it and the app feeds it each
-/// permission's state and whether Quick Capture is on.
+/// permission's state and which tools are on.
 ///
-/// Welcome → Tools → Quick Capture → Full Disk Access → Appearance → You're set. Quick Capture's page is there while
-/// the tool is on. A permission granted before the onboarding opened needs no page. Granted later, its page stays, so
+/// Welcome → Tools → Quick Capture → Keep Awake → Full Disk Access → Appearance → You're set. Keep Awake's and Quick
+/// Capture's pages are there while the tool is on. A permission granted before the onboarding opened needs no page. Granted later, its page stays, so
 /// the page dots don't jump while the user is on them.
 public struct OnboardingFlow: Sendable, Equatable {
     public private(set) var step: OnboardingStep
     public private(set) var status: FullDiskAccessStatus = .checking
+    /// Full Disk Access came while Whole was running: System Settings is asking to quit and reopen it. The page waits for
+    /// that, and the reopened app moves on.
+    public private(set) var needsReopen = false
     public private(set) var screenRecording: ScreenRecordingAccess
+    public private(set) var lid: LidAccess = .checking
+    /// Whether the Keep Awake tool is on and this Mac can use it with the lid closed.
+    public var holdsLid: Bool
     /// Whether the Quick Capture tool is on.
     public var capturesText: Bool
     /// +1 after a move forward, -1 after a move back: the page transition's direction.
@@ -81,10 +109,11 @@ public struct OnboardingFlow: Sendable, Equatable {
     /// Starts on `step`: the welcome, or a later page when a relaunch picks the onboarding up again, which keeps every
     /// page.
     public init(
-        startingAt step: OnboardingStep = .welcome, capturesText: Bool = true,
+        startingAt step: OnboardingStep = .welcome, holdsLid: Bool = true, capturesText: Bool = true,
         screenRecording: ScreenRecordingAccess = .denied
     ) {
         self.step = step
+        self.holdsLid = holdsLid
         self.capturesText = capturesText
         self.screenRecording = screenRecording
         settled = step != .welcome
@@ -94,7 +123,9 @@ public struct OnboardingFlow: Sendable, Equatable {
     /// The pages, the current one always among them.
     public var steps: [OnboardingStep] {
         OnboardingStep.allCases.filter { page in
-            page == step || !(dropped.contains(page) || page == .quickCapture && !capturesText)
+            page == step
+                || !(dropped.contains(page) || page == .keepAwake && !holdsLid
+                    || page == .quickCapture && !capturesText)
         }
     }
 
@@ -106,6 +137,7 @@ public struct OnboardingFlow: Sendable, Equatable {
     /// (`unknown`), it never holds the user there.
     private var waitsForPermission: Bool {
         switch step {
+        case .keepAwake: lid == .needsApproval || lid == .checking
         case .quickCapture: screenRecording == .denied
         case .fullDiskAccess: !status.isGranted && status != .unknown
         case .welcome, .tools, .appearance, .done: false
@@ -116,11 +148,15 @@ public struct OnboardingFlow: Sendable, Equatable {
     /// always elsewhere.
     public var canContinue: Bool { !waitsForPermission }
 
+    /// Whether the primary button reopens Whole rather than going on: for a grant Settings' "Quit & Reopen" was put off on.
+    public var asksToReopen: Bool { step == .fullDiskAccess && needsReopen }
+
     /// Whether the quiet "Skip for Now" shows, in the primary button's place while it's disabled.
     public var canSkip: Bool { waitsForPermission }
 
-    /// Takes a new Full Disk Access report. Returns true when access has just become granted (it wasn't before): on its
-    /// page, the app shows "Allowed" for a beat and then calls `advanceAfterGrant(on:)`.
+    /// Takes a new Full Disk Access report. Returns true when Whole finds access already granted, as after "Quit &
+    /// Reopen": on its page, the app shows "Allowed" for a beat and then calls `advanceAfterGrant(on:)`. Granted while
+    /// it was known to be missing, it `needsReopen` first.
     @discardableResult public mutating func update(_ report: FullDiskAccessReport?) -> Bool {
         let was = status
         status = FullDiskAccessStatus(report)
@@ -128,7 +164,8 @@ public struct OnboardingFlow: Sendable, Equatable {
             settled = true
             if status.isGranted { dropped.insert(.fullDiskAccess) }
         }
-        return status.isGranted && !was.isGranted
+        needsReopen = status.isGranted && (needsReopen || was.needsAccess)
+        return status.isGranted && !was.isGranted && !needsReopen
     }
 
     /// Takes Screen Recording's state. Returns true when it has just been granted, as `update(_:)`.
@@ -136,6 +173,14 @@ public struct OnboardingFlow: Sendable, Equatable {
         let was = screenRecording
         screenRecording = access
         return access == .granted && was != .granted
+    }
+
+    /// Takes the lid's state. Returns true when it has just been allowed, as `update(_:)`.
+    @discardableResult public mutating func update(_ access: LidAccess) -> Bool {
+        let was = lid
+        lid = access
+        if was == .checking, access == .allowed, step == .welcome { dropped.insert(.keepAwake) }
+        return access == .allowed && was != .allowed
     }
 
     /// Goes to the next page. Returns true when the user finished the last one.

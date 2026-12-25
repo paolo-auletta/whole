@@ -19,11 +19,22 @@ enum CaptureTables {
             for cell in table.cells where !cell.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 let box = cell.box ?? table.box
                 let words = cell.text.split(whereSeparator: \.isWhitespace)
-                let represented = input.paragraphs.contains { paragraph in
-                    let text = paragraph.transcript ?? CaptureDocument.join(paragraph.lines.map(\.text))
-                    return CaptureDocument.covers(paragraph.box, by: box)
-                        && text.split(whereSeparator: \.isWhitespace).elementsEqual(words)
+                // A proposed cell can hold several paragraphs, or part of one: its lines already carry the text.
+                var seen: [Substring: Int] = [:]
+                for line in lines where CaptureDocument.covers(line.box, by: box) {
+                    for word in line.text.split(whereSeparator: \.isWhitespace) { seen[word, default: 0] += 1 }
                 }
+                let inLines = words.allSatisfy { word in
+                    seen[word, default: 0] -= 1
+                    return seen[word]! >= 0
+                }
+                let represented =
+                    inLines
+                    || input.paragraphs.contains { paragraph in
+                        let text = paragraph.transcript ?? CaptureDocument.join(paragraph.lines.map(\.text))
+                        return CaptureDocument.covers(paragraph.box, by: box)
+                            && text.split(whereSeparator: \.isWhitespace).elementsEqual(words)
+                    }
                 if !represented {
                     input.paragraphs.append(
                         .init(lines: [.init(text: cell.text, box: box)], box: box, transcript: cell.text))

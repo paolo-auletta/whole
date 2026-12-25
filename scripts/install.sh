@@ -1,6 +1,6 @@
 #!/bin/bash
 # `make install`: put a signed Release build at /Applications/Whole.app, link `whole` onto PATH and link the
-# skills bundled with the CLI into the user skill folders of Claude Code and Codex.
+# skills bundled with the CLI into the user skill folders of the agents set up here.
 #
 #   scripts/install.sh check-config        Fast early refusal if signing isn't set up (run before the build).
 #   scripts/install.sh install <Whole.app>  Install the built Release bundle.
@@ -48,9 +48,13 @@ readonly SKILLS_SUBPATH="Contents/Resources/Skills"
 # The agent skills inside the app, each linked into every skill folder under its own name.
 readonly SKILLS=(whole whole-network whole-awake whole-clean)
 # User skill folders, one per agent, as "<agent home>:<skills folder>". An agent whose home folder doesn't exist isn't
-# set up for this user and is skipped. Claude Code reads ~/.claude/skills; Codex reads ~/.agents/skills.
+# set up for this user and is skipped. Claude Code reads ~/.claude/skills; Codex, Gemini, Grok and
+# Cursor read ~/.agents/skills.
 DEFAULT_SKILL_DIRS="$HOME/.claude:$HOME/.claude/skills
-$HOME/.codex:$HOME/.agents/skills"
+$HOME/.codex:$HOME/.agents/skills
+$HOME/.gemini:$HOME/.agents/skills
+$HOME/.grok:$HOME/.agents/skills
+$HOME/.cursor:$HOME/.agents/skills"
 SKILL_DIRS="${SKILL_DIRS-$DEFAULT_SKILL_DIRS}"
 TEAM=""
 
@@ -179,15 +183,18 @@ is_our_skill_link() {
 	[[ "${target%.}" == "$DEST/$SKILLS_SUBPATH/$2" ]]
 }
 
-# The skill folders to link into: those in SKILL_DIRS whose agent home exists, one per line.
+# The skill folders to link into: those in SKILL_DIRS whose agent home exists, one per line, each once.
 skill_dirs() {
-	local entry home dir
+	local entry home dir seen=$'\n'
 	while IFS= read -r entry; do
 		[[ -n "$entry" ]] || continue
 		home="${entry%%:*}"
 		dir="$(strip_slashes "${entry#*:}")"
 		[[ "$entry" == *:* && "$home" == /* && "$dir" == /* ]] || die "SKILL_DIRS entries are <agent home>:<skills folder>, absolute (got $entry)."
-		if [[ -d "$home" ]]; then echo "$dir"; fi
+		if [[ -d "$home" && "$seen" != *$'\n'"$dir"$'\n'* ]]; then
+			echo "$dir"
+			seen+="$dir"$'\n'
+		fi
 	done <<<"$SKILL_DIRS"
 	return 0
 }

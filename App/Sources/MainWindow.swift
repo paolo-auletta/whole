@@ -259,12 +259,6 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         access.requestAccess(flyingFrom: AppActivation.click(in: window))
     }
 
-    /// Access went from missing to granted (the guide has closed): the window comes back in front of Settings.
-    func accessGranted() {
-        guard isOpen else { return }
-        show(state.section)
-    }
-
     /// Brings the app forward (`AppActivation.bringForward()`).
     private static func activate() { AppActivation.bringForward() }
 

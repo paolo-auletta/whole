@@ -3,31 +3,36 @@ import Foundation
 /// Which coding agents on this Mac can use Whole's skills. It only looks for the files `make install` links
 /// (scripts/install.sh): it reads no skill and changes nothing.
 public struct AgentSkills: Sendable, Equatable, Identifiable {
+    /// All but Claude Code read `~/.agents/skills` (their docs, December 2026), so one set of links serves them.
     public enum Agent: String, CaseIterable, Sendable {
         case claudeCode
         case codex
+        case gemini
+        case grok
+        case cursor
 
         public var name: String {
             switch self {
             case .claudeCode: "Claude Code"
             case .codex: "Codex"
+            case .gemini: "Gemini CLI"
+            case .grok: "Grok"
+            case .cursor: "Cursor"
             }
         }
 
         /// The folder an agent keeps in the home once it's been used there.
-        var home: String {
+        public var home: String {
             switch self {
             case .claudeCode: ".claude"
             case .codex: ".codex"
+            case .gemini: ".gemini"
+            case .grok: ".grok"
+            case .cursor: ".cursor"
             }
         }
 
-        var skills: String {
-            switch self {
-            case .claudeCode: ".claude/skills"
-            case .codex: ".agents/skills"
-            }
-        }
+        public var skills: String { self == .claudeCode ? ".claude/skills" : ".agents/skills" }
     }
 
     public static let shipped = ["whole", "whole-awake", "whole-clean", "whole-network"]

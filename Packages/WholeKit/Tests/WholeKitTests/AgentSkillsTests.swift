@@ -16,6 +16,7 @@ struct AgentSkillsTests {
         // Skills alone don't make an agent: the folder is shared with others.
         #expect(installed(".agents/skills/whole/SKILL.md").isEmpty)
         #expect(installed(".codex").map(\.agent) == [.codex])
+        #expect(installed(".gemini", ".grok", ".cursor").map(\.agent) == [.gemini, .grok, .cursor])
     }
 
     @Test func countsWhatEachHas() {

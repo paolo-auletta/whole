@@ -160,10 +160,11 @@ as launch: resolve the executable's real path, including a `~/.local/bin/whole`
 symlink, and use its enclosing `.app` when it's the Release app. A standalone or Debug CLI falls back to
 LaunchServices lookup by the Release bundle ID. These checks describe that located bundle, which may differ from an already running
 copy. For each shipped folder, doctor checks `~/.claude/skills/<name>` when `~/.claude` exists as a directory,
-and `~/.agents/skills/<name>` when `~/.codex` exists as a directory. These are the installer's default destinations;
+and `~/.agents/skills/<name>` when `~/.codex`, `~/.gemini`, `~/.grok` or `~/.cursor` does: those four agents read that
+folder, so it's checked once, under the first one's name (`skill-codex-<name>`). These are the installer's default destinations;
 custom `SKILL_DIRS` overrides aren't inferred. A link is OK only if it is a symlink resolving to that bundle's skill.
 Missing, dangling or wrong links warn. A same-named ordinary folder or file also warns; doctor leaves it alone.
-If neither agent is configured, the summary is OK and reports that no links apply.
+If no agent is configured, the summary is OK and reports that no links apply.
 
 Human output uses aligned rows with the uppercase state and detail, with each fix beneath its row. No color.
 
@@ -614,7 +615,7 @@ Extensible. Every state is a success (exit 0). An app that lacks `disk.rescan` r
 parameter is a `usage` error.
 
 Whole also refreshes by itself when free space has moved 1 GB or more from the last scan, in either direction, whoever
-moved it: see the [Disk page](design/WINDOW.md#disk-analyzer).
+moved it, if it has Full Disk Access: see the [Disk page](design/WINDOW.md#disk-analyzer).
 
 ## `whole disk analyze`
 

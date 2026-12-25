@@ -18,5 +18,5 @@ agent proposals and expanded sessions are outside delivery. Preserve the existin
 | macOS integration | The maintainer confirmed the lid, reboot, permission and Quick Capture checks on December 24, 2026. Re-measure idle costs after sampling changes. |
 
 The website is live at [whole.paolo.sh](https://whole.paolo.sh/). Public releases install with
-[one command](../README.md#install). A Homebrew tap, automatic updates and the lid helper in the download are separate
+[one command](../README.md#install). The download has the lid helper. A Homebrew tap and automatic updates are separate
 work. Developer ID signing and notarization aren't planned.

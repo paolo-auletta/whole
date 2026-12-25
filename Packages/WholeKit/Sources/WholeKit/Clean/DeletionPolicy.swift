@@ -29,14 +29,27 @@ enum DeletionPolicy {
     private static let neverKeys = never.map { $0.split(separator: "/").map { key(String($0)) } }
     private static let bareKeys = Set(bare.map(key))
 
+    /// ASCII is already NFC and folds to its lowercase, so only other names pay for Unicode: this runs for every
+    /// component of every file a plan measures.
     static func key(_ value: String) -> String {
+        value.utf8.allSatisfy { $0 < 0x80 } ? value.lowercased() : unicodeKey(value)
+    }
+
+    static func unicodeKey(_ value: String) -> String {
         value.precomposedStringWithCanonicalMapping.folding(options: [.caseInsensitive], locale: nil)
     }
 
+    private static func hasControlCharacter(_ path: String) -> Bool {
+        var ascii = true
+        for byte in path.utf8 {
+            if byte < 0x20 || byte == 0x7F { return true }
+            if byte >= 0x80 { ascii = false }
+        }
+        return !ascii && path.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) }
+    }
+
     static func components(_ path: String) throws -> [String] {
-        guard path.utf8.first == 47,
-            !path.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) })
-        else { throw DeletionFailure.skip("invalid path") }
+        guard path.utf8.first == 47, !hasControlCharacter(path) else { throw DeletionFailure.skip("invalid path") }
         if path == "/" { return [] }
         let components = path.utf8.dropFirst().split(separator: 47, omittingEmptySubsequences: false)
         guard !components.contains(where: { $0.isEmpty }) else { throw DeletionFailure.skip("empty path component") }

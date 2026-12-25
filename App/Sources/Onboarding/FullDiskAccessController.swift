@@ -17,12 +17,10 @@ import WholeKit
 /// otherwise: no observer and no timer while those windows and the guide are all closed, and it never touches the
 /// sampling clock.
 ///
-/// When access becomes granted after a check said it wasn't, it closes the guide and calls `onGranted`, which brings
-/// the window the user came from back in front of Settings.
+/// When access becomes granted after a check said it wasn't, it closes the guide and leaves Settings in front, which is
+/// asking to quit and reopen Whole.
 final class FullDiskAccessController {
     let state = FullDiskAccessState()
-    /// Access went from missing to granted.
-    var onGranted: () -> Void = {}
 
     var report: FullDiskAccessReport? { state.report }
 
@@ -149,7 +147,6 @@ final class FullDiskAccessController {
         for handler in reportHandlers.values { handler(report) }
         guard report.fullDiskAccess == .granted, let before, before.fullDiskAccess != .granted else { return }
         guide?.close()
-        onGranted()
     }
 
     /// Observes activation while the window or the guide is open, and polls while the guide is.

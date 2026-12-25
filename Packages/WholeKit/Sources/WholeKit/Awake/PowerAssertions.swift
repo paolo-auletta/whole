@@ -55,6 +55,14 @@ public struct PowerSource: Sendable, Equatable {
 
     public var isLow: Bool { onBattery && (batteryPercent ?? 100) <= Self.lowBatteryPercent }
 
+    /// Whether this Mac has a lid to close: macOS reports its state only on a laptop.
+    public static func hasLid() -> Bool {
+        let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
+        guard root != 0 else { return false }
+        defer { IOObjectRelease(root) }
+        return IORegistryEntryCreateCFProperty(root, "AppleClamshellState" as CFString, nil, 0) != nil
+    }
+
     /// Reads it from IOKit's power sources (a cheap call, no I/O): nil when it can't be read.
     public static func read() -> PowerSource? {
         guard let blob = IOPSCopyPowerSourcesInfo()?.takeRetainedValue() else { return nil }

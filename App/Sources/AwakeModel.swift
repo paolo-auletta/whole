@@ -25,6 +25,13 @@ import WholeKit
     /// A picture of one state (the onboarding's; Debug: the Gallery, `-WholeDebugAwake`): it never follows the coordinator, and its
     /// actions change only the picture.
     @ObservationIgnored private var pinned = false
+    /// The user just asked for the lid here (its switch, or Start with it on): if it needs allowing, Settings opens.
+    /// A start from the command line never does.
+    @ObservationIgnored private var askedForLid = false
+    /// Looks for the approval while the guide over Settings is open.
+    @ObservationIgnored private var approvalPoll: Timer?
+    /// The user allowed the helper while the guide was open.
+    @ObservationIgnored var onLidAllowed: () -> Void = {}
 
     private static let presetsKey = "WholeAwakePresets"
     private(set) var presets = AwakePresets()
@@ -55,6 +62,7 @@ import WholeKit
             for await snapshot in await coordinator.updates() {
                 guard let self else { return }
                 if snapshot != self.snapshot { self.snapshot = snapshot }
+                self.guideIfAsked()
             }
         }
     }
@@ -115,6 +123,7 @@ import WholeKit
     func start() {
         guard !pinned else { return pin(on: true) }
         let (duration, lidClosed) = (duration, lidClosed)
+        askedForLid = lidClosed
         Task { await coordinator.start(duration, lidClosed: lidClosed) }
     }
 
@@ -143,6 +152,7 @@ import WholeKit
         self.lidClosed = lidClosed
         defaults.set(lidClosed, forKey: Self.lidKey)
         guard !pinned else { return }
+        askedForLid = lidClosed && isOn
         Task { await coordinator.setLidClosed(lidClosed) }
     }
 
@@ -153,9 +163,50 @@ import WholeKit
         Task { await coordinator.retryLid() }
     }
 
-    /// System Settings on Login Items & Extensions, where the lid helper is allowed.
+    /// System Settings on Login Items & Extensions, where the lid helper is allowed. While the guide is open it looks
+    /// for the approval, then closes the guide and holds the lid.
     func openLoginItems() {
-        PermissionGuide.show(.loginItems)
+        approvalPoll?.invalidate()
+        PermissionGuide.show(.lidHelper) { [weak self] in
+            self?.approvalPoll?.invalidate()
+            self?.approvalPoll = nil
+        }
+        let poll = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkApproval() }
+        }
+        poll.tolerance = 0.1
+        RunLoop.main.add(poll, forMode: .common)
+        approvalPoll = poll
+    }
+
+    /// Whether the lid can be held, asking the helper itself. Unless `asking`, a helper the user hasn't allowed yet is
+    /// left alone: only registering it makes macOS ask.
+    func lidAccess(asking: Bool) async -> LidAccess {
+        // A picture grants it when asked, so the Gallery can show the page both ways.
+        guard !pinned else { return asking ? .allowed : .needsApproval }
+        guard hasLidHelper else { return .unavailable }
+        if !asking, !(await LidHelper.isAllowed()) { return .needsApproval }
+        return LidAccess(await coordinator.tryLid())
+    }
+
+    private func checkApproval() {
+        Task { [weak self] in
+            guard await LidHelper.isAllowed(), let self, self.approvalPoll != nil else { return }
+            PermissionGuide.closeCurrent()
+            self.retryLid()
+            self.onLidAllowed()
+        }
+    }
+
+    private func guideIfAsked() {
+        guard askedForLid else { return }
+        switch snapshot.lid {
+        case .needsApproval:
+            askedForLid = false
+            openLoginItems()
+        case .off, .starting: break
+        default: askedForLid = false
+        }
     }
 
     #if DEBUG
@@ -201,8 +252,16 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
     /// Bound on each XPC call so a wedged daemon never blocks `KeepAwakeCoordinator.lidCalls` indefinitely.
     private static let callTimeout: Duration = .seconds(5)
 
+    /// Bound on macOS removing the helper's registration.
+    private static let unregisterTimeout: TimeInterval = 5
+    private static let registerAttempts = 5
+    private static let registerPause: TimeInterval = 0.5
+    /// The build of the helper last registered (`LidHelperTrust.pinnedBuild`).
+    private static let buildKey = "WholeLidHelperBuild"
+
     private let label: String
     private let plistName: String
+    private let helper = Bundle.main.bundleURL.appending(path: "Contents/MacOS/whole-awake-helper")
     private let lock = NSLock()
     private var connection: NSXPCConnection?
     private var holding = false
@@ -223,6 +282,17 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
         }
     }
 
+    /// Whether the user allows the helper in Login Items now.
+    static func isAllowed() async -> Bool {
+        guard let id = Bundle.main.bundleIdentifier else { return false }
+        let plistName = LidHelperIdentity.plistName(appBundleID: id)
+        return await withCheckedContinuation { continuation in
+            LaunchAtLogin.queue.async {
+                continuation.resume(returning: SMAppService.daemon(plistName: plistName).status == .enabled)
+            }
+        }
+    }
+
     func setOnHoldLost(_ handler: @escaping @Sendable () -> Void) {
         lock.withLock { onHoldLost = handler }
     }
@@ -236,7 +306,7 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
         if await tryHold() { return .held }
         // Another build of Whole (one from source, signed by a team, then the download, or the other way round) can
         // leave a record that says enabled while launchd has no helper of this build's to answer. Registering again
-        // loads this build's, once per launch. Unregistering first would turn Whole off in Login Items.
+        // loads this build's, once per launch.
         guard
             lock.withLock({ () -> Bool in
                 defer { reregistered = true }
@@ -291,31 +361,80 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
 
     /// The daemon's state, registering it first when it isn't: the first registration asks the user to allow it in
     /// System Settings, so it's `requiresApproval` until they do. `again` registers even when it says it is.
+    ///
+    /// The public download's approval holds for one build of the helper (`LidHelperTrust.pinnedBuild`). macOS refuses
+    /// another build once, then makes a new record for it that the user has to allow, and leaves the refused job in
+    /// launchd, where it blocks the new one even once allowed. So a record from another build, or one still to be
+    /// allowed, is removed first, and the job with it.
     private func registered(again: Bool = false) async -> SMAppService.Status {
-        let plistName = plistName
+        let (plistName, helper) = (plistName, helper)
         return await withCheckedContinuation { continuation in
             LaunchAtLogin.queue.async {
                 let service = SMAppService.daemon(plistName: plistName)
                 let before = service.status
-                Self.log.info("Lid helper status before registration: \(Self.status(before), privacy: .public)")
+                let build = LidHelperTrust.pinnedBuild(at: helper)
+                let stale = LidHelperTrust.needsFreshRegistration(
+                    registered: UserDefaults.standard.string(forKey: Self.buildKey), current: build)
+                Self.log.info(
+                    "Lid helper status before registration: \(Self.status(before), privacy: .public), another build's: \(stale)"
+                )
                 // macOS BTM reports `.notFound` (record not found, -95) for a LaunchDaemon that has never been
                 // registered before, not `.notRegistered`. Register in both cases.
-                if again || before == .notRegistered || before == .notFound {
-                    do {
-                        try service.register()
-                    } catch {
-                        let nsError = error as NSError
-                        Self.log.error(
-                            "Lid helper registration failed (\(nsError.domain, privacy: .public) \(nsError.code)): \(nsError.localizedDescription, privacy: .public)"
-                        )
+                let missing = before == .notRegistered || before == .notFound
+                let refused = before == .requiresApproval && build != nil
+                if again || missing || stale || refused {
+                    if !missing, build != nil { Self.unregister(service) }
+                    // Right after a removal macOS can refuse the registration and leave none: again, a moment later.
+                    for attempt in 1...Self.registerAttempts {
+                        Self.register(service)
+                        let status = service.status
+                        guard status == .notRegistered || status == .notFound, attempt < Self.registerAttempts else {
+                            break
+                        }
+                        Thread.sleep(forTimeInterval: Self.registerPause)
                     }
                 }
                 // A first registration can throw EPERM while its status becomes requiresApproval: read it again.
                 let after = service.status
+                if after == .enabled || after == .requiresApproval {
+                    UserDefaults.standard.set(build, forKey: Self.buildKey)
+                }
                 Self.log.info("Lid helper status after registration: \(Self.status(after), privacy: .public)")
                 continuation.resume(returning: after)
             }
         }
+    }
+
+    private static func register(_ service: SMAppService) {
+        do {
+            try service.register()
+        } catch {
+            let nsError = error as NSError
+            log.error(
+                "Lid helper registration failed (\(nsError.domain, privacy: .public) \(nsError.code)): \(nsError.localizedDescription, privacy: .public)"
+            )
+        }
+    }
+
+    /// Removes the registration and its launchd job, waiting (on `LaunchAtLogin.queue`, bounded) until both are gone.
+    private static func unregister(_ service: SMAppService) {
+        let done = DispatchSemaphore(value: 0)
+        service.unregister { error in
+            if let error {
+                log.error("Lid helper unregistration failed: \(error.localizedDescription, privacy: .public)")
+            }
+            done.signal()
+        }
+        if done.wait(timeout: .now() + unregisterTimeout) == .timedOut {
+            log.error("Lid helper unregistration timed out")
+        }
+    }
+
+    /// After an update: registers this build's helper if the user had allowed the last one's, before launchd tries to
+    /// start it under the old approval.
+    func refreshAfterUpdate() async {
+        guard await Self.isAllowed() else { return }
+        _ = await registered()
     }
 
     private static func status(_ status: SMAppService.Status) -> String {

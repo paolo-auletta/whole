@@ -19,6 +19,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Serial, so Monitor reads never overlap and their results arrive in order.
     private let monitorQueue = DispatchQueue(label: "dev.whole.monitor", qos: .utility)
     private var statusItem: StatusItemController?
+    /// The quit under way is System Settings', for a permission: open again after it.
+    private var reopensAfterQuit = false
+    /// The onboarding's Reopen Whole was clicked.
+    private var reopening = false
     private var cpu = CPULoadSensor()
     /// Read from the system in `applicationDidFinishLaunching`, after `SystemEvents` subscribes.
     private var policy = SamplingPolicy()
@@ -75,6 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         let disk = DiskAnalyzerModel(store: diskStore)
+        disk.hasFullAccess = { [probe] in await probe.check().fullDiskAccess == .granted }
         self.disk = disk
         let speedTest = SpeedTestCoordinator(store: .defaults(.standard))
         self.speedTest = speedTest
@@ -82,6 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let lidHelper = Bundle.main.bundleIdentifier.flatMap { LidHelper(appBundleID: $0) }
         let keepAwake = KeepAwakeCoordinator(lidHolder: lidHelper)
         lidHelper?.setOnHoldLost { [weak keepAwake] in Task { await keepAwake?.lidHoldLost() } }
+        if let lidHelper { Task { await lidHelper.refreshAfterUpdate() } }
         self.keepAwake = keepAwake
         #if DEBUG
             awake = Self.debugAwake() ?? AwakeModel(coordinator: keepAwake, hasLidHelper: lidHelper != nil)
@@ -119,7 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let defaults = UserDefaults.standard
         #endif
         onboarding = OnboardingWindowController(
-            access: access, capture: capture, record: OnboardingRecord(defaults: defaults))
+            access: access, capture: capture, awake: awake, record: OnboardingRecord(defaults: defaults))
     }
 
     /// Takes the single-instance lock before any UI exists: a second copy exits here, before it can add a status item.
@@ -199,10 +205,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         onboarding.onClose = { [weak statusItem] in statusItem?.isShown = true }
         onboarding.onFinish = { [weak statusItem] in statusItem?.open() }
-        access.onGranted = { [weak self] in
-            guard let self else { return }
-            if self.onboarding.isOpen { self.onboarding.accessGranted() } else { self.mainWindow.accessGranted() }
+        onboarding.onReopen = { [weak self] in
+            self?.reopening = true
+            // From the run loop, never inside a block of the main queue: the quit waits for work that needs that queue.
+            NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
         }
+        awake.onLidAllowed = { [weak self] in self?.onboarding.lidAllowed() }
         self.dockIcon = dockIcon
         mainWindow.onDiskVisibility = { [weak statusItem] visible in statusItem?.diskVisible = visible }
         self.statusItem = statusItem
@@ -260,6 +268,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// scan, which is saved once it's reconciled with what the run deleted, bounded by `DiskSaveHold.defaultShutdownTimeout`
     /// (`applicationWillTerminate` waits for that save).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        // Read now: the event and the frontmost app are gone once the cleanup below is done.
+        reopensAfterQuit = reopening || Self.quitIsForPermission()
         let speedTest = speedTest
         let keepAwake = keepAwake
         let cleanEngine = cleanEngine
@@ -283,6 +293,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         disk.flushPendingSaves()
         systemEvents?.stop()
         host?.stop()
+        if reopensAfterQuit { Self.reopenOnceQuit() }
+    }
+
+    /// Settings' "Quit & Reopen" after a grant doesn't bring a menu bar app back, so Whole does it (`PermissionReopen`).
+    private static func quitIsForPermission() -> Bool {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let quit = event.flatMap { $0.eventID == AEEventID(kAEQuitApplication) ? $0 : nil }
+        let sender = quit?.attributeDescriptor(forKeyword: AEKeyword(keySenderPIDAttr))
+            .flatMap { executablePath(of: $0.int32Value) }
+        let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        let reopens = PermissionReopen.reopens(
+            quitSender: sender, fromOutside: quit != nil,
+            sessionEnding: quit?.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil,
+            askedInSettings: PermissionGuide.askedForReopening && front == SettingsWindows.bundleIdentifier)
+        if quit != nil {
+            Logger(subsystem: "dev.whole", category: "quit").notice(
+                "Asked to quit by \(sender ?? "unknown", privacy: .public); reopens: \(reopens)")
+        }
+        return reopens
+    }
+
+    private static func executablePath(of pid: pid_t) -> String? {
+        var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        guard pid > 0, proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return nil }
+        return String(decoding: buffer.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self)
+    }
+
+    /// Leaves a shell that waits for this process to end (30 s at most), then opens the app through LaunchServices. If
+    /// Settings has reopened it already, that only brings its window forward.
+    private static func reopenOnceQuit() {
+        let waiter = Process()
+        waiter.executableURL = URL(filePath: "/bin/sh")
+        waiter.arguments = [
+            "-c",
+            "n=0; while /bin/kill -0 \"$1\" 2>/dev/null; do n=$((n+1)); [ $n -gt 300 ] && exit; /bin/sleep 0.1; done; "
+                + "exec /usr/bin/open \"$2\"",
+            "sh", String(getpid()), AppIdentity.bundleURL.path,
+        ]
+        try? waiter.run()
     }
 
     /// Serves status (including quick capture), system, network, Awake, disk and clean requests. A failure is

@@ -3,6 +3,20 @@
 Each entry covers the build and date shown. The November 30 baseline used `e1b6fc3` on macOS 27.2.
 See [early benchmarks](SKELETON.md) for the original baseline. Sections below keep what was known on their own date.
 
+## Release 0.1.0, December 25, 2026
+
+The release build of `6939443`, the one published, on macOS 27.2.1. The maintainer went through the whole onboarding from
+a fresh start, with every permission reset, and confirmed it. Read from that Mac afterward:
+
+- **Quit & Reopen:** System Settings quit Whole twice, for Screen Recording and Full Disk Access. The log says
+  `reopens: true` for both, and both permissions are granted.
+- **Lid helper:** allowed during the onboarding, and `whole awake` reports `holding`. The lid itself wasn't closed on
+  this build.
+- **Doctor:** every check passed, with the skills linked in `~/.claude/skills` and `~/.agents/skills`.
+
+`make ci` passed on that commit with Xcode 27.3. Not covered: macOS 26 on hardware, multiple displays, and the skills
+in Gemini CLI, Grok and Cursor, which were linked by their docs and not run there.
+
 ## Maintainer confirmation, December 24, 2026
 
 After more than two weeks of daily use, the maintainer confirmed that the physical lid, reboot, permission, Quick

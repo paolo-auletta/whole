@@ -10,12 +10,28 @@ public enum DocumentRecognizer {
         CaptureDocument(try await input(in: image, preferredLanguages: preferredLanguages))
     }
 
-    @concurrent static func input(in image: CGImage, preferredLanguages: [String]) async throws -> CaptureDocumentInput
-    {
-        let image = normalizedBackground(image)
-        var request = RecognizeDocumentsRequest()
+    @concurrent static func input(
+        in image: CGImage, preferredLanguages: [String]
+    ) async throws -> CaptureDocumentInput {
         let languages = TextRecognizer.recognitionLanguages(
-            preferred: preferredLanguages, supported: request.supportedRecognitionLanguages.map(\.maximalIdentifier))
+            preferred: preferredLanguages,
+            supported: RecognizeDocumentsRequest().supportedRecognitionLanguages.map(\.maximalIdentifier))
+        let read = try await input(in: image, languages: languages)
+        let input = read.document
+        let isEmpty = input.paragraphs.allSatisfy(\.lines.isEmpty) && input.lists.isEmpty && input.tables.isEmpty
+        guard isEmpty || (!languages.isEmpty && read.confidence < TextRecognizer.unknownScriptConfidence) else {
+            return input
+        }
+        let detected = try await self.input(in: TextRecognizer.addingMargin(image), languages: []).document
+        let text = detected.paragraphs.flatMap(\.lines).map(\.text).joined()
+        return isEmpty || CaptureScript.isMostlyCaseless(text) ? detected : input
+    }
+
+    private static func input(
+        in source: CGImage, languages: [String]
+    ) async throws -> (document: CaptureDocumentInput, confidence: Float) {
+        let image = normalizedBackground(source)
+        var request = RecognizeDocumentsRequest()
         request.textRecognitionOptions.useLanguageCorrection = true
         request.textRecognitionOptions.automaticallyDetectLanguage = languages.isEmpty
         request.textRecognitionOptions.recognitionLanguages = languages.map { Locale.Language(identifier: $0) }
@@ -23,6 +39,8 @@ public enum DocumentRecognizer {
             imageHeight: CGFloat(image.height))
         request.barcodeDetectionOptions.enabled = false
         let observations = try await request.perform(on: image)
+        let confidence =
+            observations.flatMap(\.document.text.lines).compactMap { $0.topCandidates(1).first?.confidence }.max() ?? 0
         var input = CaptureDocumentInput()
         for observation in observations { append(observation.document, to: &input) }
         // Keep the unexpanded grid separate from the union of recognized line boxes.
@@ -44,7 +62,31 @@ public enum DocumentRecognizer {
             }
             break  // At most one extra OCR request per selection, under the existing deadline.
         }
-        return input
+        // Rows of code the first request left out or misread. Reading several at once can miss one, so what a round
+        // recovered earns a second.
+        for _ in 1...2 {
+            let before = input.paragraphs
+            for block in CaptureCode.blocks(in: before.flatMap(\.lines)).prefix(2) {
+                guard let repair = CaptureCodeRepair(block, in: source) else { continue }
+                let request = retryTextRequest(
+                    imageHeight: CGFloat(repair.image.height),
+                    languages: request.textRecognitionOptions.recognitionLanguages)
+                guard let read = try? await request.perform(on: repair.image) else { continue }
+                input.paragraphs = repair.apply(read.compactMap(TextRecognizer.piece), to: input.paragraphs)
+            }
+            if input.paragraphs == before { break }
+        }
+        input = CaptureColumns.prepare(
+            input, code: CaptureCode.blocks(in: input.paragraphs.flatMap(\.lines)).map(\.box))
+        if let repair = CaptureCellRepair(input, in: image) {
+            let request = retryTextRequest(
+                imageHeight: CGFloat(repair.image.height),
+                languages: request.textRecognitionOptions.recognitionLanguages)
+            if let read = try? await request.perform(on: repair.image) {
+                repair.apply(read.compactMap(TextRecognizer.piece), to: &input)
+            }
+        }
+        return (CaptureMarker.restoringFirstNumber(CaptureCellRepair.restoringDigits(input)), confidence)
     }
 
     static func retryTextRequest(
@@ -112,10 +154,7 @@ public enum DocumentRecognizer {
     private static func paragraph(_ text: DocumentObservation.Container.Text, isTitle: Bool = false)
         -> CaptureDocumentInput.Paragraph
     {
-        var lines = text.lines.compactMap { line -> RecognizedPiece? in
-            guard let value = line.topCandidates(1).first?.string else { return nil }
-            return RecognizedPiece(text: value, box: line.boundingBox.cgRect)
-        }
+        var lines = text.lines.compactMap(TextRecognizer.piece)
         if lines.isEmpty, !text.transcript.isEmpty {
             lines = [.init(text: text.transcript, box: text.boundingRegion.boundingBox.cgRect)]
         }

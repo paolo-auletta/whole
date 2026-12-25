@@ -124,7 +124,7 @@ enum WholeMotion {
     static let pageOut = Animation.easeOut(duration: 0.1)
     static let pageIn = Animation.easeOut(duration: 0.24).delay(0.09)
     static let pageShift: CGFloat = 10
-    /// The onboarding's page changing (`AnyTransition.onboardingPage`): the page dots' pill and the buttons' labels move with it (a grant's "Allowed" cross-fades in `swap`). A critically damped
+    /// The onboarding's page changing (`AnyTransition.onboardingPage`): the page dots' pill and the buttons' labels move with it (a grant's "Allowed" takes `handOver`). A critically damped
     /// spring.
     static var page: Animation { isReduced ? shortReveal : Animation.smooth(duration: 0.35) }
     /// A piece of the window's bar growing and shrinking (`WindowBarPiece`), with the least of a settle at the end, and
@@ -210,21 +210,42 @@ enum WholeMotion {
     static let barResult = Duration.seconds(2.6)
     /// How long "Allowed" shows on the Full Disk Access page before the onboarding moves on by itself.
     static let grantBeat = Duration.seconds(1.2)
+    /// The guide's switch showing what to do, over and over: off for a moment, then on for longer.
+    static let switchHintOff = Duration.seconds(1.1)
+    static let switchHintOn = Duration.seconds(2.4)
     /// "You're set": the pointer waiting, going to the ring, and its click, before the panel opens.
     static let ringWait = Duration.seconds(0.5)
     static let ringReach = Animation.smooth(duration: 0.7)
     static let ringReachWait = Duration.seconds(0.75)
     static let ringPress = Duration.seconds(0.14)
     static let ringLeave = Duration.seconds(0.9)
-    /// The onboarding's window changing size after the welcome and back to it, one thing at a time: the old page fades
-    /// out, the empty window moves, and the new page fades in as it settles.
-    static let windowContentOut = Animation.easeOut(duration: 0.12)
-    static let windowContentIn = Animation.easeOut(duration: 0.22)
-    static let windowGrow: TimeInterval = 0.36
-    static let windowGrowCurve: (Float, Float, Float, Float) = (0.4, 0, 0.1, 1)
-    /// From the fade out to the window moving, and from there to the new page.
-    static let windowGrowDelay = Duration.seconds(0.12)
-    static let windowContentDelay = Duration.seconds(0.28)
+    /// "You're set", its agent: waiting for the panel to open, then each question typed, sent, thought about and answered,
+    /// and how long the answer stays.
+    static let agentWait = Duration.seconds(2.2)
+    static let agentPause = Duration.milliseconds(350)
+    static let agentKey = Duration.milliseconds(38)
+    static let agentThinks = Duration.milliseconds(900)
+    static let agentDot = Duration.milliseconds(220)
+    static let agentRests = Duration.seconds(3.2)
+    /// The agent that's asked rising in its Dock.
+    static let dockLift = Animation.spring(duration: 0.4, bounce: 0.35)
+    /// From the welcome to the first page and back, in a window that stays still. The picture leads, sliding in from the
+    /// side the user is going to; the words follow it and the welcome leaves at once, both with less motion. Going back
+    /// everything leaves together, faster.
+    static let welcomeOut = Animation.easeOut(duration: 0.14)
+    static let welcomeIn = Animation.smooth(duration: 0.4).delay(0.1)
+    static let welcomeScale: CGFloat = 0.96
+    static let arrival = Animation.smooth(duration: 0.65)
+    static let arrivalWords = Animation.smooth(duration: 0.45).delay(0.12)
+    static let departure = Animation.smooth(duration: 0.4)
+    static let arrivalWordsShift: CGFloat = 20
+    /// "You're set" taking over from the last page, and leaving: as the welcome does.
+    static let finale = AnyTransition.asymmetric(
+        insertion: .opacity.combined(with: .scale(scale: welcomeScale)).animation(welcomeIn),
+        removal: .opacity.animation(welcomeOut))
+    /// The ring around a switch in System Settings: landing on it, then pulsing.
+    static let ringLand = Animation.smooth(duration: 0.35)
+    static let ringPulse = Animation.easeOut(duration: 1.5).repeatForever(autoreverses: false)
     /// How long the pointer rests on something before its tip shows (`wholeTip`), as a system tooltip waits.
     static let tipDelay = Duration.seconds(0.5)
     /// How long the capture's toast stays: text copied, then a short notice (no text found), then one with something

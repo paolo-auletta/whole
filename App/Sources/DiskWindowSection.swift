@@ -1129,7 +1129,11 @@ private struct DiskSunburstView: View {
                         disk.select($0)
                         focused = true
                     },
-                    open: { if current { disk.open($0) } }, up: { if current { disk.up() } }
+                    open: { if current { disk.open($0) } }, up: { if current { disk.up() } },
+                    path: { folder in
+                        let tree = browser.result.tree
+                        return current && tree.folders.indices.contains(folder) ? tree.path(of: folder) : nil
+                    }
                 ) { folder in
                     menu(folder)
                 }

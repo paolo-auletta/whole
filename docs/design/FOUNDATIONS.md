@@ -229,7 +229,7 @@ The detailed descriptions below describe Full. Reduced changes only these behavi
 
 The strong ease-out is a timing curve with control points 0.23, 1, 0.32, 1. Hover, tip, swap, dim,
 panel fades, menu bar activity, capture feedback, permission-guide flight and wait durations retain their
-existing values. Permission hint/action crossfades remain synchronized in both styles. Reduced is an app
+existing values. Permission hint/action hand-overs remain synchronized in both styles. Reduced is an app
 preference; it does not change the system Accessibility setting. Pending human checks include interactive
 feel, light/dark rendering and system Reduce Motion. No energy measurement is claimed for this preference.
 
@@ -293,16 +293,17 @@ feel, light/dark rendering and system Reduce Motion. No energy measurement is cl
   `WholeMotion.dim` (the last scan's rows in the drawer and the window), and a toast rises and fades in and out over 0.2 s (`WholeMotion.toast`).
   `WholeMotion` names every one: an `Animation` for SwiftUI, a `TimeInterval` for AppKit and Core Animation, a
   `Duration` for a wait.
-- **The onboarding's window** never moves with a page on it: two pages overlapping in a moving window read as a glitch.
-  120 ms out, 360 ms for the empty window, then the next page in 220 ms.
+- **The onboarding's window never changes size.** It grew after the welcome, and however the pages met in it, a moving
+  window with changing content read as a glitch. Now the picture leads, sliding in solid from outside it over 0.65 s, the words follow
+  with 20 pt, and the welcome has gone in 0.14 s (`WholeMotion.arrival`). Back takes everything out at once, faster.
 - **The onboarding hands over, never overlaps** (`WholeMotion.handOver`, `AnyTransition.onboardingPage`): what leaves fades out in 100 ms, then the
   next page fades in over 240 ms, 10 pt into place from the side the user is going to. What's the same on both
   sides stays still: the wallpaper under every picture, the panel's header and footer. The panel's height moves
   with `WholeMotion.page`, and its gauges are already full. On "You're set" the pointer takes 0.7 s to the ring
   (`WholeMotion.ringReach`) and the panel opens on its click. The page dots' pill, the
   buttons and their labels move with the page. Under Reduce Motion it's a plain 0.2 s cross-fade
-  (`WholeMotion.crossfade`). A permission grant cross-fades its hint and Allow/"✓ Allowed" action together in place
-  (`WholeMotion.swap`, 0.12 s, ease out), with no scale or layout spring. Its icon and title don't animate, though a hint that wrapped to two lines
+  (`WholeMotion.crossfade`). A permission grant hands over its hint and Allow/"✓ Allowed" action together in place
+  (`WholeMotion.handOver`: the old words gone in 70 ms, then the new ones), as do the buttons' labels, with no scale or layout spring. Its icon and title don't animate, though a hint that wrapped to two lines
   leaves the row a line shorter once the fade ends; Reduce Motion switches both at once. A permission's page holds the grant for 1.2 s (`WholeMotion.grantBeat`), then moves on to the next one.
 - **The tile's flight:** clicking Allow lifts a copy of the app's tile out of the row (0.18 s, rising
   12 pt, scale 0.7 → 0.8, fading in) while System Settings opens; once the guide card is on screen it arcs over to

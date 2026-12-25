@@ -47,7 +47,7 @@ enum AppIdentity {
 
 /// Opens System Settings on Privacy & Security › Full Disk Access, with a card over its window (`GuideCard`) that holds
 /// Whole's tile to drag into the list. The card follows Settings' window, hides while Settings isn't the frontmost app
-/// or a sheet or a system prompt (Touch ID, the password) covers it, stays where the user put it once they move it,
+/// or a sheet or a system prompt (Touch ID, the password) covers it, keeps the place the user moved it to over Settings,
 /// waits while Settings is on another space or minimized, and gives up when Settings closes. When it opens from a
 /// click in Whole's window, a copy of the tile flies from the click to its place in the card, so the eye follows it to
 /// Settings (not under Reduce Motion).
@@ -63,10 +63,14 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         /// key for `kTCCServiceSystemPolicyAllFiles` in Settings' own list (SecurityPrivacyExtension's
         /// TCCServiceList.plist, macOS 27.2).
         case fullDiskAccess
-        /// Privacy & Security › Screen & System Audio Recording, where asking listed Whole: turn it on.
+        /// Privacy & Security › Screen & System Audio Recording: drag Whole into the list. Asking doesn't reliably list
+        /// it there, and a drop adds it, turned on.
         case screenRecording
-        /// General › Login Items & Extensions: Open at Login, and the lid helper under Allow in the Background.
-        case loginItems
+        /// General › Login Items & Extensions, its list Open at Login.
+        case openAtLogin
+        /// The same page, further down: Background App Activity, where the lid helper is Whole's switch. Being in Open
+        /// at Login doesn't allow it.
+        case lidHelper
 
         var url: URL {
             switch self {
@@ -74,30 +78,61 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
                 URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles")!
             case .screenRecording:
                 URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!
-            case .loginItems: URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")!
+            case .openAtLogin:
+                URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")!
+            case .lidHelper:
+                // An extension point it doesn't know scrolls the page to its extensions, right after Background App
+                // Activity's last rows, where Whole is (macOS 27.2). Without that the page just opens at its top.
+                URL(
+                    string:
+                        "x-apple.systempreferences:com.apple.LoginItems-Settings.extension?extensionPointIdentifier=dev.whole.app"
+                )!
             }
         }
 
         var instruction: String {
             switch self {
             case .fullDiskAccess: "Drag \(AppIdentity.name) into the Full Disk Access list above"
-            case .screenRecording: "Turn on \(AppIdentity.name) in the list above"
-            case .loginItems: "Turn on \(AppIdentity.name) in the lists above"
+            case .screenRecording: "Drag \(AppIdentity.name) into the Screen Recording list above"
+            case .openAtLogin: "Add or remove \(AppIdentity.name) in Open at Login above"
+            case .lidHelper: "Turn on \(AppIdentity.name) in the list above"
             }
         }
 
-        /// Only Full Disk Access takes the tile: the other lists already have Whole, with its switch.
-        var dragsTile: Bool { self == .fullDiskAccess }
+        var detail: String? {
+            self == .lidHelper ? "Then confirm with Touch ID or your password" : nil
+        }
+
+        /// Opening the lid helper's page again would scroll it past Whole.
+        var opensOnce: Bool { self == .lidHelper }
+
+        /// What the tile shows. Login Items has Whole already: registering lists it there.
+        var hint: AppTile.Hint {
+            switch self {
+            case .fullDiskAccess, .screenRecording: .drag
+            case .openAtLogin: .none
+            case .lidHelper: .turnOn
+            }
+        }
+
+        /// macOS applies the grant only to a new process, so Settings asks to quit Whole.
+        var needsReopen: Bool { self == .fullDiskAccess || self == .screenRecording }
     }
 
     /// The one guide open for a pane other than Full Disk Access (`FullDiskAccessController` keeps that one).
     private static var current: PermissionGuide?
 
     /// Opens Settings on `pane` with the guide over it, closing one already open.
-    static func show(_ pane: Pane, flyingFrom click: NSPoint? = AppActivation.click(in: NSApp.keyWindow)) {
+    static func show(
+        _ pane: Pane, flyingFrom click: NSPoint? = AppActivation.click(in: NSApp.keyWindow),
+        onClose: @escaping () -> Void = {}
+    ) {
         current?.close()
         let guide = PermissionGuide(pane: pane)
-        guide.onClose = { [weak guide] in if current === guide { current = nil } }
+        guide.onClose = { [weak guide] in
+            if current === guide { current = nil }
+            onClose()
+        }
         current = guide
         guide.open(flyingFrom: click)
     }
@@ -106,6 +141,9 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
     static func closeCurrent() {
         current?.close()
     }
+
+    /// The user went to Settings for a permission that needs Whole to reopen, since this launch (`PermissionReopen`).
+    private(set) static var askedForReopening = false
 
     let pane: Pane
 
@@ -119,6 +157,8 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
     private var panel: GuidePanel?
     private weak var tile: DragTileView?
     private var flight: TileFlight?
+    /// Around Whole's switch, on the lid helper's page.
+    private var ring: SettingsSwitchRing?
     private var timer: Timer?
     private var observers: [NSObjectProtocol] = []
     private let opened = Date()
@@ -145,23 +185,25 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         coldLaunch =
             NSRunningApplication.runningApplications(withBundleIdentifier: SettingsWindows.bundleIdentifier)
             .isEmpty
+        if pane.needsReopen { Self.askedForReopening = true }
         NSWorkspace.shared.open(pane.url)
 
         let panel = GuidePanel()
         panel.delegate = self
-        let drags = pane.dragsTile
-        let card = GuideCard(instruction: pane.instruction) { [weak self] in
+        let hint = pane.hint
+        let card = GuideCard(instruction: pane.instruction, detail: pane.detail) { [weak self] in
             self?.close()
         } tile: {
-            DragTile(drags: drags) { [weak self] view in self?.tile = view }
+            DragTile(hint: hint) { [weak self] view in self?.tile = view }
         }
         panel.setContent(card)
         self.panel = panel
+        if pane == .lidHelper { ring = SettingsSwitchRing(name: AppIdentity.name) }
 
         if let click, !ReduceMotion.isOn {
             panel.alphaValue = 0
             let width = GuideCard<EmptyView>.width - 2 * WholeMetrics.edgeInset
-            flight = TileFlight(from: click, size: CGSize(width: width, height: AppTile.height))
+            flight = TileFlight(from: click, size: CGSize(width: width, height: AppTile.height), hint: hint)
             flight?.onFrame = { [weak self] guideOpacity in self?.flightMoved(guideOpacity: guideOpacity) }
             flight?.target = { [weak self] in self?.tileCenter() }
             flight?.start()
@@ -190,6 +232,8 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         timer = nil
         flight?.end()
         flight = nil
+        ring?.close()
+        ring = nil
         observers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
         observers = []
         panel?.delegate = nil
@@ -226,9 +270,16 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         }
         if !sawSettings {
             sawSettings = true
-            if coldLaunch { reopenPane() }
+            if coldLaunch, !pane.opensOnce { reopenPane() }
         }
         let moving = lastSettingsFrame != nil && lastSettingsFrame != frame
+        if userMoved, let last = lastSettingsFrame, last.origin != frame.origin {
+            // Where the user put it, relative to Settings. The window server's y grows downward.
+            placing = true
+            panel.setFrameOrigin(
+                NSPoint(x: panel.frame.minX + frame.minX - last.minX, y: panel.frame.minY - frame.minY + last.minY))
+            placing = false
+        }
         lastSettingsFrame = frame
 
         guard frontmost, !analysis.isCovered else {
@@ -247,6 +298,7 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
             placing = false
         }
         flight?.launch()
+        ring?.follow(frame)
         schedule(after: moving ? Self.movingInterval : Self.frontInterval)
     }
 
@@ -260,6 +312,7 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
     }
 
     private func hide() {
+        ring?.hide()
         guard let panel, panel.isVisible else { return }
         panel.orderOut(nil)
     }
@@ -370,11 +423,11 @@ private final class FirstMouseHostingView<Content: View>: NSHostingView<Content>
 /// The tile in the card, as AppKit's drag source: it shows an `AppTile` and drags the app's bundle URL, as a Finder
 /// drag of the app would, so Settings' list takes it.
 private struct DragTile: NSViewRepresentable {
-    let drags: Bool
+    let hint: AppTile.Hint
     let onView: (DragTileView) -> Void
 
     func makeNSView(context: Context) -> DragTileView {
-        let view = DragTileView(drags: drags)
+        let view = DragTileView(hint: hint)
         onView(view)
         return view
     }
@@ -389,12 +442,12 @@ final class DragTileView: NSView, NSDraggingSource {
     /// False where the list already has Whole: the tile only shows what to look for.
     private let drags: Bool
 
-    init(drags: Bool = true) {
-        self.drags = drags
+    init(hint: AppTile.Hint = .drag) {
+        drags = hint == .drag
         super.init(frame: NSRect(x: 0, y: 0, width: GuideCard<EmptyView>.width, height: AppTile.height))
         // Its own hosting view: the theme doesn't cross into it, so it observes the app's (the tile's corners).
         let drawing = NSHostingView(
-            rootView: AppTile(icon: AppIdentity.icon, name: AppIdentity.name).observeWholeAppearance())
+            rootView: AppTile(icon: AppIdentity.icon, name: AppIdentity.name, hint: hint).observeWholeAppearance())
         drawing.frame = bounds
         drawing.autoresizingMask = [.width, .height]
         addSubview(drawing)
@@ -450,10 +503,10 @@ final class DragTileView: NSView, NSDraggingSource {
 
 /// The tile as an image, for the drag and the flight: the same `AppTile`, in the given appearance.
 enum TileImage {
-    static func render(size: CGSize, appearance: NSAppearance) -> NSImage {
+    static func render(size: CGSize, appearance: NSAppearance, hint: AppTile.Hint = .drag) -> NSImage {
         let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let renderer = ImageRenderer(
-            content: AppTile(icon: AppIdentity.icon, name: AppIdentity.name)
+            content: AppTile(icon: AppIdentity.icon, name: AppIdentity.name, hint: hint)
                 .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, dark ? .dark : .light)
                 .wholeTheme(WholeAppearance.shared.theme))
@@ -484,7 +537,7 @@ private final class TileFlight {
     /// Room around the tile for its shadow, blur and scale.
     private static let padding: CGFloat = 40
 
-    init(from origin: CGPoint, size: CGSize) {
+    init(from origin: CGPoint, size: CGSize, hint: AppTile.Hint) {
         self.origin = origin
         let frame = NSRect(
             x: 0, y: 0, width: size.width + 2 * Self.padding, height: size.height + 2 * Self.padding)
@@ -504,7 +557,7 @@ private final class TileFlight {
         host.layerUsesCoreImageFilters = true
         layer.bounds = CGRect(origin: .zero, size: size)
         layer.position = CGPoint(x: frame.midX, y: frame.midY)
-        layer.contents = TileImage.render(size: size, appearance: NSApp.effectiveAppearance)
+        layer.contents = TileImage.render(size: size, appearance: NSApp.effectiveAppearance, hint: hint)
         layer.contentsScale = NSScreen.main?.backingScaleFactor ?? 2
         layer.shadowOpacity = Float(WholeMetrics.raisedShadowOpacity)
         layer.shadowRadius = WholeMetrics.raisedShadowRadius

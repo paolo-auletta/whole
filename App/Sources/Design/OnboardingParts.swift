@@ -110,10 +110,9 @@ struct PermissionRow: View {
         }
     }
 
-    /// Hint and action answer the same grant event, with one fade and no layout spring or delayed callback.
-    private var grantTransition: AnyTransition {
-        .opacity.animation(ReduceMotion.animation(WholeMotion.swap, reduceMotion))
-    }
+    /// Hint and action answer the same grant event together, the old words gone before the new ones come, with no
+    /// layout spring or delayed callback.
+    private var grantTransition: AnyTransition { reduceMotion ? .identity : WholeMotion.handOver }
 
     @ViewBuilder private var hintText: some View {
         switch hint {
@@ -221,6 +220,14 @@ struct AppTile: View {
     @Environment(\.wholeTheme) private var theme
     let icon: NSImage
     let name: String
+    /// What to do with it in Settings' list.
+    var hint = Hint.drag
+
+    enum Hint {
+        case drag, turnOn
+        /// It's already there.
+        case none
+    }
 
     static let height: CGFloat = 48
     static let iconSize: CGFloat = 32
@@ -233,9 +240,14 @@ struct AppTile: View {
                 .frame(width: Self.iconSize, height: Self.iconSize)
             Text(name).font(WholeType.title).lineLimit(1)
             Spacer(minLength: 0)
-            Image(systemName: "hand.draw")
-                .font(WholeType.body)
-                .foregroundStyle(.tertiary)
+            switch hint {
+            case .drag:
+                Image(systemName: "hand.draw")
+                    .font(WholeType.body)
+                    .foregroundStyle(.tertiary)
+            case .turnOn: SwitchHint()
+            case .none: EmptyView()
+            }
         }
         .padding(.horizontal, WholeMetrics.rowPadding)
         .frame(height: Self.height)
@@ -249,12 +261,66 @@ struct AppTile: View {
     }
 }
 
-/// The card the System Settings guide shows over Settings: an arrow up to the list and what to do, a close button,
+/// A switch that keeps turning on by itself: what to look for in Settings' list, and what to do there.
+/// Drawn, not a `Toggle`: the guide's panel is never key, and macOS draws a switch in such a window gray.
+private struct SwitchHint: View {
+    @State private var on = false
+
+    private static let size = CGSize(width: 32, height: 18)
+    private static let edge: CGFloat = 2
+
+    var body: some View {
+        Capsule().fill(on ? WholeColors.choiceRing : WholeColors.track)
+            .overlay(alignment: on ? .trailing : .leading) {
+                Capsule().fill(.white).frame(width: Self.size.width * 0.6).padding(Self.edge)
+            }
+            .frame(width: Self.size.width, height: Self.size.height)
+            .task {
+                if WholeMotion.isReduced { return on = true }
+                while (try? await Task.sleep(for: on ? WholeMotion.switchHintOn : WholeMotion.switchHintOff)) != nil {
+                    withAnimation(WholeMotion.page) { on.toggle() }
+                }
+            }
+    }
+}
+
+/// Around a switch in System Settings (`SettingsSwitchRing`): a ring that lands on it, and another that keeps leaving
+/// it. Still under Reduce Motion.
+struct SwitchRing: View {
+    @State private var landed = false
+    @State private var pulsing = false
+
+    /// Room around the switch for the ring and its pulse.
+    static let margin: CGFloat = 34
+    private static let gap = AppearanceGrid.ringGap
+    private static let width = AppearanceGrid.ring
+    private static let reach: CGFloat = 16
+
+    var body: some View {
+        ZStack {
+            Capsule().strokeBorder(WholeColors.choiceRing, lineWidth: Self.width)
+                .padding(Self.margin - Self.gap - Self.width - (pulsing ? Self.reach : 0))
+                .opacity(pulsing || WholeMotion.isReduced ? 0 : 0.7)
+            Capsule().strokeBorder(WholeColors.choiceRing, lineWidth: Self.width)
+                .padding(Self.margin - Self.gap - Self.width - (landed ? 0 : Self.reach))
+                .opacity(landed ? 1 : 0)
+        }
+        .onAppear {
+            withAnimation(WholeMotion.isReduced ? nil : WholeMotion.ringLand) { landed = true }
+            if !WholeMotion.isReduced { withAnimation(WholeMotion.ringPulse) { pulsing = true } }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The card the System Settings guide shows over Settings: an arrow to the list and what to do, a close button,
 /// and the tile to drag (`tile`, the guide's `DragTileView`; an `AppTile` in the Gallery). The tile sits
 /// `WholeMetrics.edgeInset` from the card's sides, so its corners are concentric with the card's; its icon lines up
 /// with the text above.
 struct GuideCard<Tile: View>: View {
     let instruction: String
+    /// A second, quieter line: what comes next.
+    var detail: String?
     let close: () -> Void
     @ViewBuilder let tile: Tile
 
@@ -265,9 +331,14 @@ struct GuideCard<Tile: View>: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "arrow.up").foregroundStyle(.secondary).accessibilityHidden(true)
-                Text(instruction).lineLimit(1).truncationMode(.tail)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(instruction).lineLimit(1).truncationMode(.tail)
+                    if let detail {
+                        Text(detail).font(WholeType.body).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
                 Spacer(minLength: 4)
                 Button(action: close) {
                     Image(systemName: "xmark").font(WholeType.strong)
