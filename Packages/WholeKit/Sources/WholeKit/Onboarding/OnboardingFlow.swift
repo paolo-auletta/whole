@@ -90,6 +90,9 @@ public enum FullDiskAccessStatus: Sendable, Equatable {
 public struct OnboardingFlow: Sendable, Equatable {
     public private(set) var step: OnboardingStep
     public private(set) var status: FullDiskAccessStatus = .checking
+    /// Full Disk Access came while Whole was running: System Settings is asking to quit and reopen it. The page waits for
+    /// that, and the reopened app moves on.
+    public private(set) var needsReopen = false
     public private(set) var screenRecording: ScreenRecordingAccess
     public private(set) var lid: LidAccess = .checking
     /// Whether the Keep Awake tool is on and this Mac can use it with the lid closed.
@@ -145,11 +148,15 @@ public struct OnboardingFlow: Sendable, Equatable {
     /// always elsewhere.
     public var canContinue: Bool { !waitsForPermission }
 
+    /// Whether the primary button reopens Whole rather than going on: for a grant Settings' "Quit & Reopen" was put off on.
+    public var asksToReopen: Bool { step == .fullDiskAccess && needsReopen }
+
     /// Whether the quiet "Skip for Now" shows, in the primary button's place while it's disabled.
     public var canSkip: Bool { waitsForPermission }
 
-    /// Takes a new Full Disk Access report. Returns true when access has just become granted (it wasn't before): on its
-    /// page, the app shows "Allowed" for a beat and then calls `advanceAfterGrant(on:)`.
+    /// Takes a new Full Disk Access report. Returns true when Whole finds access already granted, as after "Quit &
+    /// Reopen": on its page, the app shows "Allowed" for a beat and then calls `advanceAfterGrant(on:)`. Granted while
+    /// it was known to be missing, it `needsReopen` first.
     @discardableResult public mutating func update(_ report: FullDiskAccessReport?) -> Bool {
         let was = status
         status = FullDiskAccessStatus(report)
@@ -157,7 +164,8 @@ public struct OnboardingFlow: Sendable, Equatable {
             settled = true
             if status.isGranted { dropped.insert(.fullDiskAccess) }
         }
-        return status.isGranted && !was.isGranted
+        needsReopen = status.isGranted && (needsReopen || was.needsAccess)
+        return status.isGranted && !was.isGranted && !needsReopen
     }
 
     /// Takes Screen Recording's state. Returns true when it has just been granted, as `update(_:)`.

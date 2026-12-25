@@ -433,6 +433,18 @@ private func doctorReport(_ outcome: CLIOutcome) throws -> DoctorEnvelope.Data {
         #expect(none[0].state == .ok)
     }
 
+    /// Codex, Gemini, Grok and Cursor read the same folder.
+    @Test func agentsSharingAFolderAreCheckedOnce() {
+        var files = DoctorFiles()
+        files.kinds[DoctorFiles.home + "/.claude"] = .missing
+        for agent in [".gemini", ".grok", ".cursor"] { files.kinds[DoctorFiles.home + "/" + agent] = .directory }
+        #expect(DoctorInstallation.inspect(context: doctorContext(files: files)).count == 4)
+        files.kinds[DoctorFiles.home + "/.codex"] = .missing
+        let checks = DoctorInstallation.inspect(context: doctorContext(files: files))
+        #expect(checks.count == 4)
+        #expect(checks.allSatisfy { $0.id.hasPrefix("skill-gemini-") && $0.state == .ok })
+    }
+
     @Test func unreadableBundleAgentHomeAndLinksAreUnknown() {
         var files = DoctorFiles()
         files.denied = [DoctorFiles.home + "/.claude", DoctorFiles.home + "/.agents/skills/whole"]

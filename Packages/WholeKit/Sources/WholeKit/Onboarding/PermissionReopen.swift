@@ -7,16 +7,16 @@ public enum PermissionReopen {
     /// - Parameters:
     ///   - quitSender: the executable that sent the quit; nil when it can't be told.
     ///   - fromOutside: the quit came from another process, not Whole's own Quit.
-    ///   - sessionEnding: a logout, restart or shutdown.
+    ///   - sessionEnding: the quit gives a reason, as a logout, restart or shutdown does. Only counts when the sender is
+    ///     unknown.
     ///   - askedInSettings: the user went to Settings for such a permission since this launch, and it's in front. Only
     ///     counts when the sender is unknown.
     public static func reopens(
         quitSender: String?, fromOutside: Bool, sessionEnding: Bool, askedInSettings: Bool
     ) -> Bool {
-        guard fromOutside, !sessionEnding else { return false }
-        // Where Whole is on screen doesn't matter: Full Disk Access applies at once, so by the time the user answers
-        // Settings, Whole has already come back in front.
-        guard let quitSender else { return askedInSettings }
+        guard fromOutside else { return false }
+        // That page never ends the session, though its quit carries a reason, as a logout's does.
+        guard let quitSender else { return askedInSettings && !sessionEnding }
         return quitSender.hasPrefix(settingsPage)
     }
 }

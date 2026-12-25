@@ -285,6 +285,8 @@ struct AgentsSection: View {
     static func words(_ agents: [AgentSkills]) -> PageHead.Words {
         let names = agents.filter(\.isComplete).map(\.agent.name)
         guard !names.isEmpty else { return .init(lead: "Your agents", rest: "can know your Mac") }
+        // More than two don't fit the headline, and the page lists them.
+        guard names.count < 3 else { return .init(lead: "Your agents", rest: "are ready") }
         return .init(lead: names.formatted(.list(type: .and)), rest: names.count == 1 ? "is ready" : "are ready")
     }
 

@@ -100,9 +100,12 @@ enum DoctorInstallation {
         }
         var checks: [DoctorCheck] = []
         // Match scripts/install.sh's defaults. SKILL_DIRS overrides are intentionally not inferred.
-        for (agent, agentHome, skillDirectory) in [
-            ("claude", ".claude", ".claude/skills"), ("codex", ".codex", ".agents/skills"),
-        ] {
+        // Agents that share a folder share its checks, named after the first one that's set up.
+        var checked: Set<String> = []
+        for configured in AgentSkills.Agent.allCases where !checked.contains(configured.skills) {
+            let agent = configured == .claudeCode ? "claude" : configured.rawValue
+            let agentHome = configured.home
+            let skillDirectory = configured.skills
             do {
                 let kind = try files.kind(at: home + "/" + agentHome)
                 guard kind != .missing else { continue }
@@ -113,6 +116,7 @@ enum DoctorInstallation {
                     DoctorCheck("skills-\(agent)", .unknown, "Couldn't inspect ~/\(agentHome).", fix: reinstall))
                 continue
             }
+            checked.insert(skillDirectory)
             for name in names {
                 let id = "skill-\(agent)-\(name)"
                 let link = home + "/" + skillDirectory + "/" + name
@@ -145,7 +149,7 @@ enum DoctorInstallation {
         if checks.isEmpty {
             checks.append(
                 DoctorCheck(
-                    "skills", .ok, "\(names.count) shipped skills; no configured Claude or Codex home to link into."))
+                    "skills", .ok, "\(names.count) shipped skills; no agent set up here to link into."))
         }
         return checks
     }

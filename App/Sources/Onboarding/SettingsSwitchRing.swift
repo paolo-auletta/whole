@@ -5,13 +5,15 @@ import WholeKit
 
 /// A ring around Whole's switch in System Settings, while the guide is over it. Only with Screen Recording, which the
 /// onboarding asks for first: it looks at Settings' window alone, on this Mac, reads the names in it (`SettingsRows`) and
-/// keeps nothing. The ring goes as soon as the list moves and lands again where the switch stops. Clicks go through it.
+/// keeps nothing. The ring goes as soon as the list moves and lands again where the switch stops. It's an ordinary window
+/// right above Settings', so whatever covers Settings covers it too. Clicks go through it.
 final class SettingsSwitchRing {
     private let name: String
     private let panel: NSPanel
     private var watch: Task<Void, Never>?
-    /// Settings' window, in the window server's coordinates.
+    /// Settings' window, in the window server's coordinates, and its number there.
     private var settings = CGRect.zero
+    private var settingsWindow: Int?
     /// The switch, from that window's top-left corner.
     private var target: CGRect?
 
@@ -25,8 +27,8 @@ final class SettingsSwitchRing {
         panel = NSPanel(
             contentRect: NSRect(x: 0, y: 0, width: size.width + 2 * margin, height: size.height + 2 * margin),
             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        panel.level = .floating
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        panel.level = .normal
+        panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .ignoresCycle]
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = false
@@ -45,7 +47,8 @@ final class SettingsSwitchRing {
         guard watch == nil else { return }
         watch = Task { [weak self] in
             await self?.look()
-            self?.watch = nil
+            // Cancelled, `hide()` has let go of it already, and another may be looking.
+            if !Task.isCancelled { self?.watch = nil }
         }
     }
 
@@ -63,6 +66,7 @@ final class SettingsSwitchRing {
 
     private func look() async {
         guard let window = await Self.window(), !Task.isCancelled else { return }
+        settingsWindow = Int(window.windowID)
         let filter = SCContentFilter(desktopIndependentWindow: window)
         let configuration = SCStreamConfiguration()
         let size = settings.size
@@ -78,6 +82,7 @@ final class SettingsSwitchRing {
                     contentFilter: filter, configuration: configuration), !Task.isCancelled
             else { return }
             let names = await Self.names(image)
+            guard !Task.isCancelled else { return }
             if names != last {
                 last = names
                 hasRead = false
@@ -118,9 +123,8 @@ final class SettingsSwitchRing {
     // MARK: The panel
 
     private func land() {
-        place()
         panel.contentView = NSHostingView(rootView: SwitchRing().observeWholeAppearance())
-        panel.orderFrontRegardless()
+        place()
     }
 
     private func lift() {
@@ -130,10 +134,12 @@ final class SettingsSwitchRing {
     }
 
     private func place() {
-        guard let target else { return }
+        guard let target, let settingsWindow else { return }
         let frame = GuidePlacement.appKitRect(
             fromWindowServer: target.offsetBy(dx: settings.minX, dy: settings.minY),
             primaryScreenHeight: NSScreen.screens.first?.frame.height ?? 0)
         panel.setFrameOrigin(NSPoint(x: frame.minX - SwitchRing.margin, y: frame.minY - SwitchRing.margin))
+        // Again on each look, as a click on Settings puts it back in front.
+        panel.order(.above, relativeTo: settingsWindow)
     }
 }

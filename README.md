@@ -34,7 +34,7 @@ curl -fsSL https://raw.githubusercontent.com/paolo-auletta/whole/main/install.sh
 
 Needs a Mac with Apple silicon and macOS 26 or later. Run it again to update. [The script](install.sh) checks that the
 app was signed with Whole’s own certificate, installs it without `sudo`, and links the `whole` command and the agent
-skills. Whole then opens on a short setup: your tools, their permissions and the look.
+skills (Claude Code, Codex, Gemini CLI, Grok and Cursor). Whole then opens on a short setup: your tools, their permissions and the look.
 
 > **Early release.** Whole isn’t notarized by Apple, so macOS blocks a copy downloaded with a browser: use the command
 > above. The screenshots and the website use sample data.
@@ -112,7 +112,7 @@ make ci CI_XCODE_VERSION=27.3  # same local checks on Xcode 27.3 (GitHub uses 27
 ```
 
 `make install` installs a signed Release build to `/Applications/Whole.app`, links `whole` into `~/.local/bin`, and
-links the skills for Claude Code and Codex. Copy `Config/Signing.local.xcconfig.example` to
+links the skills for the agents you use. Copy `Config/Signing.local.xcconfig.example` to
 `Config/Signing.local.xcconfig` and set your team first. Unsigned and ad-hoc installs are refused so Full Disk Access
 isn't reset on every build. See [acceptance](docs/research/ACCEPTANCE.md) for what is verified versus still pending.
 

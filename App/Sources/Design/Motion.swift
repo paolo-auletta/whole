@@ -219,6 +219,16 @@ enum WholeMotion {
     static let ringReachWait = Duration.seconds(0.75)
     static let ringPress = Duration.seconds(0.14)
     static let ringLeave = Duration.seconds(0.9)
+    /// "You're set", its agent: waiting for the panel to open, then each question typed, sent, thought about and answered,
+    /// and how long the answer stays.
+    static let agentWait = Duration.seconds(2.2)
+    static let agentPause = Duration.milliseconds(350)
+    static let agentKey = Duration.milliseconds(38)
+    static let agentThinks = Duration.milliseconds(900)
+    static let agentDot = Duration.milliseconds(220)
+    static let agentRests = Duration.seconds(3.2)
+    /// The agent that's asked rising in its Dock.
+    static let dockLift = Animation.spring(duration: 0.4, bounce: 0.35)
     /// From the welcome to the first page and back, in a window that stays still. The picture leads, sliding in from the
     /// side the user is going to; the words follow it and the welcome leaves at once, both with less motion. Going back
     /// everything leaves together, faster.
@@ -229,6 +239,10 @@ enum WholeMotion {
     static let arrivalWords = Animation.smooth(duration: 0.45).delay(0.12)
     static let departure = Animation.smooth(duration: 0.4)
     static let arrivalWordsShift: CGFloat = 20
+    /// "You're set" taking over from the last page, and leaving: as the welcome does.
+    static let finale = AnyTransition.asymmetric(
+        insertion: .opacity.combined(with: .scale(scale: welcomeScale)).animation(welcomeIn),
+        removal: .opacity.animation(welcomeOut))
     /// The ring around a switch in System Settings: landing on it, then pulsing.
     static let ringLand = Animation.smooth(duration: 0.35)
     static let ringPulse = Animation.easeOut(duration: 1.5).repeatForever(autoreverses: false)

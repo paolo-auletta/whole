@@ -31,6 +31,10 @@ targets:
       - path: App/Resources/Fonts
         type: folder
         buildPhase: resources
+      # The agents' logos on the onboarding's last page (lobe-icons, MIT; the marks are their owners').
+      - path: App/Resources/Agents
+        type: folder
+        buildPhase: resources
       # Third-party license notices for code ported into the app (the permission guide, MIT): copied to
       # Contents/Resources/Licenses.
       - path: App/Resources/Licenses

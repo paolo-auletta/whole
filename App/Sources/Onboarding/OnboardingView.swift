@@ -61,6 +61,7 @@ struct OnboardingView: View {
     var body: some View {
         let flow = model.flow
         let started = flow.step != .welcome
+        let done = flow.step == .done
         // Both are always there, so the first click has nothing to build and a second one turns the motion around.
         ZStack {
             welcome
@@ -69,9 +70,11 @@ struct OnboardingView: View {
                 .animation(arrival(started ? WholeMotion.welcomeOut : WholeMotion.welcomeIn), value: started)
                 .disabled(started)
                 .accessibilityHidden(started)
-            setup(flow, started: started)
-                .disabled(!started)
-                .accessibilityHidden(!started)
+            setup(flow, started: started && !done)
+                .disabled(!started || done)
+                .accessibilityHidden(!started || done)
+            // The end answers the welcome: the two sides leave, and what's left is centered.
+            if done { finale.transition(reduceMotion ? .opacity : WholeMotion.finale) }
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .ignoresSafeArea()
@@ -101,9 +104,20 @@ struct OnboardingView: View {
         }
     }
 
+    private var finale: some View {
+        VStack(spacing: Self.gap) {
+            OnboardingTitle(words: words(.done), centered: true)
+            OnboardingFinale(model: model)
+            HStack(spacing: WholeMetrics.boxGap) {
+                Button("Back") { model.back() }.buttonStyle(.capsule(.secondary))
+                primaryButton(.done, active: true)
+            }
+        }
+    }
+
     private func setup(_ flow: OnboardingFlow, started: Bool) -> some View {
-        // Behind the welcome, the first page waits.
-        let step = started ? flow.step : .tools
+        // Behind the welcome the first page waits, and the last one leaves as it was.
+        let step = started ? flow.step : flow.step == .done ? .appearance : .tools
         return HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Self.gap) {
                 // The welcome isn't one of the steps.
@@ -146,28 +160,15 @@ struct OnboardingView: View {
             OnboardingTitle(words: words(step))
             OnboardingCards {
                 switch step {
-                case .welcome: EmptyView()
+                case .welcome, .done: EmptyView()
                 case .tools: ToolChoices(model: model)
                 case .keepAwake: LidAccessRow(access: model.flow.lid) { model.allowLid() }
                 case .quickCapture:
                     CaptureShortcutRow(capture: model.capture)
                     ScreenRecordingRow(capture: model.capture)
-                case .fullDiskAccess: FullDiskAccessRow(status: model.flow.status) { model.allow() }
+                case .fullDiskAccess:
+                    FullDiskAccessRow(status: model.flow.status, reopens: model.flow.needsReopen) { model.allow() }
                 case .appearance: AppearanceChoices()
-                case .done:
-                    OnboardingRow(symbol: "menubar.rectangle", title: "Open Whole") {
-                        Image(nsImage: MenuBarIcon.image).renderingMode(.template)
-                            .frame(height: Keycap.size)
-                            .padding(.horizontal, Keycap.horizontalPadding)
-                            .background(theme.shape(.control).fill(WholeFill.selected))
-                            .accessibilityLabel("Click the ring in the menu bar")
-                    }
-                    if model.capture.settings.enabled {
-                        OnboardingRow(symbol: QuickCapture.symbol, title: "Copy text") {
-                            Keycap(model.capture.shortcutKeys)
-                        }
-                    }
-                    OnboardingRow(symbol: "gearshape", title: "Change anything") { Keycap(["⌘", ","]) }
                 }
             }
         }
@@ -183,19 +184,19 @@ struct OnboardingView: View {
         case .quickCapture: .init(lead: "Press", rest: "to copy text", keys: model.capture.shortcutKeys)
         case .fullDiskAccess: .init(lead: "See everything", rest: "that fills your disk")
         case .appearance: .init(lead: "Make it yours", rest: "it changes as you pick")
-        case .done: .init(lead: "You’re set", rest: "Whole is in your menu bar")
+        case .done: .init(lead: "You’re set", rest: "Whole is in your menu bar, and with your agent")
         }
     }
 
     /// The pages that show the panel share one picture, which stays as they follow each other.
     private func pictured(_ step: OnboardingStep) -> OnboardingStep {
-        step == .keepAwake || step == .appearance || step == .done ? .tools : step
+        step == .keepAwake || step == .appearance ? .tools : step
     }
 
     @ViewBuilder private func picture(_ step: OnboardingStep) -> some View {
         switch step {
-        case .welcome: EmptyView()
-        case .tools, .keepAwake, .appearance, .done: MenuBarPreview(model: model, opens: step == .done)
+        case .welcome, .done: EmptyView()
+        case .tools, .keepAwake, .appearance: MenuBarPreview(model: model)
         case .quickCapture: QuickCaptureSteps(capture: model.capture, scene: true)
         case .fullDiskAccess: ProtectedFoldersPicture(measured: model.flow.status.isGranted)
         }
@@ -203,7 +204,7 @@ struct OnboardingView: View {
 
     /// `active`: on the side that's showing, so Return never presses the other one's.
     private func primaryButton(_ step: OnboardingStep, active: Bool) -> some View {
-        let label = Self.primaryLabel(step)
+        let label = step == .fullDiskAccess && model.flow.asksToReopen ? "Reopen Whole" : Self.primaryLabel(step)
         return Button {
             model.primary()
         } label: {
@@ -522,7 +523,7 @@ struct ProtectedFoldersPicture: View {
 
 /// Where Whole lives, shown rather than told: the top right of a screen, with the ring in the menu bar and its panel
 /// hanging from it, with the tools that are on, in the chosen look. Its tabs work; the rest is a picture with example
-/// readings, so a new Mac has something to show. With `opens` ("You're set") a pointer clicks the ring first, and the
+/// readings, so a new Mac has something to show. With `opens` (`OnboardingFinale`) a pointer clicks the ring first, and the
 /// panel opens from it.
 struct MenuBarPreview: View {
     @Environment(\.wholeTheme) private var theme
@@ -532,17 +533,28 @@ struct MenuBarPreview: View {
     @State private var heldHeight: CGFloat = 0
     /// Each tab's first row, where the divider under it goes, as `PopoverView` draws it.
     @State private var firstRow: CGFloat = 0
-    @State private var click = Click.done
+    @State private var click: Click
     @Bindable var model: OnboardingModel
-    var opens = false
-    var preferences = MenuBarSettingsModel.shared
+    let opens: Bool
+    /// The panel's size.
+    let scale: CGFloat
+    let preferences: MenuBarSettingsModel
+
+    init(
+        model: OnboardingModel, opens: Bool = false, scale: CGFloat = 1.2,
+        preferences: MenuBarSettingsModel = .shared
+    ) {
+        self.model = model
+        self.opens = opens
+        self.scale = scale
+        self.preferences = preferences
+        _click = State(initialValue: opens ? .waiting : .done)
+    }
 
     /// The pointer opening the panel. `done` is the panel open with no pointer, as on the other pages.
     private enum Click { case waiting, aiming, pressed, open, done }
 
     static let barHeight: CGFloat = 24
-    /// The panel's size, and the pointer's.
-    private static let scale: CGFloat = 1.2
     private static let pointerScale: CGFloat = 1.5
     /// Where the pointer comes from, and where on the ring it clicks.
     private static let pointerStart = CGSize(width: -190, height: 260)
@@ -563,7 +575,7 @@ struct MenuBarPreview: View {
                 VStack(alignment: .trailing, spacing: PanelPlacement.gap) {
                     strip.zIndex(1)
                     panel
-                        .scaleEffect(Self.scale, anchor: .topTrailing)
+                        .scaleEffect(scale, anchor: .topTrailing)
                         .padding(.trailing, PanelPlacement.screenMargin)
                         .opacity(isOpen ? 1 : 0)
                         .wholeAnimation(WholeMotion.swap, value: isOpen)
@@ -767,6 +779,8 @@ struct LidAccessRow: View {
 struct FullDiskAccessRow: View {
     @Environment(\.inOnboardingCard) private var brief
     let status: FullDiskAccessStatus
+    /// Granted, once Whole reopens.
+    var reopens = false
     let allow: () -> Void
 
     var body: some View {
@@ -778,6 +792,7 @@ struct FullDiskAccessRow: View {
     private var hint: PermissionRow.Hint {
         switch status {
         case .denied where brief: .note("You turn it on in System Settings")
+        case .granted where reopens: .action("Reopen \(AppIdentity.name) to finish")
         case .granted where brief: .note("Every folder counts")
         default: Self.hint(status)
         }

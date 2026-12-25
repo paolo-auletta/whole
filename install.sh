@@ -5,7 +5,7 @@
 #
 # It downloads Whole.zip, checks that the app inside was signed with Whole's own release certificate, puts it in
 # /Applications (~/Applications if you can't write there), links the `whole` command into ~/.local/bin and links the
-# agent skills for Claude Code and Codex if you use them. It never uses sudo and never replaces anything it didn't
+# agent skills for the agents you use (Claude Code, Codex, Gemini, Grok, Cursor). It never uses sudo and never replaces anything it didn't
 # install.
 #
 # Environment: WHOLE_VERSION=0.1.0 for one version, WHOLE_SKILLS=0 to skip the skills, WHOLE_OPEN=0 to not open the app,
@@ -73,11 +73,13 @@ link() {
 }
 
 link_skills() {
-	local entry home folder skill
-	for entry in "$HOME/.claude:$HOME/.claude/skills" "$HOME/.codex:$HOME/.agents/skills"; do
+	local entry home folder skill linked=""
+	# All but Claude Code read ~/.agents/skills.
+	for entry in "$HOME/.claude:$HOME/.claude/skills" "$HOME/"{.codex,.gemini,.grok,.cursor}":$HOME/.agents/skills"; do
 		home="${entry%%:*}"
 		folder="${entry#*:}"
-		[[ -d "$home" ]] || continue
+		[[ -d "$home" && "$folder" != "$linked" ]] || continue
+		linked="$folder"
 		for skill in "$DEST"/Contents/Resources/Skills/*/; do
 			skill="$(basename "$skill")"
 			link "$DEST/Contents/Resources/Skills/$skill" "$folder/$skill"

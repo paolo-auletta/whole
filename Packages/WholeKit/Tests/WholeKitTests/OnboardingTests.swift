@@ -142,10 +142,31 @@ import Testing
         #expect(!disk.canContinue)
         disk.update(Self.report(.partial, roots: Self.roots))
         #expect(disk.canSkip)
+        #expect(disk.update(Self.report(.unknown)) == false)
         #expect(disk.update(Self.report(.granted)) == true)
         #expect(disk.update(Self.report(.granted)) == false)
         #expect(disk.canContinue)
         #expect(!disk.canSkip)
+        #expect(!disk.asksToReopen)
+    }
+
+    /// Granted in front of the user: Settings is asking to quit and reopen Whole, so nothing moves on until it has.
+    @Test func fullDiskAccessWaitsForTheReopen() {
+        var flow = Self.flow(on: .fullDiskAccess)
+        flow.update(Self.report(.denied))
+        #expect(flow.update(Self.report(.granted)) == false)
+        #expect(flow.update(Self.report(.granted)) == false)
+        #expect(flow.asksToReopen)
+        #expect(flow.canContinue)
+        #expect(!flow.canSkip)
+        flow.update(Self.report(.denied))
+        #expect(!flow.asksToReopen)
+
+        // Reopened on the same page: the first report has it, and the page moves on by itself.
+        var reopened = OnboardingFlow(startingAt: .fullDiskAccess)
+        #expect(reopened.update(Self.report(.granted)) == true)
+        #expect(!reopened.asksToReopen)
+        #expect(reopened.advanceAfterGrant(on: .fullDiskAccess) == true)
     }
 
     @Test func aStateWholeCantTellNeverHoldsTheUser() {
@@ -526,6 +547,8 @@ import Testing
 
     @Test func reopensAfterSettingsQuitsIt() {
         #expect(reopens(Self.settings))
+        // Its quit carries a reason, as a logout's does.
+        #expect(reopens(Self.settings, ending: true))
         #expect(reopens(nil, asked: true))
     }
 
@@ -534,7 +557,7 @@ import Testing
         #expect(!reopens("/tmp" + Self.settings))
         #expect(!reopens(nil))
         #expect(!reopens(nil, outside: false, asked: true))
-        #expect(!reopens(Self.settings, ending: true))
+        #expect(!reopens(nil, ending: true, asked: true))
     }
 }
 

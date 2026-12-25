@@ -17,6 +17,8 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     var onClose: () -> Void = {}
     /// The last page's Continue, after the window has closed: open the menu bar panel.
     var onFinish: () -> Void = {}
+    /// Full Disk Access's Reopen Whole: quit, and open again on the same page.
+    var onReopen: () -> Void = {}
 
     private let access: FullDiskAccessController
     private let capture: QuickCapture
@@ -98,12 +100,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         onShow()
     }
 
-    /// Access went from missing to granted (the guide has closed): back in front of System Settings.
-    func accessGranted() {
-        guard isOpen else { return }
-        show()
-    }
-
     private func makeWindow(_ model: OnboardingModel) -> NSWindow {
         let hosting = NSHostingController(
             rootView: OnboardingView(model: model).focusEffectDisabled().observeWholeAppearance())
@@ -172,6 +168,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     private func primary() {
         guard let model else { return }
+        if model.flow.asksToReopen { return onReopen() }
         if model.flow.advance() { return finish() }
         moved()
     }

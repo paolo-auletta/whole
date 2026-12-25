@@ -398,14 +398,14 @@ pictures and rows, with our palette, SF Pro Rounded, and filled pills.
 
 - **Its own window,** not resizable, the standard window background with the traffic lights over a transparent title bar,
   movable by its background. It's 940 × 580 pt on every page. Every page
-  after the welcome has two sides: a 356 pt column on the window itself (the **page dots**, a two-line
+  between the welcome and the last has two sides: a 356 pt column on the window itself (the **page dots**, a two-line
   headline as the window's pages have (`OnboardingTitle`: what matters, then the rest in secondary), short
   rows, and the buttons at the bottom) beside one 484 pt picture, 12 pt in from the window's
   edges. The dots, the title and the buttons keep their places as the pages change. There are no
   sentences: a row is a symbol, a name and its control, 54 pt tall, each in its own borderless card, 8 pt apart (`OnboardingCards`), and a permission's
   hint is a few words (`inOnboardingCard`). **Back** is a secondary pill on the left; on the
   right, a quiet **Skip for Now** (on a permission's page until it's granted) and the **primary** pill with its arrow:
-  **Continue →**, **Open Whole →**.
+  **Continue →**, **Reopen Whole →**, **Open Whole →**.
 - **Welcome:** the app icon in its tile, "Welcome to Whole / Your Mac, one click away" and **Get Started →**, centered.
 - **Pick your tools / for the menu bar:** Speed Test, Keep Awake and Quick Capture (`ToolChoices`), all on, a switch
   each: Settings' own preferences, applied at once. Beside them, the panel hangs from the ring (`MenuBarPreview`) with
@@ -420,7 +420,7 @@ pictures and rows, with our palette, SF Pro Rounded, and filled pills.
   lid helper's switch in Login Items, beside the panel on its Awake tab, whose lid switch turns on with the grant.
   Allow registers the helper and opens Settings with the guide. "Allowed" means the helper answered, not only that its
   switch is on, so everything picked here works once the onboarding ends.
-  The guide opens Login Items already scrolled to Whole's row and rings its switch (`SettingsSwitchRing`), when Screen
+  The guide opens Login Items already scrolled to Whole's row and rings its switch (`SettingsSwitchRing`, a window right above Settings', so what covers Settings covers it), when Screen
   Recording lets it see where that is: this page comes after Quick Capture's for that. The card says to turn it on, and
   that macOS then asks for Touch ID or the password.
 - **See everything / that fills your disk:** Full Disk Access, with a picture of the folders macOS protects, locked until
@@ -431,15 +431,20 @@ pictures and rows, with our palette, SF Pro Rounded, and filled pills.
   no page.
 - **Make it yours / it changes as you pick:** color scheme, corners and surface (`AppearanceChoices`), a small swatch per
   choice, drawn as what it sets. The window and the panel beside them are the preview.
-- **You're set / Whole is in your menu bar:** how to get back to it. In the picture a pointer goes to the ring and clicks
-  it, and the panel opens from it, its tabs there to click; under Reduce Motion it's simply open. The card has the three
-  things to remember: the ring, Quick Capture's keys (while it's on) and ⌘, for Settings. Open Whole closes the window
-  and opens the real popover.
+- **You're set / Whole is in your menu bar, and with your agent** (`OnboardingFinale`): centered, as the welcome, which
+  it answers: the two sides leave and two pictures come in, side by side. On the left a pointer goes to the ring and
+  clicks it, and the panel opens. On the right, once it has, a question is typed to an agent, sent and answered, and the
+  panel turns to the tab it was about; then the next agent in the Dock takes the next question. Claude, ChatGPT, Gemini,
+  Grok and Cursor are there by their logos (`App/Resources/Agents`); clicking one asks it. A question about a tool that's
+  off isn't asked, and the answers match the panel's example readings. Under Reduce Motion the panel is open and the
+  answer is there. Nothing to pick: the installer links the skills for every agent it finds. Open Whole closes the
+  window and opens the real popover.
 - **Allow opens System Settings on Full Disk Access with a guide over it:** a glass card on the bottom of Settings'
   list pane, 16 pt in from its right and bottom edges, or under or above the window when it's too small. "↑ Drag Whole into the Full Disk Access list above",
   a close button, and the app's tile, to drag into the list. It follows Settings' window, hides while Settings isn't in
   front or a sheet or a prompt covers it (so it never sits over a confirmation), keeps where the user moves it, and
-  goes when Settings closes. When access is granted it closes and the onboarding comes back in front.
+  goes when Settings closes. When access is granted it closes, and Settings stays in front, asking to quit and reopen
+  Whole.
   Every other button that opens System Settings brings the same card. Screen Recording's tile drags too, since asking
   doesn't always list Whole there. Login Items already has Whole, so its tile has no hand and doesn't drag: "↑ Add or
   remove Whole in Open at Login above", or, for the lid helper, "↑ Scroll to Background App Activity, turn on Whole".
@@ -447,7 +452,9 @@ pictures and rows, with our palette, SF Pro Rounded, and filled pills.
   is, the card closes and the lid is held without another click.
 - **Quit & Reopen:** Settings offers to relaunch Whole after a grant. If Settings quits it, Whole opens itself again
   (`PermissionReopen`); the user's own Quit stays a quit. Until the onboarding is finished, or its window
-  closed, each launch opens it again on the page it reached, so a grant, a quit or an update never loses it.
+  closed, each launch opens it again on the page it reached, so a grant, a quit or an update never loses it. Full Disk Access works
+  at once, but the page still waits for the reopen, as Screen Recording's: its row says to reopen Whole and its button is
+  **Reopen Whole →**, for whoever chose Later. The reopened Whole shows "✓ Allowed" for a beat and goes on.
 - It opens on its own at the first launch only (a menu bar app has nothing else that says it started). When the
   `whole` command starts Whole in the background first, it waits until the user opens Whole. `install.sh` starts it over
   when there was no copy of Whole to update, even if Whole was on that Mac before; an update never does. Later,

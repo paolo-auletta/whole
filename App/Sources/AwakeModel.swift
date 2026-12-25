@@ -171,10 +171,10 @@ import WholeKit
             self?.approvalPoll?.invalidate()
             self?.approvalPoll = nil
         }
-        let poll = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+        let poll = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.checkApproval() }
         }
-        poll.tolerance = 0.25
+        poll.tolerance = 0.1
         RunLoop.main.add(poll, forMode: .common)
         approvalPoll = poll
     }

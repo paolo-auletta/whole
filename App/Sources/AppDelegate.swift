@@ -21,6 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: StatusItemController?
     /// The quit under way is System Settings', for a permission: open again after it.
     private var reopensAfterQuit = false
+    /// The onboarding's Reopen Whole was clicked.
+    private var reopening = false
     private var cpu = CPULoadSensor()
     /// Read from the system in `applicationDidFinishLaunching`, after `SystemEvents` subscribes.
     private var policy = SamplingPolicy()
@@ -203,9 +205,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         onboarding.onClose = { [weak statusItem] in statusItem?.isShown = true }
         onboarding.onFinish = { [weak statusItem] in statusItem?.open() }
-        access.onGranted = { [weak self] in
-            guard let self else { return }
-            if self.onboarding.isOpen { self.onboarding.accessGranted() } else { self.mainWindow.accessGranted() }
+        onboarding.onReopen = { [weak self] in
+            self?.reopening = true
+            // From the run loop, never inside a block of the main queue: the quit waits for work that needs that queue.
+            NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
         }
         awake.onLidAllowed = { [weak self] in self?.onboarding.lidAllowed() }
         self.dockIcon = dockIcon
@@ -266,7 +269,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// (`applicationWillTerminate` waits for that save).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         // Read now: the event and the frontmost app are gone once the cleanup below is done.
-        reopensAfterQuit = Self.quitIsForPermission()
+        reopensAfterQuit = reopening || Self.quitIsForPermission()
         let speedTest = speedTest
         let keepAwake = keepAwake
         let cleanEngine = cleanEngine

@@ -13,7 +13,7 @@
 3. **Whole's stub gives the exact command and schema.** Big, fast-moving CLIs often tell agents to read `--help` first. A fixed read like `whole status --json` shouldn't: it's one more
    call, one more sandbox prompt and more noise.
 4. **Install by linking the skill directory** into `~/.claude/skills/whole` (Claude Code) and `~/.agents/skills/whole`
-   (Codex). Both follow symlinked skill folders. `~/.codex/skills` is legacy; linking there too can list the skill twice.
+   (Codex; Gemini CLI, Grok and Cursor read that folder too, by their docs in December 2026). Both follow symlinked skill folders. `~/.codex/skills` is legacy; linking there too can list the skill twice.
 5. **Test the trigger and the outcome separately**, with should-trigger and should-not-trigger prompts, a fake `whole`
    that returns fixed replies, and one real run on the installed app.
 
