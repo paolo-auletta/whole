@@ -169,12 +169,39 @@ join when they sit on that grid. The finished block is checked again: over all i
 fit 1.5 times better, with at least one space for every two lines. Without the second check a narrow column of system
 font and a five-item sidebar passed by chance.
 
-A block copies as it's laid out, with its indentation, inner spacing and blank rows, and Markdown fences it. A letter
-set in a typewriter font still reflows. Lines without word positions (fixtures from before this check) are never code
+A block copies as it's laid out, with its indentation, inner spacing and blank rows, and Markdown fences it. Lines without word positions (fixtures from before this check) are never code
 and follow the wrap rules below.
 
 The grid also settles what the recognizer gets wrong: spaces it adds around punctuation, `''` in one column (`"`),
 and a closing `"` read as `'` when nothing else closes the string.
+
+### The font doesn't make it code
+
+Many people write notes in a monospaced font, and the first version fenced their paragraphs and lists. So
+`CaptureCodeSections` splits a block where a row is more than 1.25 rows down and judges each section by what it says:
+
+- **Code:** a third of its rows have code's layout (`{`, `;`, a prompt, a comment, columns lined up with spaces) or
+  its symbols (`=`, `()`, `::`, `key: value` in lowercase, two fifths of the row in words no sentence has). In a
+  paragraph that wraps, only the layout counts, so it can mention `load()`.
+- **Prose:** its rows wrap, it's a list, or it's one whole sentence of six words or more with no prompt in the block.
+- **Neither** (a commit message, `import Foundation`): code when it's a whole number of rows from code. In a page that
+  has prose, a sentence isn't.
+
+A paragraph indented under code with more code after it is a docstring and stays. With no symbols at all (`git fetch
+origin`), rows are code when the text around them is in another font, or when all start lowercase and none ends a
+sentence. Rows that say much the same (a log) fit any font's widths, so two thirds of them need symbols instead.
+None of it uses words of a language.
+
+Measured on 17 pages in six looks (Menlo, SF Mono, Courier New and PT Mono for the whole page, and system or Georgia
+text with Menlo code): 54 of 60 code blocks fenced and no prose. On the four looks and 16 pages first read, the
+version before got 26 of 40 and fenced 11 stretches of prose. What's left is Vision's reading: a log it takes for a
+table, small rows it misreads. Numbers spaced out in columns inside code can still come apart.
+
+### Inline code
+
+Vision often reads inline code as its own piece, in a lower box, and a sentence came out as three paragraphs. Pieces
+at most 2.5 characters apart on one row are the same line up to a height ratio of 1.7, instead of 1.3, and a bullet
+read on its own joins the code its item starts with.
 
 ### Rows Vision leaves out
 

@@ -6,7 +6,8 @@ import Foundation
 ///
 /// It's recognized by its geometry alone, so it needs no keywords and works for any programming or human language: in
 /// a monospaced font a line's width follows its number of characters, in any other font it follows which characters
-/// they are. QUICK-CAPTURE.md § Monospaced text has the measurements.
+/// they are. The font alone doesn't make it code, though: `CaptureCodeSections` leaves out notes and letters set in one.
+/// QUICK-CAPTURE.md § Monospaced text has the measurements.
 enum CaptureCode {
     struct Block {
         /// The rows from top to bottom, each with its indentation. Blank rows have no piece.
@@ -23,7 +24,7 @@ enum CaptureCode {
     /// Replaces the monospaced lines of `source` with one verbatim paragraph per block, and drops the lists and tables
     /// Vision made out of them (a YAML dash, a column of file sizes).
     static func prepare(_ source: CaptureDocumentInput) -> CaptureDocumentInput {
-        let blocks = blocks(in: source.paragraphs.flatMap(\.lines)).filter { !isWrappedProse($0) }
+        let blocks = blocks(in: source.paragraphs.flatMap(\.lines))
         guard !blocks.isEmpty else { return source }
         func isCode(_ box: CGRect) -> Bool { blocks.contains { CaptureDocument.covers(box, by: $0.box) } }
         // Vision's cells and items reach beyond their text.
@@ -51,22 +52,7 @@ enum CaptureCode {
         return input
     }
 
-    /// A letter or an article set in a monospaced font: its lines wrap, so it reflows like any other text.
-    static func isWrappedProse(_ block: Block) -> Bool {
-        guard !block.text.contains("  ") else { return false }
-        var paragraphs: [[RecognizedPiece]] = []
-        for row in block.rows {
-            if let last = paragraphs.last?.last, last.box.midY - row.box.midY < block.pitch * 1.5 {
-                paragraphs[paragraphs.count - 1].append(row)
-            } else {
-                paragraphs.append([row])
-            }
-        }
-        let breaks = block.rows.count - paragraphs.count
-        let kept = paragraphs.reduce(0) { $0 + CapturedText.reflow($1).filter(\.isNewline).count }
-        return breaks > 0 && kept * 2 < breaks
-    }
-
+    /// The code among `pieces`, block by block. Monospaced prose isn't: `CaptureCodeSections` tells them apart.
     static func blocks(in pieces: [RecognizedPiece]) -> [Block] {
         var lines: [RecognizedPiece] = []
         for piece in pieces where piece.box.width > 0 && piece.box.height > 0 && !piece.text.isEmpty {
@@ -79,10 +65,21 @@ enum CaptureCode {
         }
         var result: [Block] = []
         while let block = largest(in: lines) {
-            result.append(block)
+            let isInset = lines.contains {
+                !CaptureDocument.covers($0.box, by: block.box) && $0.words.count > 3
+                    && misfit($0, width: block.width) > max(2, CGFloat(CaptureScript.columns($0.text)) * 0.1)
+            }
+            let code = CaptureCodeSections.code(in: block, isInset: isInset)
+            result += code.map { $0.count == block.rows.count ? block : slice(block, $0) }
             lines.removeAll { CaptureDocument.covers($0.box, by: block.box) }
         }
         return result
+    }
+
+    private static func slice(_ block: Block, _ rows: Range<Int>) -> Block {
+        let kept = block.rows[rows].map(\.box)
+        let lines = block.lines.filter { line in kept.contains { CaptureDocument.covers(line.box, by: $0) } }
+        return laidOut(lines, width: block.width) ?? block
     }
 
     private static func advance(_ line: RecognizedPiece) -> CGFloat {
@@ -207,8 +204,10 @@ enum CaptureCode {
 
     private static func block(_ run: [RecognizedPiece], in lines: [RecognizedPiece]) -> Block? {
         let width = median(run.map(advance))
+        // Rows that say much the same (a log, a short YAML file) fit both. Then it takes symbols too.
+        let isCode = run.filter { CaptureCodeSections.isCode($0.text) }.count * 3 >= run.count * 2
         guard let fit = fit(run, width: width), fit.even <= CaptureThresholds.monospaceSpread,
-            fit.uneven >= CaptureThresholds.monospaceShapes, fit.even * 2 < fit.uneven
+            isCode || fit.uneven >= CaptureThresholds.monospaceShapes && fit.even * 2 < fit.uneven
         else { return nil }
         // Words are one column apart. In other fonts they drift with the letters before them.
         guard run.allSatisfy({ !$0.words.isEmpty }) else { return nil }
@@ -257,10 +256,19 @@ enum CaptureCode {
         members = members.map { closingQuotes(fittingQuotes($0, width: width)) }
         // A few lines of any font can agree by chance. The whole block has to, with spaces to tell by.
         let whole = members.filter { CaptureScript.columns($0.text) >= CaptureThresholds.monospaceColumns }
-        guard let fit = self.fit(whole, width: width), fit.even * 1.5 < fit.uneven,
+        guard let fit = self.fit(whole, width: width), isCode || fit.even * 1.5 < fit.uneven,
             members.reduce(0, { $0 + max(0, $1.words.count - 1) }) * 2 >= members.count
         else { return nil }
 
+        guard let block = laidOut(members, width: width), block.rows.count >= CaptureThresholds.monospaceLines else {
+            return nil
+        }
+        return block
+    }
+
+    /// `members` in rows, each on its column.
+    private static func laidOut(_ members: [RecognizedPiece], width: CGFloat) -> Block? {
+        let box = members.map(\.box).reduce(CGRect.null) { $0.union($1) }
         let rows = CaptureLayout.visualRows(
             members.enumerated().map { index, line in
                 .init(box: line.box, block: .paragraph(line.text), lineCount: 1, paragraphIndex: index)
@@ -268,7 +276,7 @@ enum CaptureCode {
         ).map { row in
             row.elements.compactMap(\.paragraphIndex).map { members[$0] }.sorted { $0.box.minX < $1.box.minX }
         }
-        guard rows.count >= CaptureThresholds.monospaceLines else { return nil }
+        guard rows.count > 1 else { return nil }
         let left = rows.compactMap(\.first?.box.minX).min() ?? box.minX
         let middles = rows.map { $0.map(\.box.midY).reduce(0, +) / CGFloat($0.count) }
         let steps = zip(middles, middles.dropFirst()).map { $0 - $1 }

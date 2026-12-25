@@ -38,6 +38,10 @@ enum CaptureParagraphAssembly {
                     }
                 }
             }
+            func glyph(_ element: CaptureLayout.Element) -> CGFloat {
+                guard case .paragraph(let text) = element.block else { return 0 }
+                return element.box.width / CGFloat(max(1, text.count))
+            }
             func canMerge(_ a: CaptureLayout.Element, _ b: CaptureLayout.Element) -> Bool {
                 guard let prev = a.paragraphIndex, let curr = b.paragraphIndex else { return true }
                 if prev == curr { return true }
@@ -48,9 +52,21 @@ enum CaptureParagraphAssembly {
                 }
                 let hA = a.box.height
                 let hB = b.box.height
-                guard hA > 0, hB > 0, max(hA, hB) / min(hA, hB) <= CaptureThresholds.distinctTextHeightRatio else {
-                    return false
+                guard hA > 0, hB > 0 else { return false }
+                // Inline code is set smaller, in a box of its own: a word apart, it's still the same line.
+                let glyph = max(glyph(a), glyph(b))
+                let isWordApart = b.box.minX - a.box.maxX <= glyph * CaptureThresholds.inlineGapGlyphs
+                // A bullet read on its own, away from the code its item starts with.
+                if isWordApart, case .paragraph(let text) = a.block, text.count == 1, CaptureMarker(text + " x") != nil
+                {
+                    return true
                 }
+                guard
+                    max(hA, hB) / min(hA, hB)
+                        <= (isWordApart
+                            ? CaptureThresholds.inlineHeightRatio : CaptureThresholds.distinctTextHeightRatio)
+                else { return false }
+                if b.box.minX - a.box.maxX <= glyph { return true }  // No two columns are this close.
                 let lineHeight = max(hA, hB)
                 // Positive same-line evidence: either one fragment sits inside the other paragraph's horizontal span
                 // (a justified line split), or the horizontal gap is word-like and not entering a separate column stack.

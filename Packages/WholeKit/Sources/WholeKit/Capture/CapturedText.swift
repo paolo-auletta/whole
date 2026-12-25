@@ -36,7 +36,7 @@ public enum CapturedText {
 
     /// Reflow OCR rows within each vertical band, preserving larger gaps and multi-column rows.
     public static func clean(_ pieces: [RecognizedPiece]) -> String {
-        let blocks = CaptureCode.blocks(in: pieces).filter { !CaptureCode.isWrappedProse($0) }
+        let blocks = CaptureCode.blocks(in: pieces)
         if let code = blocks.max(by: { $0.rows.count < $1.rows.count }) {
             let rest = pieces.filter { !CaptureDocument.covers($0.box, by: code.box) }
             let above = clean(rest.filter { $0.box.midY >= code.box.midY })

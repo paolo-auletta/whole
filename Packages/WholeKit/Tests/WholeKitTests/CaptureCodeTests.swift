@@ -117,6 +117,73 @@ import Testing
         #expect(!CapturedText.clean(lines).contains("\n"))
     }
 
+    static func document(_ lines: [RecognizedPiece]) -> CaptureDocument {
+        CaptureDocument(CaptureDocumentInput(paragraphs: lines.map { .init(lines: [$0], box: $0.box) }))
+    }
+
+    /// Many people write their notes in a monospaced font. It's a document like any other.
+    @Test func notesInAMonospacedFontAreNotCode() {
+        let lines = Self.monospaced([
+            "The boat leaves twice a day, and it only waits when the",
+            "wind is too strong to cross the bay.", "",
+            "There are two ways to get a seat:",
+            "\u{2022} Ask at the harbour before nine.",
+            "\u{2022} Call the office the day before.", "",
+            "Bring something warm, because the crossing is cold.",
+        ])
+        #expect(CaptureCode.blocks(in: lines).isEmpty)
+        #expect(!Self.document(lines).markdown.contains("```"))
+    }
+
+    @Test(arguments: [
+        ["Der Laden ist am Freitag geschlossen.", "Bitte kommt am Montag um acht wieder.", "Danke für eure Geduld."],
+        ["1. Wash the pot", "2. Fill it with cold water", "3. Add the salt last"],
+        ["Мы приехали поздно вечером, когда магазины уже", "закрылись, и долго искали гостиницу у старой реки."],
+    ])
+    func monospacedProseIsNotCodeInAnyLanguage(_ rows: [String]) {
+        #expect(CaptureCode.blocks(in: Self.monospaced(rows)).isEmpty)
+    }
+
+    @Test func codeInsideMonospacedNotesIsTheOnlyPartFenced() {
+        let code = ["def total(prices):", "    amount = 0", "    for price in prices:", "        amount += price"]
+        let above = [
+            "The till adds up every price it has seen since the", "shop opened, and it starts again the next day.",
+        ]
+        let lines = Self.monospaced(above + [""] + code + ["", "It never looks at the discounts."])
+        #expect(CaptureCode.blocks(in: lines).map(\.text) == [code.joined(separator: "\n")])
+    }
+
+    /// A docstring reads as prose, and a commit message can too. What's around them says they're code.
+    @Test(arguments: [
+        [
+            "def total(prices):", "", "    Add up every price that the till has seen since",
+            "    the shop opened in the morning.", "", "    return sum(prices)",
+        ],
+        [
+            "$ git status", "On branch main", "Your branch is up to date with 'origin/main'.", "",
+            "no changes added to commit",
+        ],
+        ["git fetch origin", "git switch main", "git pull origin"],
+        ["INFO Starting the service", "INFO Connecting to storage", "WARN Request timed out"],
+        ["name: build", "runs-on: macos-latest", "steps: [checkout, test]"],
+    ])
+    func proseInsideCodeStaysInIt(_ rows: [String]) {
+        #expect(CaptureCode.blocks(in: Self.monospaced(rows)).map(\.text) == [rows.joined(separator: "\n")])
+    }
+
+    /// Vision reads inline code as a piece of its own, in a lower box.
+    @Test func inlineCodeStaysInItsSentence() {
+        func line(_ text: String, _ x: CGFloat, _ width: CGFloat, _ height: CGFloat) -> CaptureDocumentInput.Paragraph {
+            let box = CGRect(x: x, y: 0.5 - height / 2, width: width, height: height)
+            return .init(lines: [.init(text: text, box: box)], box: box)
+        }
+        let document = CaptureDocument(
+            CaptureDocumentInput(paragraphs: [
+                line("seats[row]", 0.1, 0.1, 0.02), line("holds the free places of that row.", 0.212, 0.34, 0.031),
+            ]))
+        #expect(document.blocks == [.paragraph("seats[row] holds the free places of that row.")])
+    }
+
     @Test(arguments: [
         (#""name': "whole","#, #""name": "whole","#),
         (#""dev': "next dev --turbo',"#, #""dev": "next dev --turbo","#),

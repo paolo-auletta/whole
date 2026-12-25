@@ -98,6 +98,14 @@ enum CaptureThresholds {
     static let monospaceShapes: CGFloat = 0.015
     /// QUICK-CAPTURE.md § Monospaced text: rows that are blank, short or unread inside one block.
     static let monospaceGapLines: CGFloat = 5
+    /// How many rows down a new section of monospaced text starts.
+    static let sectionStep: CGFloat = 1.25
+    /// How far a blank row of code can be from a whole row.
+    static let blankRowTolerance: CGFloat = 0.12
+    /// How many characters apart a sentence and the inline code in it can be, with the space and the code's padding.
+    static let inlineGapGlyphs: CGFloat = 2.5
+    /// How much taller than inline code the text around it can be read.
+    static let inlineHeightRatio: CGFloat = 1.7
     /// QUICK-CAPTURE.md § Languages: line pitch, in line heights, of a paragraph reported line by line.
     static let singleLinePitch: CGFloat = 1.4
     /// QUICK-CAPTURE.md § Tables without a grid: permit slight OCR cell overhang.
