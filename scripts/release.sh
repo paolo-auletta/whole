@@ -2,8 +2,8 @@
 # The public download (docs/STACK.md, "Public releases").
 #
 #   scripts/release.sh identity   Once per project: create the release certificate and print its fingerprint.
-#   scripts/release.sh build      Build, sign, check and zip HEAD into .build/release/Whole.zip.
-#   scripts/release.sh publish    Create the GitHub release v<version> from that zip.
+#   scripts/release.sh build      Build, sign and check HEAD, as .build/release/Whole.zip and Whole.dmg.
+#   scripts/release.sh publish    Create the GitHub release v<version> from them.
 #
 # Releases aren't notarized: there's no Developer ID. They're signed with one self-signed certificate instead, so
 # install.sh can refuse any other build and macOS keeps the user's permissions through updates. That certificate can't
@@ -124,8 +124,20 @@ build() {
 	check "$certificate"
 
 	ditto -c -k --keepParent "$APP" "$OUT/Whole.zip"
+	image
 	echo "$version $(git rev-parse HEAD)" >"$OUT/commit"
 	echo "release: Whole $version, $(du -h "$OUT/Whole.zip" | cut -f1 | tr -d ' '), sha256 $(shasum -a 256 "$OUT/Whole.zip" | cut -d' ' -f1)"
+}
+
+# The website's download: the same app beside a link to Applications.
+image() {
+	local folder="$OUT/image"
+	rm -rf "$folder" "$OUT/Whole.dmg"
+	mkdir -p "$folder"
+	ditto "$APP" "$folder/Whole.app"
+	ln -s /Applications "$folder/Applications"
+	hdiutil create -quiet -volname Whole -srcfolder "$folder" -fs APFS -format ULMO "$OUT/Whole.dmg"
+	rm -rf "$folder"
 }
 
 check() {
@@ -152,8 +164,12 @@ publish() {
 	read -r version commit <"$OUT/commit"
 	git fetch -q origin main
 	git merge-base --is-ancestor "$commit" origin/main || die "$commit isn't on GitHub's main."
-	(cd "$OUT" && shasum -a 256 Whole.zip >Whole.zip.sha256)
-	gh release create "v$version" "$OUT/Whole.zip" "$OUT/Whole.zip.sha256" --target "$commit" --title "Whole $version" \
+	(
+		cd "$OUT"
+		shasum -a 256 Whole.zip >Whole.zip.sha256
+		shasum -a 256 Whole.dmg >Whole.dmg.sha256
+	)
+	gh release create "v$version" "$OUT"/Whole.{zip,dmg}{,.sha256} --target "$commit" --title "Whole $version" \
 		"$@"
 }
 

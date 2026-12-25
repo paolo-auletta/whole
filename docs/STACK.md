@@ -182,7 +182,10 @@ checks for cancellation, expiry and Debug `--fixture` isolation have no recorded
   user's permissions through updates. The private key is in its own keychain on the maintainer's Mac. It can't be
   replaced without breaking updates and those permissions, so it needs a backup.
 - **Gatekeeper.** `curl` doesn't quarantine what it downloads, so macOS doesn't ask for a notarized app. A browser does,
-  and that copy is blocked: the zip is only for the script.
+  so macOS stops that copy the first time: the user clicks Done, then **Open Anyway** in Privacy & Security.
+- **Disk image.** The website offers `Whole.dmg`, the same signed app beside a link to Applications, from
+  `releases/latest/download/Whole.dmg`, so every release needs one. Its page shows the Open Anyway step, its size and
+  version: update them there for a release. The zip is only for the script.
 - **Lid helper.** The download has no Apple team, so the app and its root helper recognize each other by this exact
   certificate instead (`LidHelperTrust`): each accepts only the other's identifier signed with it. The user allows the
   helper once in Login Items, as with a build from source. Without a team, macOS ties that approval to the helper's
