@@ -365,6 +365,22 @@ public actor KeepAwakeCoordinator {
         }
     }
 
+    /// Whether the lid can be held now, by holding it for a moment and letting it go: the first time, this registers
+    /// the helper, which macOS then asks the user to allow. A hold that's running is left alone.
+    public func tryLid() async -> LidHoldOutcome {
+        guard let lidHolder else { return .unavailable }
+        if snapshot.lid == .holding { return .held }
+        let (stream, answer) = AsyncStream.makeStream(of: LidHoldOutcome.self)
+        enqueueLid { [weak self] in
+            let outcome = await lidHolder.hold()
+            // Keep awake may hold it too by now: then the release is its own.
+            if outcome == .held, await self?.lidHeld != true { await lidHolder.release() }
+            answer.yield(outcome)
+            answer.finish()
+        }
+        return await stream.first { _ in true } ?? .unavailable
+    }
+
     private func lidAnswered(_ outcome: LidHoldOutcome, request: Int) {
         // A stop or a switch off meanwhile has already queued its release, after this hold.
         guard request == lidRequest, snapshot.lid == .starting else { return }

@@ -13,7 +13,7 @@
         /// Whether the app was launched for the gallery (`-WholeDebugGallery light|dark`), for the main window alone
         /// (`-WholeDebugWindow light|dark`, with `-WholeDebugWindowSection agents|tools|settings` for another
         /// page, `-WholeDebugWindowSize 900x700` for a size that isn't saved), or for the onboarding window alone (`-WholeDebugOnboarding light|dark`,
-        /// with `-WholeDebugOnboardingStep tools|quickCapture|fullDiskAccess|appearance|done` for a later page, `-WholeDebugAccess denied` to pin
+        /// with `-WholeDebugOnboardingStep tools|keepAwake|quickCapture|fullDiskAccess|appearance|done` for a later page, `-WholeDebugAccess denied` to pin
         /// the access it shows, `-WholeDebugGrantIn 3` to grant it later, `-WholeDebugGuide YES` to press Allow at
         /// once and `-WholeDebugOnboardingAdvance 2` to press the primary button every 2 s). Alone, the onboarding has
         /// no status item: `-WholeDebugOnboardingStep done` without `-WholeDebugOnboarding` opens it in the full app,
@@ -62,7 +62,8 @@
                 monitor: monitor)
             private let monitor = MonitorModel()
             private lazy var onboarding = OnboardingWindowController(
-                access: access, capture: capture, record: OnboardingRecord(defaults: AppDelegate.scratchDefaults()))
+                access: access, capture: capture, awake: AwakeModel.debug("off"),
+                record: OnboardingRecord(defaults: AppDelegate.scratchDefaults()))
             private var dockIcon: DockIconController?
             private var menuBar: StatusItemController?
 
@@ -1462,6 +1463,7 @@
         static func model(_ step: OnboardingStep) -> OnboardingModel {
             var flow = OnboardingFlow(startingAt: step)
             flow.update(FullDiskAccessReport(fullDiskAccess: step == .done ? .granted : .denied, roots: []))
+            flow.update(step == .done ? LidAccess.allowed : .needsApproval)
             return OnboardingModel(flow: flow, capture: capture)
         }
 

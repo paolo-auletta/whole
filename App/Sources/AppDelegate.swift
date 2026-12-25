@@ -121,7 +121,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let defaults = UserDefaults.standard
         #endif
         onboarding = OnboardingWindowController(
-            access: access, capture: capture, record: OnboardingRecord(defaults: defaults))
+            access: access, capture: capture, awake: awake, record: OnboardingRecord(defaults: defaults))
     }
 
     /// Takes the single-instance lock before any UI exists: a second copy exits here, before it can add a status item.
@@ -205,6 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self else { return }
             if self.onboarding.isOpen { self.onboarding.accessGranted() } else { self.mainWindow.accessGranted() }
         }
+        awake.onLidAllowed = { [weak self] in self?.onboarding.lidAllowed() }
         self.dockIcon = dockIcon
         mainWindow.onDiskVisibility = { [weak statusItem] visible in statusItem?.diskVisible = visible }
         self.statusItem = statusItem
@@ -311,7 +312,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private static func executablePath(of pid: pid_t) -> String? {
         var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
         guard pid > 0, proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return nil }
-        return String(cString: buffer)
+        return String(decoding: buffer.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self)
     }
 
     /// Leaves a shell that waits for this process to end (30 s at most), then opens the app through LaunchServices. If

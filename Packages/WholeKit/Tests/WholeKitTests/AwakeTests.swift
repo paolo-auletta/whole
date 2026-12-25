@@ -380,6 +380,38 @@ private func eventually(_ condition: () async -> Bool) async -> Bool {
         #expect(await coordinator.current.lid == .off)
     }
 
+    @Test func tryingTheLidHoldsItOnlyForAMoment() async {
+        let lid = FakeLid()
+        let coordinator = KeepAwakeCoordinator(calls: AwakeFakes().calls, lidHolder: lid)
+        #expect(await coordinator.tryLid() == .held)
+        #expect(await lid.calls == ["hold", "release"])
+        await lid.set(.needsApproval)
+        #expect(await coordinator.tryLid() == .needsApproval)
+        #expect(await lid.calls == ["hold", "release", "hold"])
+        #expect(await coordinator.current == .init())
+        #expect(await KeepAwakeCoordinator(calls: AwakeFakes().calls, lidHolder: nil).tryLid() == .unavailable)
+    }
+
+    @Test func tryingTheLidLeavesARunningHoldAlone() async {
+        let lid = FakeLid()
+        let coordinator = KeepAwakeCoordinator(calls: AwakeFakes().calls, lidHolder: lid)
+        await coordinator.start(.indefinitely, lidClosed: true)
+        #expect(await eventually { await coordinator.current.lid == .holding })
+        #expect(await coordinator.tryLid() == .held)
+        #expect(await lid.calls == ["hold"])
+
+        // Started while the lid is being tried: the try's release must not drop the hold.
+        let slow = FakeLid()
+        await slow.set(.held, delay: .milliseconds(50))
+        let started = KeepAwakeCoordinator(calls: AwakeFakes().calls, lidHolder: slow)
+        async let tried = started.tryLid()
+        #expect(await eventually { await slow.calls == ["hold"] })
+        await started.start(.indefinitely, lidClosed: true)
+        #expect(await tried == .held)
+        #expect(await eventually { await started.current.lid == .holding })
+        #expect(await slow.calls.last == "hold")
+    }
+
     @Test func switchingTheLidWhileRunning() async {
         let fakes = AwakeFakes()
         let lid = FakeLid()

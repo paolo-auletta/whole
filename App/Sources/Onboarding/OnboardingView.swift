@@ -10,6 +10,8 @@ import WholeKit
     var flow: OnboardingFlow
     /// Quick Capture, for its switch, its shortcut and Screen Recording.
     @ObservationIgnored let capture: QuickCapture
+    /// Whether this Mac has a lid, and this build the helper that holds it.
+    @ObservationIgnored let canHoldLid: Bool
     /// Off while the window changes size between the welcome and the other pages, so only an empty window moves.
     var contentShown = true
     /// The tab the picture of the panel shows, and the tool under the pointer.
@@ -19,17 +21,19 @@ import WholeKit
     @ObservationIgnored var back: () -> Void = {}
     @ObservationIgnored var skip: () -> Void = {}
     @ObservationIgnored var allow: () -> Void = {}
+    @ObservationIgnored var allowLid: () -> Void = {}
     /// Screen Recording's state changed.
     @ObservationIgnored var recording: (ScreenRecordingAccess) -> Void = { _ in }
 
-    init(flow: OnboardingFlow, capture: QuickCapture) {
+    init(flow: OnboardingFlow, capture: QuickCapture, canHoldLid: Bool = true) {
         self.flow = flow
         self.capture = capture
+        self.canHoldLid = canHoldLid
     }
 }
 
-/// The onboarding: Welcome → Tools → Quick Capture → Full Disk Access → Appearance → You're set (only the pages
-/// needed; `OnboardingFlow`), in its own window. The welcome is a small centered page. The window then grows, and every
+/// The onboarding: Welcome → Tools → Keep Awake → Quick Capture → Full Disk Access → Appearance → You're set (only the
+/// pages needed; `OnboardingFlow`), in its own window. The welcome is a small centered page. The window then grows, and every
 /// other page is a headline (`OnboardingTitle`) over short rows, a card each, on the left, beside one picture as tall as
 /// the window. What leaves fades out before what's next fades in, and the dots and the buttons stay where they are.
 struct OnboardingView: View {
@@ -68,6 +72,10 @@ struct OnboardingView: View {
         // The one motion Reduce Motion keeps: a page that just switched would read as a glitch, so it cross-fades.
         .animation(reduceMotion ? WholeMotion.crossfade : WholeMotion.page, value: flow.step)
         .onChange(of: model.capture.settings.enabled) { _, enabled in model.flow.capturesText = enabled }
+        .onChange(of: MenuBarSettingsModel.shared.popover.awake) { _, on in
+            model.flow.holdsLid = on && model.canHoldLid
+        }
+        .onChange(of: flow.step, initial: true) { _, step in if step == .keepAwake { model.section = .awake } }
         .onChange(of: model.capture.screenRecording) { _, access in model.recording(access) }
     }
 
@@ -121,6 +129,7 @@ struct OnboardingView: View {
                 switch step {
                 case .welcome: EmptyView()
                 case .tools: ToolChoices(model: model)
+                case .keepAwake: LidAccessRow(access: model.flow.lid) { model.allowLid() }
                 case .quickCapture:
                     CaptureShortcutRow(capture: model.capture)
                     ScreenRecordingRow(capture: model.capture)
@@ -151,6 +160,7 @@ struct OnboardingView: View {
         case .tools:
             model.pointed.map { .init(lead: $0.title, rest: $0.does) }
                 ?? .init(lead: "Pick your tools", rest: "for the menu bar")
+        case .keepAwake: .init(lead: "Stay awake", rest: "even with the lid closed")
         case .quickCapture: .init(lead: "Press", rest: "to copy text", keys: model.capture.shortcutKeys)
         case .fullDiskAccess: .init(lead: "See everything", rest: "that fills your disk")
         case .appearance: .init(lead: "Make it yours", rest: "it changes as you pick")
@@ -160,13 +170,13 @@ struct OnboardingView: View {
 
     /// The pages that show the panel share one picture, which stays as they follow each other.
     private func pictured(_ step: OnboardingStep) -> OnboardingStep {
-        step == .appearance || step == .done ? .tools : step
+        step == .keepAwake || step == .appearance || step == .done ? .tools : step
     }
 
     @ViewBuilder private func picture(_ step: OnboardingStep) -> some View {
         switch step {
         case .welcome: EmptyView()
-        case .tools, .appearance, .done: MenuBarPreview(model: model, opens: step == .done)
+        case .tools, .keepAwake, .appearance, .done: MenuBarPreview(model: model, opens: step == .done)
         case .quickCapture: QuickCaptureSteps(capture: model.capture, scene: true)
         case .fullDiskAccess: ProtectedFoldersPicture(measured: model.flow.status.isGranted)
         }
@@ -194,7 +204,7 @@ struct OnboardingView: View {
     static func primaryLabel(_ step: OnboardingStep) -> String {
         switch step {
         case .welcome: "Get Started"
-        case .tools, .quickCapture, .fullDiskAccess, .appearance: "Continue"
+        case .tools, .keepAwake, .quickCapture, .fullDiskAccess, .appearance: "Continue"
         case .done: "Open Whole"
         }
     }
@@ -653,7 +663,12 @@ struct MenuBarPreview: View {
             NetworkPanelView(
                 model: PanelExample.monitor, network: PanelExample.network,
                 onFirstRow: { if $0 > 0 { firstRow = $0 } })
-        case .awake: AwakePanelView(awake: PanelExample.awake, onFirstRow: { if $0 > 0 { firstRow = $0 } })
+        case .awake:
+            // On its own page, allowing the lid turns its switch on in the picture.
+            let lid = model.flow.step == .keepAwake && model.flow.lid == .allowed
+            AwakePanelView(
+                awake: lid ? PanelExample.awakeLidClosed : PanelExample.awake,
+                onFirstRow: { if $0 > 0 { firstRow = $0 } })
         }
     }
 }
@@ -667,13 +682,17 @@ private enum PanelExample {
                 uploadBitsPerSecond: 70_800_000, idleLatencyMs: 26, interface: nil)))
 
     /// Two hours, 36 minutes in.
-    static let awake: AwakeModel = {
+    static let awake = awake(lidClosed: false)
+    static let awakeLidClosed = awake(lidClosed: true)
+
+    private static func awake(lidClosed: Bool) -> AwakeModel {
         let start = Date.now - 36 * 60
         return AwakeModel(
             pinned: .init(
-                session: .init(startedAt: start, endsAt: start + 7200, duration: .minutes(120), lidClosed: false)),
-            duration: .minutes(120), lidClosed: false)
-    }()
+                session: .init(startedAt: start, endsAt: start + 7200, duration: .minutes(120), lidClosed: lidClosed),
+                lid: lidClosed ? .holding : .off),
+            duration: .minutes(120), lidClosed: lidClosed)
+    }
 
     /// Three minutes of traffic: a quiet line with a few downloads.
     static let monitor: MonitorModel = {
@@ -695,6 +714,27 @@ private enum PanelExample {
         }
         return model
     }()
+}
+
+/// The lid helper as a `PermissionRow`, named as its list in Login Items.
+struct LidAccessRow: View {
+    let access: LidAccess
+    let allow: () -> Void
+
+    var body: some View {
+        PermissionRow(
+            symbol: "laptopcomputer", title: "Background Activity", hint: hint, granted: access == .allowed,
+            allow: allow)
+    }
+
+    private var hint: PermissionRow.Hint {
+        switch access {
+        case .checking: .pending("Checking…")
+        case .needsApproval: .note("You turn it on in System Settings")
+        case .allowed: .note("Ready when you close the lid")
+        case .unavailable: .error("Its helper didn’t answer")
+        }
+    }
 }
 
 /// Full Disk Access as a `PermissionRow`, saying what's missing. Its symbol is the permission's (`symbol`, Privacy &

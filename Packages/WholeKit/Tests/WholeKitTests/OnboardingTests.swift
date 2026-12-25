@@ -48,7 +48,7 @@ import Testing
 
     @Test func startsOnTheWelcomeWithEveryPage() {
         let flow = OnboardingFlow()
-        #expect(flow.steps == [.welcome, .tools, .quickCapture, .fullDiskAccess, .appearance, .done])
+        #expect(flow.steps == [.welcome, .tools, .keepAwake, .quickCapture, .fullDiskAccess, .appearance, .done])
         #expect(flow.step == .welcome)
         #expect(flow.canContinue)
         #expect(!flow.canGoBack)
@@ -64,8 +64,51 @@ import Testing
         #expect(flow.isLastStep)
     }
 
+    @Test func keepAwakesPageFollowsItsTool() {
+        var flow = Self.flow(on: .tools)
+        flow.holdsLid = false
+        #expect(!flow.steps.contains(.keepAwake))
+        flow.holdsLid = true
+        _ = flow.advance()
+        #expect(flow.step == .keepAwake)
+    }
+
+    @Test func theLidsPageWaitsForItsHelper() {
+        var flow = Self.flow(on: .keepAwake)
+        #expect(flow.canSkip)
+        #expect(flow.update(LidAccess.needsApproval) == false)
+        #expect(flow.canSkip)
+        #expect(flow.update(LidAccess.allowed) == true)
+        #expect(flow.update(LidAccess.allowed) == false)
+        #expect(flow.canContinue)
+        #expect(flow.advanceAfterGrant(on: .keepAwake) == true)
+        #expect(flow.step == .quickCapture)
+
+        // Allowed, but the helper doesn't answer: the page says so and never holds the user.
+        var broken = Self.flow(on: .keepAwake)
+        broken.update(LidAccess.unavailable)
+        #expect(broken.canContinue)
+        #expect(!broken.canSkip)
+    }
+
+    @Test func aLidAlreadyAllowedNeedsNoPage() {
+        var flow = OnboardingFlow()
+        flow.update(LidAccess.allowed)
+        #expect(!flow.steps.contains(.keepAwake))
+        // Allowed later, or known only after the welcome: the page stays.
+        var later = OnboardingFlow()
+        later.update(LidAccess.needsApproval)
+        later.update(LidAccess.allowed)
+        #expect(later.steps.contains(.keepAwake))
+        var left = OnboardingFlow()
+        _ = left.advance()
+        left.update(LidAccess.allowed)
+        #expect(left.steps.contains(.keepAwake))
+    }
+
     @Test func quickCapturesPageFollowsItsTool() {
         var flow = Self.flow(on: .tools)
+        flow.holdsLid = false
         flow.capturesText = false
         #expect(!flow.steps.contains(.quickCapture))
         #expect(flow.advance() == false)
@@ -120,6 +163,8 @@ import Testing
         #expect(flow.step == .tools)
         _ = flow.advance()
         flow.skip()
+        #expect(flow.step == .quickCapture)
+        flow.skip()
         #expect(flow.step == .fullDiskAccess)
         flow.skip()
         #expect(flow.step == .appearance)
@@ -157,6 +202,7 @@ import Testing
     @Test func aPermissionThatWasAlreadyThereNeedsNoPage() {
         var flow = OnboardingFlow(screenRecording: .granted)
         flow.update(Self.report(.granted))
+        flow.update(LidAccess.allowed)
         #expect(flow.steps == [.welcome, .tools, .appearance, .done])
     }
 

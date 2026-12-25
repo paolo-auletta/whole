@@ -30,6 +30,8 @@ import WholeKit
     @ObservationIgnored private var askedForLid = false
     /// Looks for the approval while the guide over Settings is open.
     @ObservationIgnored private var approvalPoll: Timer?
+    /// The user allowed the helper while the guide was open.
+    @ObservationIgnored var onLidAllowed: () -> Void = {}
 
     private static let presetsKey = "WholeAwakePresets"
     private(set) var presets = AwakePresets()
@@ -177,11 +179,21 @@ import WholeKit
         approvalPoll = poll
     }
 
+    /// Whether the lid can be held, asking the helper itself. Unless `asking`, a helper the user hasn't allowed yet is
+    /// left alone: only registering it makes macOS ask.
+    func lidAccess(asking: Bool) async -> LidAccess {
+        guard !pinned else { return .needsApproval }
+        guard hasLidHelper else { return .unavailable }
+        if !asking, !(await LidHelper.isAllowed()) { return .needsApproval }
+        return LidAccess(await coordinator.tryLid())
+    }
+
     private func checkApproval() {
         Task { [weak self] in
             guard await LidHelper.isAllowed(), let self, self.approvalPoll != nil else { return }
             PermissionGuide.closeCurrent()
             self.retryLid()
+            self.onLidAllowed()
         }
     }
 

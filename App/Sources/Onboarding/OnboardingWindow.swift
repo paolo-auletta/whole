@@ -21,6 +21,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     private let access: FullDiskAccessController
     private let capture: QuickCapture
+    private let awake: AwakeModel
     private let record: OnboardingRecord
     private var window: NSWindow?
     private var model: OnboardingModel?
@@ -30,12 +31,16 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// Set as the app quits (Settings' "Quit & Reopen"): a window closed by quitting doesn't complete the onboarding.
     private var terminating = false
     private var terminationObserver: NSObjectProtocol?
+    /// Coming back to Whole by hand on Keep Awake's page: the switch may be on by now.
+    private var activationObserver: NSObjectProtocol?
+    private var lidCheck: Task<Void, Never>?
 
     var isOpen: Bool { window != nil }
 
-    init(access: FullDiskAccessController, capture: QuickCapture, record: OnboardingRecord) {
+    init(access: FullDiskAccessController, capture: QuickCapture, awake: AwakeModel, record: OnboardingRecord) {
         self.access = access
         self.capture = capture
+        self.awake = awake
         self.record = record
         super.init()
         terminationObserver = NotificationCenter.default.addObserver(
@@ -55,20 +60,29 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     func show(at step: OnboardingStep = .welcome) {
         if window == nil {
             capture.refreshPermission()
+            let canHoldLid = awake.hasLidHelper && PowerSource.hasLid()
             var flow = OnboardingFlow(
-                startingAt: step, capturesText: capture.settings.enabled, screenRecording: capture.screenRecording)
+                startingAt: step, holdsLid: canHoldLid && MenuBarSettingsModel.shared.popover.awake,
+                capturesText: capture.settings.enabled, screenRecording: capture.screenRecording)
             flow.update(access.report)
-            let model = OnboardingModel(flow: flow, capture: capture)
+            let model = OnboardingModel(flow: flow, capture: capture, canHoldLid: canHoldLid)
             model.primary = { [weak self] in self?.primary() }
             model.back = { [weak self] in self?.back() }
             model.skip = { [weak self] in self?.skip() }
             model.allow = { [weak self] in self?.allow() }
             model.recording = { [weak self] access in self?.reported(access) }
+            model.allowLid = { [weak self] in self?.allowLid() }
             self.model = model
             window = makeWindow(model)
             record.markShown(on: flow.step)
             access.addReportHandler(for: self) { [weak self] report in self?.reported(report) }
             access.viewerOpened()
+            if canHoldLid { checkLid() }
+            activationObserver = NotificationCenter.default.addObserver(
+                forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { if self?.model?.flow.step == .keepAwake { self?.checkLid() } }
+            }
             // Reopened after the grant: Screen Recording is known at once, so nothing else would report it. Full Disk
             // Access comes with the first report.
             if step == .quickCapture, capture.screenRecording == .granted { granted(on: .quickCapture) }
@@ -123,6 +137,28 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private func reported(_ access: ScreenRecordingAccess) {
         guard let model else { return }
         if model.flow.update(access) { granted(on: .quickCapture) }
+    }
+
+    /// Reads whether the lid can be held. `asking` (Allow…) registers the helper, then leads to its switch.
+    private func checkLid(asking: Bool = false) {
+        guard asking || lidCheck == nil else { return }
+        lidCheck?.cancel()
+        lidCheck = Task { [weak self] in
+            guard let access = await self?.awake.lidAccess(asking: asking), !Task.isCancelled, let self else { return }
+            self.lidCheck = nil
+            guard let model = self.model else { return }
+            if model.flow.update(access) { self.granted(on: .keepAwake) }
+            if asking, access == .needsApproval, model.flow.step == .keepAwake { self.awake.openLoginItems() }
+        }
+    }
+
+    private func allowLid() { checkLid(asking: true) }
+
+    /// The user allowed the lid helper (the guide has closed): back in front of System Settings.
+    func lidAllowed() {
+        guard isOpen else { return }
+        show()
+        checkLid(asking: true)
     }
 
     /// A permission was granted: on its page, "Allowed" for a beat, then on to the next one.
@@ -254,6 +290,10 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         beat = nil
         crossing?.cancel()
         crossing = nil
+        lidCheck?.cancel()
+        lidCheck = nil
+        if let activationObserver { NotificationCenter.default.removeObserver(activationObserver) }
+        activationObserver = nil
         access.removeReportHandler(for: self)
         access.viewerClosed()
         window?.delegate = nil

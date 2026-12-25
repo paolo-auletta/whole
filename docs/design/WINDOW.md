@@ -413,6 +413,10 @@ pictures and rows, with our palette, SF Pro Rounded, and filled pills.
   and shows its tab; for Quick Capture, which has no tab, the panel's Quick Capture button lights up. The panel's tabs
   can be clicked. The rest of it is a picture with example readings, so a new Mac has something to show and nothing is
   tested or held.
+- **Stay awake / even with the lid closed** (only while Keep Awake is on, on a Mac with a lid): Background Activity, the
+  lid helper's switch in Login Items, beside the panel on its Awake tab, whose lid switch turns on with the grant.
+  Allow registers the helper and opens Settings with the guide. "Allowed" means the helper answered, not only that its
+  switch is on, so everything picked here works once the onboarding ends.
 - **Press ⌃⇧⌘O / to copy text** (only while Quick Capture is on; the headline has the current keys): its shortcut with the
   recorder, and Screen Recording, beside its three steps on one desktop. macOS tells a running app about that grant only
   after it reopens, so once Allow… is clicked the row says to choose Quit & Reopen.
