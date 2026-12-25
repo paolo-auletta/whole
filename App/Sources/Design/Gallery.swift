@@ -1383,7 +1383,12 @@
                     }
                     .frame(width: GuideCard<EmptyView>.width)
                     .wholeSurface(.panel, in: .rect(cornerRadius: GuideCard<EmptyView>.radius))
+                    // Around an off switch, as in Settings' list.
                     SwitchRing()
+                        .background {
+                            Capsule().fill(WholeColors.track)
+                                .frame(width: SettingsRows.switchSize.width, height: SettingsRows.switchSize.height)
+                        }
                         .frame(
                             width: SettingsRows.switchSize.width + 2 * SwitchRing.margin,
                             height: SettingsRows.switchSize.height + 2 * SwitchRing.margin)

@@ -292,8 +292,8 @@ struct SwitchRing: View {
 
     /// Room around the switch for the ring and its pulse.
     static let margin: CGFloat = 34
-    private static let gap: CGFloat = 7
-    private static let width: CGFloat = 3
+    private static let gap = AppearanceGrid.ringGap
+    private static let width = AppearanceGrid.ring
     private static let reach: CGFloat = 16
 
     var body: some View {
@@ -331,10 +331,14 @@ struct GuideCard<Tile: View>: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "arrow.up").foregroundStyle(.secondary).accessibilityHidden(
-                    true)
-                Text(instruction).lineLimit(1).truncationMode(.tail)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: "arrow.up").foregroundStyle(.secondary).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(instruction).lineLimit(1).truncationMode(.tail)
+                    if let detail {
+                        Text(detail).font(WholeType.body).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
                 Spacer(minLength: 4)
                 Button(action: close) {
                     Image(systemName: "xmark").font(WholeType.strong)
@@ -345,13 +349,6 @@ struct GuideCard<Tile: View>: View {
             }
             .font(WholeType.title)
             .padding(.horizontal, WholeMetrics.inset - WholeMetrics.edgeInset)
-            if let detail {
-                Text(detail).font(WholeType.body).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, WholeMetrics.inset - WholeMetrics.edgeInset)
-                    .padding(.bottom, 4)
-            }
             tile.frame(height: AppTile.height)
         }
         .padding(.top, WholeMetrics.headerPadding)

@@ -100,9 +100,7 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         }
 
         var detail: String? {
-            guard self == .lidHelper else { return nil }
-            return
-                "Then confirm with Touch ID or your password. If you don’t see \(AppIdentity.name), scroll up a little."
+            self == .lidHelper ? "Then confirm with Touch ID or your password" : nil
         }
 
         /// Opening the lid helper's page again would scroll it past Whole.

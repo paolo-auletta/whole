@@ -192,8 +192,9 @@ primitives are explored first as HTML sheets with these tokens (fast to compare 
   `GuidePicture` (a picture on the guides' wallpaper);
   `AppTile` (the app's icon at 32 pt and its name on an opaque tile, 48 pt tall, card corners, a hairline: one
   object in the guide, in flight and as the drag image); `GuideCard` (the System Settings card: `↑` and the
-  instruction in the title style, a close `×` (a quiet icon-only capsule), and the tile `edgeInset` from its sides, so
-  its corners are concentric with the card's 18 pt ones). Gallery page **Onboarding**, with a live onboarding whose
+  instruction in the title style, an optional quieter second line under it, a close `×` (a quiet icon-only capsule),
+  and the tile `edgeInset` from its sides, so its corners are concentric with the card's 18 pt ones); `SwitchRing`
+  (around a switch in System Settings: the appearance choices' ring, landing on it, with a pulse that keeps leaving). Gallery page **Onboarding**, with a live onboarding whose
   buttons move between the pages, each page at the window's size, and a reversible permission grant specimen.
 - **Guardrails:** `make lint` runs `scripts/lint-design.sh`, which fails on `.buttonStyle(.plain)`, `.help(`,
   `.fontDesign(`, direct `.glassEffect(` or `GlassEffectContainer` outside `Design/Surface.swift` and
