@@ -4,6 +4,7 @@ import Synchronization
 import Testing
 import WholeTestSupport
 
+@testable import WholeAwakeHelperCore
 @testable import WholeKit
 
 /// The child processes Whole runs, with fake children (`/bin/sh` scripts, `/bin/sleep`, `/usr/bin/yes`): never the

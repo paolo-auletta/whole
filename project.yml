@@ -106,7 +106,7 @@ targets:
       Release: Config/AwakeHelper.xcconfig
     dependencies:
       - package: WholeKit
-        product: WholeKit
+        product: WholeAwakeHelperCore
 
   WholeCLI:
     type: tool

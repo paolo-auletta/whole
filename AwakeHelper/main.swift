@@ -1,5 +1,5 @@
 import Foundation
-import WholeKit
+import WholeAwakeHelperCore
 
 // The lid helper (`whole-awake-helper`): a launch daemon the app registers with `SMAppService.daemon` and the user
 // allows once in System Settings › General › Login Items & Extensions. It runs as root for one thing: turning the

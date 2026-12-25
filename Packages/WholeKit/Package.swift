@@ -9,12 +9,18 @@ let package = Package(
     products: [
         .library(name: "WholeKit", targets: ["WholeKit"]),
         .library(name: "WholeCLICore", targets: ["WholeCLICore"]),
+        .library(name: "WholeAwakeHelperCore", targets: ["WholeAwakeHelperCore"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser", exact: "1.8.2")
     ],
     targets: [
-        .target(name: "WholeKit", dependencies: ["CWholeShims"]),
+        .target(name: "WholeKit", dependencies: ["CWholeShims", "WholeAwakeHelperCore"]),
+        // What the root lid helper runs, apart from WholeKit so that process links nothing else.
+        .target(
+            name: "WholeAwakeHelperCore",
+            linkerSettings: [.linkedFramework("IOKit"), .linkedFramework("Security")]
+        ),
         // C shims for system interfaces Swift can't call directly (SMC, HID event system). Not a product.
         .target(
             name: "CWholeShims",

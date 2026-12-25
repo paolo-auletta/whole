@@ -33,6 +33,7 @@ Never sign the app ad-hoc: that resets Full Disk Access. CI builds unsigned.
 - `Packages/WholeKit/` — logic, sensors, services, IPC, and Swift Testing tests. Nonisolated by default.
 - `Packages/WholeKit/Sources/WholeCLICore/` — ArgumentParser commands, testable without the app.
 - `Packages/WholeKit/Sources/CWholeShims/` — small read-only C shims used only by WholeKit.
+- `Packages/WholeKit/Sources/WholeAwakeHelperCore/` — all the root lid helper links; WholeKit re-exports it. Keep it small.
 - `CLI/main.swift` — one-line executable entry point.
 - `AwakeHelper/` — the lid helper, Whole's only root process.
 - `Rules/` — the reviewed cleaning rules, data shipped inside the app.
