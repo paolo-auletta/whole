@@ -254,6 +254,8 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
 
     /// Bound on macOS removing the helper's registration.
     private static let unregisterTimeout: TimeInterval = 5
+    private static let registerAttempts = 5
+    private static let registerPause: TimeInterval = 0.5
     /// The build of the helper last registered (`LidHelperTrust.pinnedBuild`).
     private static let buildKey = "WholeLidHelperBuild"
 
@@ -380,13 +382,14 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
                 let missing = before == .notRegistered || before == .notFound
                 if again || missing || stale {
                     if !missing, build != nil { Self.unregister(service) }
-                    do {
-                        try service.register()
-                    } catch {
-                        let nsError = error as NSError
-                        Self.log.error(
-                            "Lid helper registration failed (\(nsError.domain, privacy: .public) \(nsError.code)): \(nsError.localizedDescription, privacy: .public)"
-                        )
+                    // Right after a removal macOS can refuse the registration and leave none: again, a moment later.
+                    for attempt in 1...Self.registerAttempts {
+                        Self.register(service)
+                        let status = service.status
+                        guard status == .notRegistered || status == .notFound, attempt < Self.registerAttempts else {
+                            break
+                        }
+                        Thread.sleep(forTimeInterval: Self.registerPause)
                     }
                 }
                 // A first registration can throw EPERM while its status becomes requiresApproval: read it again.
@@ -397,6 +400,17 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
                 Self.log.info("Lid helper status after registration: \(Self.status(after), privacy: .public)")
                 continuation.resume(returning: after)
             }
+        }
+    }
+
+    private static func register(_ service: SMAppService) {
+        do {
+            try service.register()
+        } catch {
+            let nsError = error as NSError
+            log.error(
+                "Lid helper registration failed (\(nsError.domain, privacy: .public) \(nsError.code)): \(nsError.localizedDescription, privacy: .public)"
+            )
         }
     }
 
