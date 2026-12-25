@@ -18,6 +18,30 @@ public enum LidHelperTrust {
         return "identifier \"\(identifier)\" and certificate leaf = H\"\(hash)\""
     }
 
+    /// The exact build macOS ties an approval to, for a helper at `url` signed without an Apple team; nil with one.
+    ///
+    /// With a team, macOS lets any later build of the team run under the same approval. Without one it allows only the
+    /// code directory it registered: after an update it refuses the new helper (a launch constraint violation), then
+    /// drops the approval. So such a helper is registered afresh for each build (`needsFreshRegistration`).
+    public static func pinnedBuild(at url: URL) -> String? {
+        var code: SecStaticCode?
+        guard SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code else { return nil }
+        var info: CFDictionary?
+        guard
+            SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info)
+                == errSecSuccess,
+            let info = info as? [String: Any],
+            (info[kSecCodeInfoTeamIdentifier as String] as? String ?? "").isEmpty,
+            let hash = info[kSecCodeInfoUnique as String] as? Data
+        else { return nil }
+        return hash.map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Whether what macOS has registered may be another build's: `registered` is the build last registered, if known.
+    public static func needsFreshRegistration(registered: String?, current: String?) -> Bool {
+        current != nil && registered != current
+    }
+
     /// The requirement for `identifier`, signed like the running process.
     public static func requirement(identifier: String) -> String? {
         var code: SecCode?

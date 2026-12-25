@@ -900,4 +900,18 @@ private final class GuardFakes {
         #expect(LidHelperTrust.requirement(identifier: "dev.whole.app", teamID: nil, leafCertificate: nil) == nil)
         #expect(LidHelperTrust.requirement(identifier: "dev.whole.app", teamID: nil, leafCertificate: Data()) == nil)
     }
+
+    @Test func anotherBuildsHelperIsRegisteredAfresh() {
+        #expect(LidHelperTrust.needsFreshRegistration(registered: "aa", current: "bb"))
+        #expect(LidHelperTrust.needsFreshRegistration(registered: nil, current: "bb"))
+        #expect(!LidHelperTrust.needsFreshRegistration(registered: "bb", current: "bb"))
+        // Signed by a team: its approval holds for every build.
+        #expect(!LidHelperTrust.needsFreshRegistration(registered: nil, current: nil))
+        #expect(!LidHelperTrust.needsFreshRegistration(registered: "aa", current: nil))
+    }
+
+    @Test func aFileThatIsntSignedHasNoPinnedBuild() {
+        #expect(LidHelperTrust.pinnedBuild(at: URL(filePath: "/etc/hosts")) == nil)
+        #expect(LidHelperTrust.pinnedBuild(at: URL(filePath: "/nonexistent/helper")) == nil)
+    }
 }

@@ -187,22 +187,16 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         moved()
     }
 
-    /// Between the welcome and the wide pages, one thing at a time: the page fades out, the empty window changes size,
-    /// and the next page fades in as it settles.
+    /// Between the welcome and the wide pages: the window changes size as one page gives its place to the other
+    /// (`WholeMotion.windowPage`). A second click waits until it has settled.
     private func cross(_ change: @escaping (inout OnboardingFlow) -> Void) {
         guard let model else { return }
-        guard animates else {
-            change(&model.flow)
-            return moved()
-        }
-        model.contentShown = false
+        change(&model.flow)
+        moved()
+        guard animates else { return }
         crossing = Task { [weak self] in
-            guard (try? await Task.sleep(for: WholeMotion.windowGrowDelay)) != nil, let self else { return }
-            change(&model.flow)
-            self.moved()
-            guard (try? await Task.sleep(for: WholeMotion.windowContentDelay)) != nil else { return }
-            model.contentShown = true
-            self.crossing = nil
+            guard (try? await Task.sleep(for: .seconds(WholeMotion.windowGrow))) != nil else { return }
+            self?.crossing = nil
         }
     }
 

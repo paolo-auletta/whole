@@ -185,7 +185,10 @@ checks for cancellation, expiry and Debug `--fixture` isolation have no recorded
   and that copy is blocked: the zip is only for the script.
 - **Lid helper.** The download has no Apple team, so the app and its root helper recognize each other by this exact
   certificate instead (`LidHelperTrust`): each accepts only the other's identifier signed with it. The user allows the
-  helper once in Login Items, as with a build from source.
+  helper once in Login Items, as with a build from source. Without a team, macOS ties that approval to the helper's
+  exact code directory: it refuses an updated helper (`Launch Constraint Violation`), drops the approval and leaves a
+  dead launchd job that blocks the next one. So Whole removes the last build's registration before registering its own
+  (`LidHelper.registered`), at launch after an update or when the user asks for the lid.
 - **No debugging.** Release builds have no `get-task-allow`, and `release.sh` checks it: a debugger attached to Whole
   would get its Full Disk Access.
 - **Limits.** The script never uses `sudo`, replaces only a copy signed with the same certificate (a build from source

@@ -220,8 +220,14 @@ struct AppTile: View {
     @Environment(\.wholeTheme) private var theme
     let icon: NSImage
     let name: String
-    /// False where Settings' list takes no drop: no hand.
-    var drags = true
+    /// What to do with it in Settings' list.
+    var hint = Hint.drag
+
+    enum Hint {
+        case drag, turnOn
+        /// It's already there.
+        case none
+    }
 
     static let height: CGFloat = 48
     static let iconSize: CGFloat = 32
@@ -234,10 +240,13 @@ struct AppTile: View {
                 .frame(width: Self.iconSize, height: Self.iconSize)
             Text(name).font(WholeType.title).lineLimit(1)
             Spacer(minLength: 0)
-            if drags {
+            switch hint {
+            case .drag:
                 Image(systemName: "hand.draw")
                     .font(WholeType.body)
                     .foregroundStyle(.tertiary)
+            case .turnOn: SwitchHint()
+            case .none: EmptyView()
             }
         }
         .padding(.horizontal, WholeMetrics.rowPadding)
@@ -252,12 +261,29 @@ struct AppTile: View {
     }
 }
 
-/// The card the System Settings guide shows over Settings: an arrow up to the list and what to do, a close button,
+/// A switch that turns on by itself a moment after it shows: what to look for in Settings' list, and what to do there.
+private struct SwitchHint: View {
+    @State private var on = false
+
+    var body: some View {
+        Toggle("", isOn: .constant(on))
+            .toggleStyle(.switch).controlSize(.small).labelsHidden()
+            .allowsHitTesting(false)
+            .task {
+                guard (try? await Task.sleep(for: WholeMotion.switchHintWait)) != nil else { return }
+                withAnimation(WholeMotion.isReduced ? nil : WholeMotion.page) { on = true }
+            }
+    }
+}
+
+/// The card the System Settings guide shows over Settings: an arrow to the list and what to do, a close button,
 /// and the tile to drag (`tile`, the guide's `DragTileView`; an `AppTile` in the Gallery). The tile sits
 /// `WholeMetrics.edgeInset` from the card's sides, so its corners are concentric with the card's; its icon lines up
 /// with the text above.
 struct GuideCard<Tile: View>: View {
     let instruction: String
+    /// The arrow: up to the list over the card, or down to what's further along in it.
+    var isBelow = false
     let close: () -> Void
     @ViewBuilder let tile: Tile
 
@@ -269,7 +295,8 @@ struct GuideCard<Tile: View>: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "arrow.up").foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(systemName: isBelow ? "arrow.down" : "arrow.up").foregroundStyle(.secondary).accessibilityHidden(
+                    true)
                 Text(instruction).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 4)
                 Button(action: close) {

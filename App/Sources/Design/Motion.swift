@@ -210,21 +210,24 @@ enum WholeMotion {
     static let barResult = Duration.seconds(2.6)
     /// How long "Allowed" shows on the Full Disk Access page before the onboarding moves on by itself.
     static let grantBeat = Duration.seconds(1.2)
+    /// The guide's switch waiting before it turns on, once the tile has landed.
+    static let switchHintWait = Duration.seconds(1.6)
     /// "You're set": the pointer waiting, going to the ring, and its click, before the panel opens.
     static let ringWait = Duration.seconds(0.5)
     static let ringReach = Animation.smooth(duration: 0.7)
     static let ringReachWait = Duration.seconds(0.75)
     static let ringPress = Duration.seconds(0.14)
     static let ringLeave = Duration.seconds(0.9)
-    /// The onboarding's window changing size after the welcome and back to it, one thing at a time: the old page fades
-    /// out, the empty window moves, and the new page fades in as it settles.
-    static let windowContentOut = Animation.easeOut(duration: 0.12)
-    static let windowContentIn = Animation.easeOut(duration: 0.22)
-    static let windowGrow: TimeInterval = 0.36
-    static let windowGrowCurve: (Float, Float, Float, Float) = (0.4, 0, 0.1, 1)
-    /// From the fade out to the window moving, and from there to the new page.
-    static let windowGrowDelay = Duration.seconds(0.12)
-    static let windowContentDelay = Duration.seconds(0.28)
+    /// The onboarding's window changing size after the welcome and back to it, as one motion: the window opens over
+    /// the next page, which stands still at its final size and is there from the first frames, so the window is never
+    /// empty. The old page is gone before the new one can be read.
+    static let windowGrow: TimeInterval = 0.46
+    static let windowGrowCurve: (Float, Float, Float, Float) = (0.32, 0.08, 0.12, 1)
+    static var windowPage: AnyTransition {
+        .asymmetric(
+            insertion: .opacity.animation(.easeOut(duration: 0.28).delay(0.05)),
+            removal: .opacity.animation(.easeOut(duration: 0.09)))
+    }
     /// How long the pointer rests on something before its tip shows (`wholeTip`), as a system tooltip waits.
     static let tipDelay = Duration.seconds(0.5)
     /// How long the capture's toast stays: text copied, then a short notice (no text found), then one with something

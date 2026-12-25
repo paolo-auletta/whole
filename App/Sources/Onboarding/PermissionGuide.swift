@@ -88,12 +88,21 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
             case .fullDiskAccess: "Drag \(AppIdentity.name) into the Full Disk Access list above"
             case .screenRecording: "Drag \(AppIdentity.name) into the Screen Recording list above"
             case .openAtLogin: "Add or remove \(AppIdentity.name) in Open at Login above"
-            case .lidHelper: "Scroll to Background App Activity, turn on \(AppIdentity.name)"
+            case .lidHelper: "Scroll down to \(AppIdentity.name) and turn it on"
             }
         }
 
-        /// Login Items has Whole already: registering lists it there.
-        var dragsTile: Bool { needsReopen }
+        /// The lid helper's switch is far down a long list, past another list that has Whole in it too.
+        var isBelow: Bool { self == .lidHelper }
+
+        /// What the tile shows. Login Items has Whole already: registering lists it there.
+        var hint: AppTile.Hint {
+            switch self {
+            case .fullDiskAccess, .screenRecording: .drag
+            case .openAtLogin: .none
+            case .lidHelper: .turnOn
+            }
+        }
 
         /// macOS applies the grant only to a new process, so Settings asks to quit Whole.
         var needsReopen: Bool { self == .fullDiskAccess || self == .screenRecording }
@@ -168,11 +177,11 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
 
         let panel = GuidePanel()
         panel.delegate = self
-        let drags = pane.dragsTile
-        let card = GuideCard(instruction: pane.instruction) { [weak self] in
+        let hint = pane.hint
+        let card = GuideCard(instruction: pane.instruction, isBelow: pane.isBelow) { [weak self] in
             self?.close()
         } tile: {
-            DragTile(drags: drags) { [weak self] view in self?.tile = view }
+            DragTile(hint: hint) { [weak self] view in self?.tile = view }
         }
         panel.setContent(card)
         self.panel = panel
@@ -180,7 +189,7 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         if let click, !ReduceMotion.isOn {
             panel.alphaValue = 0
             let width = GuideCard<EmptyView>.width - 2 * WholeMetrics.edgeInset
-            flight = TileFlight(from: click, size: CGSize(width: width, height: AppTile.height), drags: drags)
+            flight = TileFlight(from: click, size: CGSize(width: width, height: AppTile.height), hint: hint)
             flight?.onFrame = { [weak self] guideOpacity in self?.flightMoved(guideOpacity: guideOpacity) }
             flight?.target = { [weak self] in self?.tileCenter() }
             flight?.start()
@@ -396,11 +405,11 @@ private final class FirstMouseHostingView<Content: View>: NSHostingView<Content>
 /// The tile in the card, as AppKit's drag source: it shows an `AppTile` and drags the app's bundle URL, as a Finder
 /// drag of the app would, so Settings' list takes it.
 private struct DragTile: NSViewRepresentable {
-    let drags: Bool
+    let hint: AppTile.Hint
     let onView: (DragTileView) -> Void
 
     func makeNSView(context: Context) -> DragTileView {
-        let view = DragTileView(drags: drags)
+        let view = DragTileView(hint: hint)
         onView(view)
         return view
     }
@@ -415,12 +424,12 @@ final class DragTileView: NSView, NSDraggingSource {
     /// False where the list already has Whole: the tile only shows what to look for.
     private let drags: Bool
 
-    init(drags: Bool = true) {
-        self.drags = drags
+    init(hint: AppTile.Hint = .drag) {
+        drags = hint == .drag
         super.init(frame: NSRect(x: 0, y: 0, width: GuideCard<EmptyView>.width, height: AppTile.height))
         // Its own hosting view: the theme doesn't cross into it, so it observes the app's (the tile's corners).
         let drawing = NSHostingView(
-            rootView: AppTile(icon: AppIdentity.icon, name: AppIdentity.name, drags: drags).observeWholeAppearance())
+            rootView: AppTile(icon: AppIdentity.icon, name: AppIdentity.name, hint: hint).observeWholeAppearance())
         drawing.frame = bounds
         drawing.autoresizingMask = [.width, .height]
         addSubview(drawing)
@@ -476,10 +485,10 @@ final class DragTileView: NSView, NSDraggingSource {
 
 /// The tile as an image, for the drag and the flight: the same `AppTile`, in the given appearance.
 enum TileImage {
-    static func render(size: CGSize, appearance: NSAppearance, drags: Bool = true) -> NSImage {
+    static func render(size: CGSize, appearance: NSAppearance, hint: AppTile.Hint = .drag) -> NSImage {
         let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let renderer = ImageRenderer(
-            content: AppTile(icon: AppIdentity.icon, name: AppIdentity.name, drags: drags)
+            content: AppTile(icon: AppIdentity.icon, name: AppIdentity.name, hint: hint)
                 .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, dark ? .dark : .light)
                 .wholeTheme(WholeAppearance.shared.theme))
@@ -510,7 +519,7 @@ private final class TileFlight {
     /// Room around the tile for its shadow, blur and scale.
     private static let padding: CGFloat = 40
 
-    init(from origin: CGPoint, size: CGSize, drags: Bool) {
+    init(from origin: CGPoint, size: CGSize, hint: AppTile.Hint) {
         self.origin = origin
         let frame = NSRect(
             x: 0, y: 0, width: size.width + 2 * Self.padding, height: size.height + 2 * Self.padding)
@@ -530,7 +539,7 @@ private final class TileFlight {
         host.layerUsesCoreImageFilters = true
         layer.bounds = CGRect(origin: .zero, size: size)
         layer.position = CGPoint(x: frame.midX, y: frame.midY)
-        layer.contents = TileImage.render(size: size, appearance: NSApp.effectiveAppearance, drags: drags)
+        layer.contents = TileImage.render(size: size, appearance: NSApp.effectiveAppearance, hint: hint)
         layer.contentsScale = NSScreen.main?.backingScaleFactor ?? 2
         layer.shadowOpacity = Float(WholeMetrics.raisedShadowOpacity)
         layer.shadowRadius = WholeMetrics.raisedShadowRadius

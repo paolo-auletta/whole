@@ -252,8 +252,14 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
     /// Bound on each XPC call so a wedged daemon never blocks `KeepAwakeCoordinator.lidCalls` indefinitely.
     private static let callTimeout: Duration = .seconds(5)
 
+    /// Bound on macOS removing the helper's registration.
+    private static let unregisterTimeout: TimeInterval = 5
+    /// The build of the helper last registered (`LidHelperTrust.pinnedBuild`).
+    private static let buildKey = "WholeLidHelperBuild"
+
     private let label: String
     private let plistName: String
+    private let helper = Bundle.main.bundleURL.appending(path: "Contents/MacOS/whole-awake-helper")
     private let lock = NSLock()
     private var connection: NSXPCConnection?
     private var holding = false
@@ -298,7 +304,7 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
         if await tryHold() { return .held }
         // Another build of Whole (one from source, signed by a team, then the download, or the other way round) can
         // leave a record that says enabled while launchd has no helper of this build's to answer. Registering again
-        // loads this build's, once per launch. Unregistering first would turn Whole off in Login Items.
+        // loads this build's, once per launch.
         guard
             lock.withLock({ () -> Bool in
                 defer { reregistered = true }
@@ -353,16 +359,27 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
 
     /// The daemon's state, registering it first when it isn't: the first registration asks the user to allow it in
     /// System Settings, so it's `requiresApproval` until they do. `again` registers even when it says it is.
+    ///
+    /// The public download's approval holds for one build of the helper (`LidHelperTrust.pinnedBuild`), so a record
+    /// from another build is removed first. Registering over it keeps the old build's record, and the old job in
+    /// launchd, which then blocks the new one even once the user allows it.
     private func registered(again: Bool = false) async -> SMAppService.Status {
-        let plistName = plistName
+        let (plistName, helper) = (plistName, helper)
         return await withCheckedContinuation { continuation in
             LaunchAtLogin.queue.async {
                 let service = SMAppService.daemon(plistName: plistName)
                 let before = service.status
-                Self.log.info("Lid helper status before registration: \(Self.status(before), privacy: .public)")
+                let build = LidHelperTrust.pinnedBuild(at: helper)
+                let stale = LidHelperTrust.needsFreshRegistration(
+                    registered: UserDefaults.standard.string(forKey: Self.buildKey), current: build)
+                Self.log.info(
+                    "Lid helper status before registration: \(Self.status(before), privacy: .public), another build's: \(stale)"
+                )
                 // macOS BTM reports `.notFound` (record not found, -95) for a LaunchDaemon that has never been
                 // registered before, not `.notRegistered`. Register in both cases.
-                if again || before == .notRegistered || before == .notFound {
+                let missing = before == .notRegistered || before == .notFound
+                if again || missing || stale {
+                    if !missing, build != nil { Self.unregister(service) }
                     do {
                         try service.register()
                     } catch {
@@ -374,10 +391,34 @@ nonisolated final class LidHelper: LidSleepHolding, @unchecked Sendable {
                 }
                 // A first registration can throw EPERM while its status becomes requiresApproval: read it again.
                 let after = service.status
+                if after == .enabled || after == .requiresApproval {
+                    UserDefaults.standard.set(build, forKey: Self.buildKey)
+                }
                 Self.log.info("Lid helper status after registration: \(Self.status(after), privacy: .public)")
                 continuation.resume(returning: after)
             }
         }
+    }
+
+    /// Removes the registration and its launchd job, waiting (on `LaunchAtLogin.queue`, bounded) until both are gone.
+    private static func unregister(_ service: SMAppService) {
+        let done = DispatchSemaphore(value: 0)
+        service.unregister { error in
+            if let error {
+                log.error("Lid helper unregistration failed: \(error.localizedDescription, privacy: .public)")
+            }
+            done.signal()
+        }
+        if done.wait(timeout: .now() + unregisterTimeout) == .timedOut {
+            log.error("Lid helper unregistration timed out")
+        }
+    }
+
+    /// After an update: registers this build's helper if the user had allowed the last one's, before launchd tries to
+    /// start it under the old approval.
+    func refreshAfterUpdate() async {
+        guard await Self.isAllowed() else { return }
+        _ = await registered()
     }
 
     private static func status(_ status: SMAppService.Status) -> String {

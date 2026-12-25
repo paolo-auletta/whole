@@ -397,7 +397,7 @@ pictures and rows, with our palette, SF Pro Rounded, and filled pills.
 
 - **Its own window,** not resizable, the standard window background with the traffic lights over a transparent title bar,
   movable by its background. It's 600 × 460 pt for the welcome, then grows around its center to 940 × 580 pt (back to
-  it, it shrinks), one thing at a time: the page fades out, the empty window moves, the next page fades in. Every page
+  it, it shrinks) in one motion, opening over the next page, which stands still: it's never empty. Every page
   after the welcome has two sides: a 356 pt column on the window itself (the **page dots**, a two-line
   headline as the window's pages have (`OnboardingTitle`: what matters, then the rest in secondary), short
   rows, and the buttons at the bottom) beside one 484 pt picture, 12 pt in from the window's

@@ -12,8 +12,6 @@ import WholeKit
     @ObservationIgnored let capture: QuickCapture
     /// Whether this Mac has a lid, and this build the helper that holds it.
     @ObservationIgnored let canHoldLid: Bool
-    /// Off while the window changes size between the welcome and the other pages, so only an empty window moves.
-    var contentShown = true
     /// The tab the picture of the panel shows, and the tool under the pointer.
     var section = PopoverSection.monitor
     var pointed: ToolPage?
@@ -43,7 +41,7 @@ import WholeKit
 }
 
 /// The onboarding: Welcome → Tools → Keep Awake → Quick Capture → Full Disk Access → Appearance → You're set (only the
-/// pages needed; `OnboardingFlow`), in its own window. The welcome is a small centered page. The window then grows, and every
+/// pages needed; `OnboardingFlow`), in its own window. The welcome is a small centered page. The window then opens over the next page, and every
 /// other page is a headline (`OnboardingTitle`) over short rows, a card each, on the left, beside one picture as tall as
 /// the window. What leaves fades out before what's next fades in, and the dots and the buttons stay where they are.
 struct OnboardingView: View {
@@ -64,19 +62,14 @@ struct OnboardingView: View {
         let flow = model.flow
         ZStack {
             if flow.step == .welcome {
-                welcome.transition(reduceMotion ? .opacity : .identity)
+                welcome.fixedSize().transition(reduceMotion ? .opacity : WholeMotion.windowPage)
             } else {
-                // At its final size while the window grows around it, so nothing in it moves.
+                // At its final size while the window opens over it, so nothing in it moves.
                 setup(flow)
                     .frame(width: WholeMetrics.onboardingWindow.width, height: WholeMetrics.onboardingWindow.height)
-                    .transition(reduceMotion ? .opacity : .identity)
+                    .transition(reduceMotion ? .opacity : WholeMotion.windowPage)
             }
         }
-        .opacity(model.contentShown ? 1 : 0)
-        .allowsHitTesting(model.contentShown)
-        .animation(
-            model.contentShown ? WholeMotion.windowContentIn : WholeMotion.windowContentOut, value: model.contentShown
-        )
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .ignoresSafeArea()
         // The one motion Reduce Motion keeps: a page that just switched would read as a glitch, so it cross-fades.

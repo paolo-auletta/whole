@@ -1374,6 +1374,12 @@
                     }
                     .frame(width: GuideCard<EmptyView>.width)
                     .wholeSurface(.panel, in: .rect(cornerRadius: GuideCard<EmptyView>.radius))
+                    GuideCard(instruction: "Scroll down to \(AppIdentity.name) and turn it on", isBelow: true) {
+                    } tile: {
+                        AppTile(icon: AppIdentity.icon, name: AppIdentity.name, hint: .turnOn)
+                    }
+                    .frame(width: GuideCard<EmptyView>.width)
+                    .wholeSurface(.panel, in: .rect(cornerRadius: GuideCard<EmptyView>.radius))
                 }
                 Specimen("OnboardingView, live: its buttons move between the pages (onboardingPage)") {
                     OnboardingView(model: GalleryOnboarding.live)

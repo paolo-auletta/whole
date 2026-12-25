@@ -84,6 +84,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let lidHelper = Bundle.main.bundleIdentifier.flatMap { LidHelper(appBundleID: $0) }
         let keepAwake = KeepAwakeCoordinator(lidHolder: lidHelper)
         lidHelper?.setOnHoldLost { [weak keepAwake] in Task { await keepAwake?.lidHoldLost() } }
+        if let lidHelper { Task { await lidHelper.refreshAfterUpdate() } }
         self.keepAwake = keepAwake
         #if DEBUG
             awake = Self.debugAwake() ?? AwakeModel(coordinator: keepAwake, hasLidHelper: lidHelper != nil)
