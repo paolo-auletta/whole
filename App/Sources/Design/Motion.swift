@@ -223,7 +223,7 @@ enum WholeMotion {
     /// side the user is going to; the words follow it and the welcome leaves at once, both with less motion. Going back
     /// everything leaves together, faster.
     static let welcomeOut = Animation.easeOut(duration: 0.14)
-    static let welcomeIn = Animation.smooth(duration: 0.4).delay(0.2)
+    static let welcomeIn = Animation.smooth(duration: 0.4).delay(0.1)
     static let welcomeScale: CGFloat = 0.96
     static let arrival = Animation.smooth(duration: 0.65)
     static let arrivalWords = Animation.smooth(duration: 0.45).delay(0.12)
