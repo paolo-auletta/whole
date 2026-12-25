@@ -467,7 +467,7 @@ enum CaptureWrapMeasure {
         if isExplicitShellStart(trimmed) { return true }
         let parsed = ShellLine(trimmed)
         if hasShellOperator(at: lineIndex, in: lines, parsed: parsed) { return true }
-        let startsUppercase = trimmed.first(where: \.isLetter)?.isUppercase == true
+        let startsUppercase = !CaptureScript.startsLowercase(trimmed)
         let hasProse = parsed.proseWordCount(skipFirst: startsUppercase) >= 2 || parsed.hasClausePunctuation
         if parsed.hasInlineFlag && !hasProse && !parsed.hasPipeToFlag {
             if startsUppercase,
@@ -486,10 +486,21 @@ enum CaptureWrapMeasure {
             {
                 if parsed.endsWithSentencePunctuation { return false }
                 if hasLowercaseSentenceContinuation(after: lineIndex, in: lines) { return false }
-                return true
+                return !fillsMeasure(lines)
             }
         }
         return false
+    }
+
+    /// Lines that all run to the same edge, with several words and no shell syntax, wrap in any language: a selection
+    /// can start in the middle of a sentence. Commands end wherever they end.
+    private static func fillsMeasure(_ lines: [RecognizedPiece]) -> Bool {
+        guard lines.count >= 3 else { return false }
+        return lines.indices.dropLast().allSatisfy { index in
+            words(lines[index].text).count >= 4 && !lines[index].text.contains(where: { "|<>=$`".contains($0) })
+                && !ShellLine(lines[index].text).hasInlineFlag && !hasMonospaceShift(at: index, in: lines)
+                && isWrappedToNextLine(at: index, in: lines)
+        }
     }
 
     /// True when `lines[lineIndex]` is an unpunctuated multi-token lowercase command in a wider monospace `<pre>`
@@ -523,6 +534,7 @@ enum CaptureWrapMeasure {
         let line = lines[index]
         let next = lines[index + 1]
         guard CapturedText.looksWrapped(line, next: next, left: left, right: right) else { return false }
+        if CaptureScript.isMostlyUnspaced(line.text) { return true }
         let splitOption = CapturedText.joinsOptionPrefix(line.text, with: next.text)
         if isExplicitShellStart(line.text) || (!splitOption && isExplicitShellStart(next.text))
             || hasShellOperator(at: index, in: lines) || hasShellOperator(at: index + 1, in: lines)
@@ -552,18 +564,31 @@ enum CaptureWrapMeasure {
         return !isStandaloneCommand(at: index, in: lines) && !isStandaloneCommand(at: index + 1, in: lines)
     }
 
+    /// Chinese and Japanese have no capitals or spaces to go by: full lines, or a sentence over two of them, wrap.
+    private static func isUnspacedProse(_ lines: [RecognizedPiece]) -> Bool {
+        let leading = lines.dropLast()
+        let right = lines.map(\.box.maxX).max() ?? 0
+        return leading.allSatisfy { line in
+            let glyph = line.box.width / CGFloat(max(1, line.text.count))
+            return line.text.count >= 8 && CaptureScript.isMostlyUnspaced(line.text)
+                && right - line.box.maxX <= glyph * 2
+        } && (lines.count > 2 || lines.contains { $0.text.contains { "。！？、，".contains($0) } })
+    }
+
     static func isProse(_ lines: [RecognizedPiece]) -> Bool {
         guard lines.count >= 2, let first = lines.first else { return false }
+        if isUnspacedProse(lines) { return true }
         if isExplicitShellStart(first.text) || hasRepeatedCommandPrefix(lines) { return false }
         let endsSentence = lines.last.map { endsWithSentencePunctuation($0.text) } ?? false
-        if first.text.first(where: \.isLetter)?.isUppercase == true {
+        if !CaptureScript.startsLowercase(first.text) {
             if isStandaloneCommand(at: 0, in: lines) { return false }
             if endsSentence { return true }
             return zip(lines, lines.dropFirst()).contains { line, next in
                 !endsWithSentencePunctuation(line.text)
                     && !line.text.trimmingCharacters(in: .whitespaces).hasSuffix(":")
                     && (CapturedText.joinsOptionPrefix(line.text, with: next.text) || !isExplicitShellStart(next.text))
-                    && (next.text.first?.isLowercase == true || startsWithPathOrFlag(next.text))
+                    && (next.text.first.map { $0.isLowercase || CaptureScript.isCaseless($0) } == true
+                        || startsWithPathOrFlag(next.text))
             }
         }
         // Lowercase-first runs (e.g. "npm installs..." or "npm uses..." vs "brew install..." / "git clone..."):

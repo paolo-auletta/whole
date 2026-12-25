@@ -10,12 +10,22 @@ public enum DocumentRecognizer {
         CaptureDocument(try await input(in: image, preferredLanguages: preferredLanguages))
     }
 
-    @concurrent static func input(in image: CGImage, preferredLanguages: [String]) async throws -> CaptureDocumentInput
-    {
-        let image = normalizedBackground(image)
-        var request = RecognizeDocumentsRequest()
+    @concurrent static func input(
+        in image: CGImage, preferredLanguages: [String]
+    ) async throws -> CaptureDocumentInput {
         let languages = TextRecognizer.recognitionLanguages(
-            preferred: preferredLanguages, supported: request.supportedRecognitionLanguages.map(\.maximalIdentifier))
+            preferred: preferredLanguages,
+            supported: RecognizeDocumentsRequest().supportedRecognitionLanguages.map(\.maximalIdentifier))
+        let input = try await input(in: image, languages: languages)
+        guard input.paragraphs.allSatisfy(\.lines.isEmpty), input.lists.isEmpty, input.tables.isEmpty else {
+            return input
+        }
+        return try await self.input(in: TextRecognizer.addingMargin(image), languages: [])
+    }
+
+    private static func input(in source: CGImage, languages: [String]) async throws -> CaptureDocumentInput {
+        let image = normalizedBackground(source)
+        var request = RecognizeDocumentsRequest()
         request.textRecognitionOptions.useLanguageCorrection = true
         request.textRecognitionOptions.automaticallyDetectLanguage = languages.isEmpty
         request.textRecognitionOptions.recognitionLanguages = languages.map { Locale.Language(identifier: $0) }
@@ -43,6 +53,20 @@ public enum DocumentRecognizer {
                     inkRuns: grid.inkRuns, glyphBoxes: grid.rows, compactHeaderColumns: read.compactHeaderColumns)
             }
             break  // At most one extra OCR request per selection, under the existing deadline.
+        }
+        // Rows of code the first request left out or misread. Reading several at once can miss one, so what a round
+        // recovered earns a second.
+        for _ in 1...2 {
+            let before = input.paragraphs
+            for block in CaptureCode.blocks(in: before.flatMap(\.lines)).prefix(2) {
+                guard let repair = CaptureCodeRepair(block, in: source) else { continue }
+                let request = retryTextRequest(
+                    imageHeight: CGFloat(repair.image.height),
+                    languages: request.textRecognitionOptions.recognitionLanguages)
+                guard let read = try? await request.perform(on: repair.image) else { continue }
+                input.paragraphs = repair.apply(read.compactMap(TextRecognizer.piece), to: input.paragraphs)
+            }
+            if input.paragraphs == before { break }
         }
         return input
     }
@@ -112,10 +136,7 @@ public enum DocumentRecognizer {
     private static func paragraph(_ text: DocumentObservation.Container.Text, isTitle: Bool = false)
         -> CaptureDocumentInput.Paragraph
     {
-        var lines = text.lines.compactMap { line -> RecognizedPiece? in
-            guard let value = line.topCandidates(1).first?.string else { return nil }
-            return RecognizedPiece(text: value, box: line.boundingBox.cgRect)
-        }
+        var lines = text.lines.compactMap(TextRecognizer.piece)
         if lines.isEmpty, !text.transcript.isEmpty {
             lines = [.init(text: text.transcript, box: text.boundingRegion.boundingBox.cgRect)]
         }

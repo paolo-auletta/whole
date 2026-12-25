@@ -20,6 +20,7 @@ extension CaptureDocument {
     private static func text(_ block: Block) -> String {
         switch block {
         case .paragraph(let text), .heading(_, let text): return text
+        case .code(let text): return text
         case .list(let list): return text(list, indent: "")
         case .table(let rows): return rows.map { $0.joined(separator: "\t") }.joined(separator: "\n")
         }
@@ -50,6 +51,11 @@ extension CaptureDocument {
         case .heading(let level, let text):
             // An ATX heading is one line: a kept break would turn a two-line heading's second line into body text.
             return renderMarkdownHeading(text, level: level)
+        case .code(let text):
+            // The fence has to be longer than any run of backticks in the code.
+            let run = text.split(whereSeparator: { $0 != "`" }).map(\.count).max() ?? 0
+            let fence = String(repeating: "`", count: max(3, run + 1))
+            return fence + "\n" + text + "\n" + fence
         case .list(let list): return markdown(list, indent: "")
         case .table(let rows):
             guard let header = rows.first, !header.isEmpty else { return "" }
@@ -75,7 +81,9 @@ extension CaptureDocument {
                     case .paragraph(let text): return childIndent + markdownLines(text, indent: childIndent)
                     case .list(let list): return markdown(list, indent: childIndent)
                     default:
-                        return Self.markdown(block).components(separatedBy: "\n").map { childIndent + $0 }.joined(
+                        return Self.markdown(block).components(separatedBy: "\n").map {
+                            $0.isEmpty ? "" : childIndent + $0
+                        }.joined(
                             separator: "\n")
                     }
                 }
@@ -100,6 +108,7 @@ extension CaptureDocument {
         case .heading(let level, let text):
             let level = max(1, min(3, level))
             return "<h\(level)>\(escapeHTML(text))</h\(level)>"
+        case .code(let text): return "<pre><code>\(escapeHTML(text))</code></pre>"
         case .list(let list): return html(list)
         case .table(let rows):
             guard let header = rows.first else { return "" }

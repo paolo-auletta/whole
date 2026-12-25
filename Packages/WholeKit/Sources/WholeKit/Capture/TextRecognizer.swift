@@ -9,8 +9,12 @@ import Vision
 ///
 /// Preferred languages rather than detection: a selection that cuts through a line leaves the bottoms of its glyphs
 /// at the edge, and detection read those as another script (`A1١٦ ٥٦T` on an English page, measured); with the
-/// user's languages they're dropped, and whole lines read the same.
+/// user's languages they're dropped, and whole lines read the same. Only a selection that reads as empty is tried
+/// again with detection, since that's what a page in a script outside the user's languages looks like.
 public enum TextRecognizer {
+    /// The margin a second attempt adds, in pixels: Vision can find nothing in one line cropped close to its letters.
+    static let retryMargin = 60
+
     /// The smallest text height read, in the image's pixels. Vision's default (1/32 of the image's height) drops body
     /// text in a tall selection: a 1,000 px tall capture would skip everything under 31 px.
     public static let minimumTextPixels: CGFloat = 8
@@ -19,11 +23,17 @@ public enum TextRecognizer {
     @concurrent public static func pieces(
         in image: CGImage, preferredLanguages: [String] = Locale.preferredLanguages
     ) async throws -> [RecognizedPiece] {
+        let languages = recognitionLanguages(
+            preferred: preferredLanguages,
+            supported: RecognizeTextRequest().supportedRecognitionLanguages.map(\.maximalIdentifier))
+        let pieces = try await pieces(in: image, languages: languages)
+        return pieces.isEmpty ? try await self.pieces(in: addingMargin(image), languages: []) : pieces
+    }
+
+    private static func pieces(in image: CGImage, languages: [String]) async throws -> [RecognizedPiece] {
         var request = RecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
-        let languages = recognitionLanguages(
-            preferred: preferredLanguages, supported: request.supportedRecognitionLanguages.map(\.maximalIdentifier))
         if languages.isEmpty {
             request.automaticallyDetectsLanguage = true
         } else {
@@ -32,10 +42,46 @@ public enum TextRecognizer {
         }
         request.minimumTextHeightFraction = minimumTextHeightFraction(imageHeight: CGFloat(image.height))
         let observations = try await request.perform(on: image)
-        return observations.compactMap { observation in
-            guard let text = observation.topCandidates(1).first?.string else { return nil }
-            return RecognizedPiece(text: text, box: observation.boundingBox.cgRect)
+        return observations.compactMap(piece)
+    }
+
+    /// `image` with `retryMargin` around it in its corner's color.
+    static func addingMargin(_ image: CGImage) -> CGImage {
+        let width = image.width + 2 * retryMargin
+        let height = image.height + 2 * retryMargin
+        guard width <= 16_000_000 / height,
+            let corner = image.cropping(to: CGRect(x: 0, y: 0, width: 1, height: 1)),
+            let context = CGContext(
+                data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+        else { return image }
+        context.draw(corner, in: CGRect(x: 0, y: 0, width: width, height: height))
+        context.draw(image, in: CGRect(x: retryMargin, y: retryMargin, width: image.width, height: image.height))
+        return context.makeImage() ?? image
+    }
+
+    /// An observation's best reading, with where its words start.
+    static func piece(_ observation: RecognizedTextObservation) -> RecognizedPiece? {
+        guard let candidate = observation.topCandidates(1).first else { return nil }
+        let text = candidate.string
+        var piece = RecognizedPiece(text: repairingTilde(text), box: observation.boundingBox.cgRect)
+        guard piece.text.count == text.count else { return piece }
+        for word in text.split(whereSeparator: \.isWhitespace) {
+            // Any word without a position leaves the line to its own text and spaces.
+            guard let box = candidate.boundingBox(for: word.startIndex..<word.endIndex) else {
+                piece.words = []
+                break
+            }
+            piece.words.append(.init(text: repairingTilde(String(word)), minX: box.boundingBox.cgRect.minX))
         }
+        return piece
+    }
+
+    /// Vision reads a small `~` as `¿`. Spanish never writes that before a slash or between a letter and a digit.
+    static func repairingTilde(_ text: String) -> String {
+        guard text.contains("¿") else { return text }
+        return text.replacingOccurrences(
+            of: #"¿(?=/)|(?<=[A-Za-z0-9])¿(?=\d)"#, with: "~", options: .regularExpression)
     }
 
     /// The text in `image`, in reading order (`CapturedText.assemble`). Empty when there's none.

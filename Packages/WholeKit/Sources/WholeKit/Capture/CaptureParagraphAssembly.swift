@@ -9,7 +9,8 @@ enum CaptureParagraphAssembly {
         let elements: [CaptureLayout.Element] = paragraphs.enumerated().map { index, paragraph in
             .init(
                 box: paragraph.box,
-                block: .paragraph(paragraph.transcript ?? CaptureDocument.join(paragraph.lines.map(\.text))),
+                block: paragraph.isCode
+                    ? .code("") : .paragraph(paragraph.transcript ?? CaptureDocument.join(paragraph.lines.map(\.text))),
                 lineCount: paragraph.lines.count, headingSize: CaptureDocument.headingSize(paragraph, body: typography),
                 paragraphIndex: index)
         }
@@ -27,7 +28,7 @@ enum CaptureParagraphAssembly {
             for element in region {
                 guard let index = element.paragraphIndex else { continue }
                 for line in paragraphs[index].lines {
-                    if paragraphs[index].isTitle
+                    if paragraphs[index].isTitle || paragraphs[index].isCode
                         || (occupied + grids).contains(where: { CaptureDocument.covers(line.box, by: $0) })
                     {
                         rebuilt.append((index, line))

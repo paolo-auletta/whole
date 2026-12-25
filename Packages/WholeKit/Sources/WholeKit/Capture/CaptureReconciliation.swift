@@ -83,6 +83,7 @@ enum CaptureReconciliation {
         }
         let titleLines = titles.flatMap(\.lines)
         input.paragraphs = input.paragraphs.compactMap { paragraph in
+            if paragraph.isCode { return paragraph }
             if paragraph.isTitle {
                 if coveredFalseTitles.contains(where: { $0.box == paragraph.box && $0.lines == paragraph.lines }) {
                     return nil
@@ -111,16 +112,15 @@ enum CaptureReconciliation {
         var paragraphs = source.paragraphs
         var removed: Set<Int> = []
         for index in paragraphs.indices.sorted(by: { paragraphs[$0].box.maxY > paragraphs[$1].box.maxY }) {
-            guard !removed.contains(index), !paragraphs[index].isTitle, paragraphs[index].lines.count > 1 else {
+            guard !removed.contains(index), !paragraphs[index].isTitle, !paragraphs[index].isCode else {
                 continue
             }
             while let last = paragraphs[index].lines.last, !CapturedText.startsListItem(last.text),
-                ![".", "?", "!"].contains(last.text.last),
                 !last.text.trimmingCharacters(in: .whitespaces).hasSuffix("\\")
             {
                 let glyph = last.box.width / CGFloat(max(1, last.text.count))
                 let candidates = paragraphs.indices.filter {
-                    $0 != index && !removed.contains($0) && !paragraphs[$0].isTitle
+                    $0 != index && !removed.contains($0) && !paragraphs[$0].isTitle && !paragraphs[$0].isCode
                         && paragraphs[$0].box.maxY <= last.box.minY
                         && abs(paragraphs[$0].box.minX - paragraphs[index].box.minX) <= glyph
                 }
@@ -128,29 +128,46 @@ enum CaptureReconciliation {
                     let first = paragraphs[next].lines.first, !CapturedText.startsListItem(first.text)
                 else { break }
                 let lines = paragraphs[index].lines
-                let pitch = lines[lines.count - 2].box.midY - last.box.midY
+                // Vision can report every wrapped line as its own paragraph. A single line has no pitch of its own.
+                let pitch =
+                    lines.count > 1
+                    ? lines[lines.count - 2].box.midY - last.box.midY
+                    : max(last.box.height, first.box.height) * CaptureThresholds.singleLinePitch
                 let step = last.box.midY - first.box.midY
                 func hasProsePunctuation(_ text: String) -> Bool {
-                    text.range(of: #"(?:[!?]|\.(?:\s|$)|,\s)"#, options: .regularExpression) != nil
+                    text.range(of: #"(?:[!?。、，！？]|\.(?:\s|$)|,\s)"#, options: .regularExpression) != nil
                 }
                 let hasSentenceEvidence =
                     last.text.hasSuffix("-")
                     || hasProsePunctuation(paragraphs[next].lines.last?.text ?? "")
                     || lines.contains { hasProsePunctuation($0.text) }
                     || paragraphs[next].lines.contains { hasProsePunctuation($0.text) }
-                let previousRight = lines.dropLast().map(\.box.maxX).max() ?? paragraphs[index].box.maxX
+                // The lines above it, or every line of its column when it's alone, say how far a full line reaches.
+                let column = paragraphs.filter {
+                    !$0.isCode && abs($0.box.minX - paragraphs[index].box.minX) <= glyph
+                }
+                let previousRight = column.map(\.box.maxX).max() ?? last.box.maxX
                 let wrappedAtBoundary =
                     last.text.hasSuffix("-")
                     || CapturedText.looksWrapped(
                         last, next: first, left: paragraphs[index].box.minX, right: previousRight)
                 guard pitch > 0, step <= pitch * CaptureThresholds.paragraphMergePitchRatio,
                     last.box.minY - first.box.maxY <= pitch,
-                    first.text.first?.isLowercase == true, hasSentenceEvidence, wrappedAtBoundary
+                    hasSentenceEvidence, wrappedAtBoundary
                 else { break }
-                let a = lines.map(\.box.height).sorted()[(lines.count - 1) / 2]
-                let nextHeights = paragraphs[next].lines.map(\.box.height).sorted()
-                let b = nextHeights[(nextHeights.count - 1) / 2]
-                guard max(a, b) / min(a, b) <= CaptureThresholds.distinctTextHeightRatio else { break }
+                // A capital or a number can open the next paragraph instead, and so can anything after a full stop.
+                // There the lines have to be as close as the paragraph's own, with enough words to show the wrap.
+                let continues =
+                    !endsSentence(last.text)
+                    && first.text.first.map({ $0.isLowercase || CaptureScript.isUnspaced($0) }) == true
+                guard
+                    continues
+                        || (lines.count > 1
+                            ? step <= pitch * CaptureThresholds.paragraphSamePitchRatio
+                            : step <= pitch && !endsSentence(last.text))
+                            && last.text.split(whereSeparator: \.isWhitespace).count >= 5
+                else { break }
+                guard isSameSize(lines, paragraphs[next].lines) else { break }
                 let text = CapturedText.joiningLastLine(
                     paragraphText(paragraphs[index]), with: paragraphText(paragraphs[next]))
                 paragraphs[index].joinedLineBreaks.insert(lines.count - 1)
@@ -165,6 +182,23 @@ enum CaptureReconciliation {
         return input
     }
 
+    /// A slightly tilted line has a taller box, so lines whose letters are as wide are the same size too.
+    private static func isSameSize(_ lines: [RecognizedPiece], _ others: [RecognizedPiece]) -> Bool {
+        func ratio(_ value: (RecognizedPiece) -> CGFloat?) -> CGFloat {
+            let sizes = [lines, others].map { lines -> CGFloat in
+                let values = lines.compactMap(value).sorted()
+                return values.isEmpty ? 0 : values[(values.count - 1) / 2]
+            }
+            return sizes.min().map { $0 > 0 ? (sizes.max() ?? 0) / $0 : .infinity } ?? .infinity
+        }
+        return ratio(\.box.height) <= CaptureThresholds.distinctTextHeightRatio
+            || ratio(CaptureTypography.advance(of:)) <= CaptureThresholds.sameSizeAdvance
+    }
+
+    private static func endsSentence(_ text: String) -> Bool {
+        text.last.map { ".?!。？！".contains($0) } ?? false
+    }
+
     /// Vision can split a backslash-continued shell command into separate paragraphs. Rejoin them into one
     /// paragraph without inserting into `joinedLineBreaks`, so both text and Markdown preserve a single newline.
     private static func mergingContinuations(_ source: CaptureDocumentInput) -> CaptureDocumentInput {
@@ -172,13 +206,13 @@ enum CaptureReconciliation {
         var paragraphs = source.paragraphs
         var removed: Set<Int> = []
         for index in paragraphs.indices.sorted(by: { paragraphs[$0].box.maxY > paragraphs[$1].box.maxY }) {
-            guard !removed.contains(index), !paragraphs[index].isTitle else { continue }
+            guard !removed.contains(index), !paragraphs[index].isTitle, !paragraphs[index].isCode else { continue }
             while let last = paragraphs[index].lines.last,
                 last.text.trimmingCharacters(in: .whitespaces).hasSuffix("\\")
             {
                 let glyph = last.box.width / CGFloat(max(1, last.text.count))
                 let candidates = paragraphs.indices.filter {
-                    $0 != index && !removed.contains($0) && !paragraphs[$0].isTitle
+                    $0 != index && !removed.contains($0) && !paragraphs[$0].isTitle && !paragraphs[$0].isCode
                         && paragraphs[$0].box.maxY <= last.box.minY
                         && paragraphs[$0].box.minX >= paragraphs[index].box.minX - glyph
                         && paragraphs[$0].box.minX < paragraphs[index].box.maxX

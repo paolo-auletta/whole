@@ -6,6 +6,13 @@ import Foundation
 public struct RecognizedPiece: Sendable, Equatable {
     public var text: String
     public var box: CGRect
+    /// Where each word starts, when the recognizer says so. Only monospaced text needs it (`CaptureCode`).
+    var words: [Word] = []
+
+    struct Word: Sendable, Equatable {
+        var text: String
+        var minX: CGFloat
+    }
 
     public init(text: String, box: CGRect) {
         self.text = text
@@ -29,6 +36,13 @@ public enum CapturedText {
 
     /// Reflow OCR rows within each vertical band, preserving larger gaps and multi-column rows.
     public static func clean(_ pieces: [RecognizedPiece]) -> String {
+        let blocks = CaptureCode.blocks(in: pieces).filter { !CaptureCode.isWrappedProse($0) }
+        if let code = blocks.max(by: { $0.rows.count < $1.rows.count }) {
+            let rest = pieces.filter { !CaptureDocument.covers($0.box, by: code.box) }
+            let above = clean(rest.filter { $0.box.midY >= code.box.midY })
+            let below = clean(rest.filter { $0.box.midY < code.box.midY })
+            return [above, code.text, below].filter { !$0.isEmpty }.joined(separator: "\n\n")
+        }
         let lines = orderedLines(pieces)
         guard !lines.isEmpty else { return "" }
         let height = median(lines.map { $0.maxY - $0.minY })
@@ -97,10 +111,12 @@ public enum CapturedText {
     {
         guard !startsListItem(next.text),
             !line.text.trimmingCharacters(in: .whitespaces).hasSuffix("\\"),
-            let word = next.text.split(whereSeparator: \.isWhitespace).first
+            var word = next.text.split(whereSeparator: \.isWhitespace).first
         else {
             return false
         }
+        // Without spaces a line can break after any character.
+        if let first = word.first, CaptureScript.isUnspaced(first) { word = word.prefix(1) }
         let nextWidth = CaptureTypography.referenceWidth(next.text)
         let wordWidth =
             CaptureTypography.referenceWidth(String(word))
@@ -222,6 +238,8 @@ public enum CapturedText {
                 }
             } else if last == "\u{00AD}" {
                 result.removeLast()
+                result += line
+            } else if CaptureScript.isUnspaced(last), let first = line.first, CaptureScript.isUnspaced(first) {
                 result += line
             } else {
                 result += " " + line

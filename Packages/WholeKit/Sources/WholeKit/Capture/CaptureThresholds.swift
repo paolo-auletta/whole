@@ -38,6 +38,10 @@ enum CaptureThresholds {
     static let wrapEdgeGlyphs: CGFloat = 4
     /// QUICK-CAPTURE.md § Round-seven checks: split paragraph step stays within 1.25× internal pitch (TOC links are ≥1.32×).
     static let paragraphMergePitchRatio: CGFloat = 1.25
+    /// QUICK-CAPTURE.md § Languages: line steps inside one paragraph vary by glyph boxes, not by spacing.
+    static let paragraphSamePitchRatio: CGFloat = 1.12
+    /// QUICK-CAPTURE.md § Languages: letter widths agree within 5% across lines of one size.
+    static let sameSizeAdvance: CGFloat = 1.05
     /// QUICK-CAPTURE.md § Round-five checks: Redis padding at 0, 8, 16 and 24 px.
     static let contextInsetLines: CGFloat = 4
     /// QUICK-CAPTURE.md § Text and clipboard: larger fallback gaps keep paragraphs.
@@ -72,6 +76,24 @@ enum CaptureThresholds {
     static let distinctTextHeightRatio: CGFloat = 1.3
     /// QUICK-CAPTURE.md § Tables without a grid: single-line row pitch tolerance.
     static let gridPitchRatio: CGFloat = 1.8
+    /// QUICK-CAPTURE.md § Monospaced text: shorter lines say little about their font.
+    static let monospaceColumns: Int = 8
+    /// QUICK-CAPTURE.md § Monospaced text: fewer lines could share a width by chance.
+    static let monospaceLines: Int = 3
+    /// QUICK-CAPTURE.md § Monospaced text: code measures up to 0.014, and stays under half of its shape deviation.
+    static let monospaceSpread: CGFloat = 0.02
+    /// QUICK-CAPTURE.md § Monospaced text: lines whose characters count as equally wide.
+    static let monospaceTolerance: CGFloat = 0.035
+    /// QUICK-CAPTURE.md § Rows Vision leaves out: ink may be this many columns narrower than its text (its margins).
+    static let monospaceMisfit: CGFloat = 0.95
+    /// QUICK-CAPTURE.md § Monospaced text: columns a line's start may be off its grid.
+    static let monospaceGrid: CGFloat = 0.4
+    /// QUICK-CAPTURE.md § Monospaced text: how much letter shapes vary between lines of code; prose stays under 0.01.
+    static let monospaceShapes: CGFloat = 0.015
+    /// QUICK-CAPTURE.md § Monospaced text: rows that are blank, short or unread inside one block.
+    static let monospaceGapLines: CGFloat = 5
+    /// QUICK-CAPTURE.md § Languages: line pitch, in line heights, of a paragraph reported line by line.
+    static let singleLinePitch: CGFloat = 1.4
     /// QUICK-CAPTURE.md § Tables without a grid: permit slight OCR cell overhang.
     static let gridCellOverlap: CGFloat = 0.25
 }

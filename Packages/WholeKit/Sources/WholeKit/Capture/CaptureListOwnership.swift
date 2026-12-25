@@ -41,7 +41,7 @@ enum CaptureListOwnership {
     static func prepare(_ source: CaptureDocumentInput) -> CaptureDocumentInput {
         var items = source.lists.flatMap(\.items)
         var parents = source.paragraphs.enumerated().compactMap { index, paragraph -> Parent? in
-            guard !paragraph.isTitle, let line = firstLine(paragraph),
+            guard !paragraph.isTitle, !paragraph.isCode, let line = firstLine(paragraph),
                 !source.tables.contains(where: { CaptureDocument.covers(paragraph.box, by: $0.box) })
             else { return nil }
             let transcript = paragraphText(paragraph)
@@ -102,7 +102,8 @@ enum CaptureListOwnership {
             source.paragraphs.enumerated().compactMap { index, paragraph in
                 guard !tableBoxes.contains(where: { CaptureDocument.covers(paragraph.box, by: $0) }) else { return nil }
                 return .init(
-                    box: paragraph.box, block: .paragraph(paragraphText(paragraph)), lineCount: paragraph.lines.count,
+                    box: paragraph.box, block: paragraph.isCode ? .code("") : .paragraph(paragraphText(paragraph)),
+                    lineCount: paragraph.lines.count,
                     headingSize: CaptureDocument.headingSize(paragraph, body: typography), paragraphIndex: index)
             }
             + source.tables.enumerated().map { index, table in
@@ -127,7 +128,7 @@ enum CaptureListOwnership {
         }
 
         let matchingItems = source.paragraphs.map { paragraph -> [Int] in
-            guard let line = firstLine(paragraph) else { return [] }
+            guard !paragraph.isCode, let line = firstLine(paragraph) else { return [] }
             return items.indices.filter {
                 let item = items[$0]
                 return overlapsFirstLine(line, item: item)

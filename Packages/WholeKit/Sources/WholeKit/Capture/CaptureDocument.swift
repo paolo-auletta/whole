@@ -4,13 +4,15 @@ import Foundation
 /// Vision-independent input. Coordinates have Vision's bottom-left origin. Keeping the adapter this small lets
 /// layout rules be exercised without OCR, permissions, or an installed document model.
 struct CaptureDocumentInput: Sendable {
-    struct Paragraph: Sendable {
+    struct Paragraph: Sendable, Equatable {
         var lines: [RecognizedPiece]
         var box: CGRect
         var isTitle = false
         var transcript: String? = nil
         // Boundaries rejoined after Vision split one prose paragraph into separate observations.
         var joinedLineBreaks: Set<Int> = []
+        /// Monospaced text (`CaptureCode`): `transcript` is copied as it is.
+        var isCode = false
     }
 
     struct Item: Sendable {
@@ -79,6 +81,7 @@ public struct CaptureDocument: Sendable, Equatable {
         case paragraph(String)
         case list(CaptureList)
         case table([[String]])
+        case code(String)
     }
 
     public struct CaptureList: Sendable, Equatable {
@@ -111,6 +114,7 @@ public struct CaptureDocument: Sendable, Equatable {
     public init(blocks: [Block]) { self.blocks = blocks }
 
     init(_ source: CaptureDocumentInput) {
+        let source = CaptureCode.prepare(source)
         let input = CaptureReconciliation.prepare(source)
         // Dedupe against each item's region, not the whole list rectangle: unrelated text between list items stays.
         func tableRegions(_ table: CaptureDocumentInput.Table) -> [CGRect] {
@@ -140,7 +144,8 @@ public struct CaptureDocument: Sendable, Equatable {
                     .init(
                         lines: lines, box: box, isTitle: paragraph.isTitle,
                         transcript: lines.count == paragraph.lines.count ? paragraph.transcript : nil,
-                        joinedLineBreaks: lines.count == paragraph.lines.count ? paragraph.joinedLineBreaks : []))
+                        joinedLineBreaks: lines.count == paragraph.lines.count ? paragraph.joinedLineBreaks : [],
+                        isCode: paragraph.isCode))
             }
         }
         // List/table lines still describe body size even though their duplicate paragraphs aren't emitted.
@@ -155,9 +160,7 @@ public struct CaptureDocument: Sendable, Equatable {
         var positioned: [CaptureLayout.Element] = paragraphs.enumerated().map { index, paragraph in
             .init(
                 box: paragraph.box,
-                block: .paragraph(
-                    CapturedText.reflow(
-                        paragraph.lines, transcript: paragraph.transcript, joining: paragraph.joinedLineBreaks)),
+                block: Self.block(paragraph),
                 lineCount: paragraph.lines.count, headingSize: Self.headingSize(paragraph, body: body),
                 paragraphIndex: index)
         }
@@ -194,6 +197,15 @@ public struct CaptureDocument: Sendable, Equatable {
         blocks = CaptureLayout.blocks(positioned, inferTables: false)
     }
 
+    private static func block(_ paragraph: CaptureDocumentInput.Paragraph) -> Block {
+        if paragraph.isCode {
+            return .code(paragraph.transcript ?? paragraph.lines.map(\.text).joined(separator: "\n"))
+        }
+        return .paragraph(
+            CapturedText.reflow(
+                paragraph.lines, transcript: paragraph.transcript, joining: paragraph.joinedLineBreaks))
+    }
+
     /// Most of the line's area must be inside the structural region; matching text elsewhere isn't a duplicate.
     static func covers(_ line: CGRect, by region: CGRect) -> Bool {
         guard line.width > 0, line.height > 0 else { return false }
@@ -203,6 +215,7 @@ public struct CaptureDocument: Sendable, Equatable {
     }
 
     static func headingSize(_ paragraph: CaptureDocumentInput.Paragraph, body: CaptureTypography) -> CGFloat? {
+        if paragraph.isCode { return nil }
         let count = paragraph.lines.reduce(0) { $0 + $1.text.count }
         let size = body.ratios(paragraph.lines)
         guard size.advance >= CaptureThresholds.headingAdvance, size.combined >= CaptureThresholds.headingSize,
@@ -247,7 +260,7 @@ public struct CaptureDocument: Sendable, Equatable {
                     var continuationElements: [CaptureLayout.Element] = item.continuations.map {
                         .init(
                             box: $0.box,
-                            block: .paragraph(CapturedText.reflow($0.lines, transcript: $0.transcript)),
+                            block: Self.block($0),
                             lineCount: $0.lines.count)
                     }
                     for table in item.tables {

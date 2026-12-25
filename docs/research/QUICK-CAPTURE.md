@@ -100,6 +100,69 @@ sentence endings in a column rejects the grid unless another column consistently
 A single toolbar row and two rows of two labels stay prose. Three clearly aligned settings key/value rows can
 become a table with the first row as the header.
 
+## Monospaced text
+
+Code, commands and terminal output are found by geometry alone (`CaptureCode`), with no keywords, so any programming
+or human language works. In a monospaced font a line's width follows how many characters it has; in any other font it
+follows which characters they are. A block needs at least three lines of eight or more columns whose median deviation
+from one width per character stays under 2% and is less than half their deviation from one width per letter shape,
+70% of word gaps near one column, and four fifths of the lines starting on the same grid. Shorter and misread lines
+join when they sit on that grid. The finished block is checked again: over all its lines the even widths must still
+fit 1.5 times better, with at least one space for every two lines. Without the second check a narrow column of system
+font and a five-item sidebar passed by chance.
+
+A block copies as it's laid out, with its indentation, inner spacing and blank rows, and Markdown fences it. A letter
+set in a typewriter font still reflows. Lines without word positions (fixtures from before this check) are never code
+and follow the wrap rules below.
+
+The grid also settles what the recognizer gets wrong: spaces it adds around punctuation, `''` in one column (`"`),
+and a closing `"` read as `'` when nothing else closes the string.
+
+### Rows Vision leaves out
+
+Vision skips a brace alone on its row and sometimes a whole line. The grid shows both: ink where a row should be with
+no text, or a line whose characters miss its width by about a column (0.95). `CaptureCodeRepair` lays those rows out
+in one image, the short ones beside a word of the same block, and reads them in one more request, twice at most. A
+reading counts only when that word comes back unchanged and the characters fill their ink, so nothing is guessed. A
+block read whole costs no extra request.
+
+## Languages
+
+Recognition uses the languages set on the Mac. Everything after it goes by where lines end, never by the reader's
+language:
+
+- Chinese and Japanese wrap after any character and join without a space.
+- Scripts without capitals (Korean, Arabic, Hebrew, Hindi, Thai) are prose. Only a small Latin letter can start a
+  command.
+- A selection starting mid-sentence reflows when three or more lines of several words, free of shell syntax, run to
+  one edge. `proseWords` is English and only adds evidence for shorter runs.
+- Vision can report every wrapped line as its own paragraph. They merge when the first reaches its column's edge.
+  Before a capital or a digit they must also be as close as the paragraph's own lines (1.12 times its pitch, or 1.4
+  line heights for a line alone), and a lone finished sentence never merges.
+- A tilted line has a taller box, so text is the same size when its letters are as wide (5%).
+
+A selection that reads as empty is tried once more with a 60-pixel margin and language detection. Pages in Chinese,
+Japanese or Korean read as empty on an English-only Mac, and so did some single lines cropped close to their letters.
+Detection stays off otherwise, because it invents other scripts from letters cut by the selection's edge. A page that
+reads as a few wrong characters instead of nothing isn't caught.
+
+### Measured
+
+On 2026-12-25, over 122 drawn pages with known text (code, prose, tables, interface text, ten languages, short
+snippets, light and dark), on the document path:
+
+| Pages | Characters wrong, before → after | Lines or paragraphs exact |
+|---|---|---|
+| Code | 5.41% → 1.24% | 134 → 172 of 205 |
+| Prose, English and Italian | 4.14% → 0.02% | 24 → 25 of 27 |
+| Ten languages, Mac set to each | 4.42% → 0.19% | 17 → 30 of 32 |
+| The same pages, English-only Mac | 17.88% → 3.12% | 14 → 26 of 32 |
+| Short code snippets | 4.15% → 2.24% | 54 → 57 of 72 |
+
+In code, 124 of 146 indented lines keep their exact indentation; none did before. These pages also guided the
+work, so expect a little less elsewhere. The repository's own pages served as the check: the ordinary ones in
+`Spikes/QuickCapture` read as before; only their monospaced blocks changed.
+
 ## Text and clipboard
 
 Document OCR and fallback OCR share one wrap-evidence rule (`CaptureWrapMeasure.rightEdge(_:)`). A longest line
