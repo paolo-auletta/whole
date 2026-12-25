@@ -311,6 +311,24 @@ public actor DeletionChokepoint {
         return await queue.stoppable { worker.examine(request, stop: $0) }
     }
 
+    /// `examine` for a few items at once, answered in their order. They share one turn on the serial queue, so a run
+    /// never overlaps them, just as with one item.
+    func examine(_ requests: [DeletionExamination.Request]) async -> [Result<
+        DeletionExamination, DeletionExamination.Failure
+    >] {
+        let worker = worker
+        return await queue.stoppable { stop in
+            let results = Mutex(
+                [Result<DeletionExamination, DeletionExamination.Failure>?](
+                    repeating: nil, count: requests.count))
+            DispatchQueue.concurrentPerform(iterations: requests.count) { index in
+                let result = worker.examine(requests[index], stop: stop)
+                results.withLock { $0[index] = result }
+            }
+            return results.withLock { $0.map { $0 ?? .failure(.incomplete) } }
+        }
+    }
+
     /// Whether `~/.Trash` opens as a real folder on the home volume. It can need Full Disk Access.
     func trashIsAvailable() async -> Bool {
         let worker = worker

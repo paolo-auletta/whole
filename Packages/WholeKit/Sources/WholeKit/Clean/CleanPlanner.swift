@@ -71,10 +71,19 @@ public final class CleanPlanner: Sendable {
         objects = CleanPlanResolver(objects).objects  // Review tiers, before anything is measured.
 
         var snapshots = limits.planSnapshot
-        for index in objects.indices {
-            progress(.init(phase: .measuring, done: index, total: objects.count))
-            await measure(&objects[index], keep, &snapshots, &found)
+        var next = 0
+        while next < objects.count {
+            // Only what needs no contents snapshot is measured together: snapshots share one budget, in order.
+            let together = objects[next...].prefix(Self.measuredTogether).prefix { !Self.needsContents($0) }.count
+            let batch = next..<next + max(together, 1)
+            for index in batch { progress(.init(phase: .measuring, done: index, total: objects.count)) }
+            if together > 0 {
+                await measure(batch, of: &objects, keep, &found)
+            } else {
+                await measure(&objects[next], keep, &snapshots, &found)
+            }
             try Task.checkCancellation()
+            next = batch.upperBound
         }
         // A hard link, known only now, can make a folder Review too. It then needs its snapshot.
         objects = CleanPlanResolver(objects).objects
@@ -311,9 +320,46 @@ public final class CleanPlanner: Sendable {
             item: object.deletionItem(planID: nil),
             snapshotLimit: wantsContents ? min(limits.itemSnapshot, snapshots) : nil, entryLimit: limits.itemEntries,
             kept: kept)
-        var result = await chokepoint.examine(request)
-        // A cache in use changes while it's read. Once more, then it's unknown.
-        if case .failure(.incomplete) = result, !Task.isCancelled { result = await chokepoint.examine(request) }
+        apply(await examine(request), wantsContents: wantsContents, to: &object, &snapshots, &found)
+    }
+
+    /// Few enough that a run waiting for the chokepoint's queue starts soon, and that their open folders (one per level
+    /// each) stay well under the 256 files an app may hold.
+    private static let measuredTogether = 4
+
+    /// `measure` for items that need no snapshot.
+    private func measure(
+        _ batch: Range<Int>, of objects: inout [CleanObject], _ kept: CleanKept, _ found: inout Findings
+    ) async {
+        let requests = batch.map {
+            DeletionExamination.Request(
+                item: objects[$0].deletionItem(planID: nil), snapshotLimit: nil, entryLimit: limits.itemEntries,
+                kept: kept)
+        }
+        let results = await chokepoint.examine(requests)
+        var snapshots = 0
+        for (offset, index) in batch.enumerated() {
+            let result = await retried(results[offset], requests[offset])
+            apply(result, wantsContents: false, to: &objects[index], &snapshots, &found)
+        }
+    }
+
+    private func examine(_ request: DeletionExamination.Request) async -> Examined {
+        await retried(await chokepoint.examine(request), request)
+    }
+
+    /// A cache in use changes while it's read. Once more, then it's unknown.
+    private func retried(_ result: Examined, _ request: DeletionExamination.Request) async -> Examined {
+        if case .failure(.incomplete) = result, !Task.isCancelled { return await chokepoint.examine(request) }
+        return result
+    }
+
+    private typealias Examined = Result<DeletionExamination, DeletionExamination.Failure>
+
+    private func apply(
+        _ result: Examined, wantsContents: Bool, to object: inout CleanObject, _ snapshots: inout Int,
+        _ found: inout Findings
+    ) {
         switch result {
         case .success(let examination):
             object.size = examination
