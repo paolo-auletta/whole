@@ -32,14 +32,16 @@ same numbers and go through the same safety checks.
 curl -fsSL https://raw.githubusercontent.com/paolo-auletta/whole/main/install.sh | bash
 ```
 
-Or [download the DMG](https://whole.paolo.sh/download) and drag Whole to Applications.
+Or [download the DMG](https://whole.paolo.sh/download) and drag Whole to Applications. It has the app
+alone: the command also adds the `whole` command and the agent skills.
 
 Needs a Mac with Apple silicon and macOS 26 or later. Run it again to update. [The script](install.sh) checks that the
 app was signed with Whole’s own certificate, installs it without `sudo`, and links the `whole` command and the agent
 skills (Claude Code, Codex, Gemini CLI, Grok and Cursor). Whole then opens on a short setup: your tools, their permissions and the look.
 
 > **Early release.** Whole isn’t notarized by Apple, so macOS stops the DMG’s copy the first time: click Done, then
-> **Open Anyway** in System Settings → Privacy & Security. The command above skips that. The screenshots and the website use sample data.
+> **Open Anyway** in System Settings → Privacy & Security. The command above skips that. The screenshots and the website
+> use sample data.
 
 To uninstall, quit Whole, then delete `Whole.app` from Applications and `~/.local/bin/whole`. The skills are links named
 `whole…` in `~/.claude/skills` and `~/.agents/skills`.
