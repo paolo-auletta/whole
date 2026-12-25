@@ -57,11 +57,61 @@ enum AppIdentity {
 /// a second while it's behind another app. Closing it stops everything. Its panels are `NSPanel`s, so they never count
 /// as a real window for the Dock icon (`DockIconPolicy`).
 final class PermissionGuide: NSObject, NSWindowDelegate {
-    /// Privacy & Security › Full Disk Access. `Privacy_AllFiles` is the pane's reveal key for
-    /// `kTCCServiceSystemPolicyAllFiles` in Settings' own list (SecurityPrivacyExtension's TCCServiceList.plist,
-    /// macOS 27.2).
-    static let paneURL = URL(
-        string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles")!
+    /// The Settings pane the guide opens, and what it says to do there.
+    enum Pane {
+        /// Privacy & Security › Full Disk Access: drag Whole into the list. `Privacy_AllFiles` is the pane's reveal
+        /// key for `kTCCServiceSystemPolicyAllFiles` in Settings' own list (SecurityPrivacyExtension's
+        /// TCCServiceList.plist, macOS 27.2).
+        case fullDiskAccess
+        /// Privacy & Security › Screen & System Audio Recording, where asking listed Whole: turn it on.
+        case screenRecording
+        /// General › Login Items & Extensions: Open at Login, and the lid helper under Allow in the Background.
+        case loginItems
+
+        var url: URL {
+            switch self {
+            case .fullDiskAccess:
+                URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles")!
+            case .screenRecording:
+                URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!
+            case .loginItems: URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")!
+            }
+        }
+
+        var instruction: String {
+            switch self {
+            case .fullDiskAccess: "Drag \(AppIdentity.name) into the Full Disk Access list above"
+            case .screenRecording: "Turn on \(AppIdentity.name) in the list above"
+            case .loginItems: "Turn on \(AppIdentity.name) in the lists above"
+            }
+        }
+
+        /// Only Full Disk Access takes the tile: the other lists already have Whole, with its switch.
+        var dragsTile: Bool { self == .fullDiskAccess }
+    }
+
+    /// The one guide open for a pane other than Full Disk Access (`FullDiskAccessController` keeps that one).
+    private static var current: PermissionGuide?
+
+    /// Opens Settings on `pane` with the guide over it, closing one already open.
+    static func show(_ pane: Pane, flyingFrom click: NSPoint? = AppActivation.click(in: NSApp.keyWindow)) {
+        current?.close()
+        let guide = PermissionGuide(pane: pane)
+        guide.onClose = { [weak guide] in if current === guide { current = nil } }
+        current = guide
+        guide.open(flyingFrom: click)
+    }
+
+    /// Closes the guide `show(_:)` opened, if it's still open.
+    static func closeCurrent() {
+        current?.close()
+    }
+
+    let pane: Pane
+
+    init(pane: Pane = .fullDiskAccess) {
+        self.pane = pane
+    }
 
     /// Called once, when the guide closes: by its close button, after Settings closed, or by `close()`.
     var onClose: () -> Void = {}
@@ -95,15 +145,15 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         coldLaunch =
             NSRunningApplication.runningApplications(withBundleIdentifier: SettingsWindows.bundleIdentifier)
             .isEmpty
-        NSWorkspace.shared.open(Self.paneURL)
+        NSWorkspace.shared.open(pane.url)
 
         let panel = GuidePanel()
         panel.delegate = self
-        let card = GuideCard(instruction: "Drag \(AppIdentity.name) into the Full Disk Access list above") {
-            [weak self] in
+        let drags = pane.dragsTile
+        let card = GuideCard(instruction: pane.instruction) { [weak self] in
             self?.close()
         } tile: {
-            DragTile { [weak self] view in self?.tile = view }
+            DragTile(drags: drags) { [weak self] view in self?.tile = view }
         }
         panel.setContent(card)
         self.panel = panel
@@ -239,7 +289,7 @@ final class PermissionGuide: NSObject, NSWindowDelegate {
         for delay in [0.35, 1.2] {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
                 guard let self, !self.isClosed else { return }
-                NSWorkspace.shared.open(Self.paneURL)
+                NSWorkspace.shared.open(self.pane.url)
             }
         }
     }
@@ -320,10 +370,11 @@ private final class FirstMouseHostingView<Content: View>: NSHostingView<Content>
 /// The tile in the card, as AppKit's drag source: it shows an `AppTile` and drags the app's bundle URL, as a Finder
 /// drag of the app would, so Settings' list takes it.
 private struct DragTile: NSViewRepresentable {
+    let drags: Bool
     let onView: (DragTileView) -> Void
 
     func makeNSView(context: Context) -> DragTileView {
-        let view = DragTileView()
+        let view = DragTileView(drags: drags)
         onView(view)
         return view
     }
@@ -335,8 +386,11 @@ private struct DragTile: NSViewRepresentable {
 /// the open hand shows over it. Every mouse event inside it is its own, not the tile drawing's.
 final class DragTileView: NSView, NSDraggingSource {
     private var mouseDown: NSEvent?
+    /// False where the list already has Whole: the tile only shows what to look for.
+    private let drags: Bool
 
-    init() {
+    init(drags: Bool = true) {
+        self.drags = drags
         super.init(frame: NSRect(x: 0, y: 0, width: GuideCard<EmptyView>.width, height: AppTile.height))
         // Its own hosting view: the theme doesn't cross into it, so it observes the app's (the tile's corners).
         let drawing = NSHostingView(
@@ -344,8 +398,12 @@ final class DragTileView: NSView, NSDraggingSource {
         drawing.frame = bounds
         drawing.autoresizingMask = [.width, .height]
         addSubview(drawing)
-        setAccessibilityRole(.button)
-        setAccessibilityLabel("Drag \(AppIdentity.name) into the list")
+        if drags {
+            setAccessibilityRole(.button)
+            setAccessibilityLabel("Drag \(AppIdentity.name) into the list")
+        } else {
+            setAccessibilityElement(false)
+        }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
@@ -358,11 +416,11 @@ final class DragTileView: NSView, NSDraggingSource {
     override var mouseDownCanMoveWindow: Bool { false }
 
     override func resetCursorRects() {
-        addCursorRect(bounds, cursor: .openHand)
+        if drags { addCursorRect(bounds, cursor: .openHand) }
     }
 
     override func mouseDown(with event: NSEvent) {
-        mouseDown = event
+        if drags { mouseDown = event }
     }
 
     override func mouseDragged(with event: NSEvent) {

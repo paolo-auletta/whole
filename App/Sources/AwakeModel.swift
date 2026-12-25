@@ -155,7 +155,7 @@ import WholeKit
 
     /// System Settings on Login Items & Extensions, where the lid helper is allowed.
     func openLoginItems() {
-        SMAppService.openSystemSettingsLoginItems()
+        PermissionGuide.show(.loginItems)
     }
 
     #if DEBUG
