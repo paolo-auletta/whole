@@ -262,13 +262,19 @@ struct AppTile: View {
 }
 
 /// A switch that turns on by itself a moment after it shows: what to look for in Settings' list, and what to do there.
+/// Drawn, not a `Toggle`: the guide's panel is never key, and macOS draws a switch in such a window gray.
 private struct SwitchHint: View {
     @State private var on = false
 
+    private static let size = CGSize(width: 32, height: 18)
+    private static let edge: CGFloat = 2
+
     var body: some View {
-        Toggle("", isOn: .constant(on))
-            .toggleStyle(.switch).controlSize(.small).labelsHidden()
-            .allowsHitTesting(false)
+        Capsule().fill(on ? WholeColors.choiceRing : WholeColors.track)
+            .overlay(alignment: on ? .trailing : .leading) {
+                Capsule().fill(.white).frame(width: Self.size.width * 0.6).padding(Self.edge)
+            }
+            .frame(width: Self.size.width, height: Self.size.height)
             .task {
                 guard (try? await Task.sleep(for: WholeMotion.switchHintWait)) != nil else { return }
                 withAnimation(WholeMotion.isReduced ? nil : WholeMotion.page) { on = true }
