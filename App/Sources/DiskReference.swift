@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Drags a folder or file of the scan as a reference: its URL, as Finder's drags have it, and its path for what only
-/// takes text. AppKit's drag, not `onDrag`: that one copies the whole folder into `~/Library/Caches` first and hands
+/// Drags a folder or file of the scan as a reference: its URL alone, as Finder's drags have it. With its path as text
+/// too, an app that takes both adds it twice (a chat's attachment and the path beside it). AppKit's drag, not `onDrag`: that one copies the whole folder into `~/Library/Caches` first and hands
 /// over the copy. Nothing here reads, copies or moves the item.
 private final class DiskReferenceDrag: NSObject, NSDraggingSource {
     /// AppKit doesn't keep the source; there's one drag at a time.
@@ -19,7 +19,6 @@ private final class DiskReferenceDrag: NSObject, NSDraggingSource {
         let item = NSPasteboardItem()
         let url = URL(filePath: path, directoryHint: folder ? .isDirectory : .notDirectory)
         item.setString(url.absoluteString, forType: .fileURL)
-        item.setString(path, forType: .string)
         let dragged = NSDraggingItem(pasteboardWriter: item)
         // Empty: macOS draws a drag's image see-through, so the chip is a window of its own.
         let point = view.convert(event.locationInWindow, from: nil)
@@ -136,31 +135,36 @@ private final class DiskReferenceChip {
 }
 
 private struct DiskReferenceModifier: ViewModifier {
-    let path: String
-    let folder: Bool
+    /// What's under the point where the press began, or nil when there's nothing to drag there.
+    let item: (CGPoint) -> (path: String, folder: Bool)?
     @Environment(\.colorScheme) private var scheme
     @State private var began = false
 
     func body(content: Content) -> some View {
         content.simultaneousGesture(
             DragGesture(minimumDistance: 4)
-                .onChanged { _ in
+                .onChanged { drag in
                     guard !began, let event = NSApp.currentEvent, event.type == .leftMouseDragged else { return }
                     began = true
+                    // The disk itself isn't something to hand over.
+                    guard let item = item(drag.startLocation), item.path != "/" else { return }
                     // Not inside the gesture's own update: starting the drag ends the gesture.
                     DispatchQueue.main.async {
-                        DiskReferenceDrag.begin(path: path, folder: folder, scheme: scheme, event: event)
+                        DiskReferenceDrag.begin(path: item.path, folder: item.folder, scheme: scheme, event: event)
                     }
                 }
-                .onEnded { _ in began = false },
-            // The disk itself isn't something to hand over.
-            including: path == "/" ? .subviews : .all)
+                .onEnded { _ in began = false })
     }
 }
 
 extension View {
     /// Makes this row or icon draggable as a reference to `path` (`DiskReferenceDrag`).
     func diskReference(_ path: String, folder: Bool) -> some View {
-        modifier(DiskReferenceModifier(path: path, folder: folder))
+        diskReference { _ in (path, folder) }
+    }
+
+    /// The same for a view that draws many items: `item` gives the one at a point of the view.
+    func diskReference(_ item: @escaping (CGPoint) -> (path: String, folder: Bool)?) -> some View {
+        modifier(DiskReferenceModifier(item: item))
     }
 }

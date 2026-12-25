@@ -253,8 +253,8 @@ Confirmed deletions update the saved tree and its ancestors without changing the
   the column's leading inset only, as the list does, and centers vertically with equal `blockGap` clearance below the
   breadcrumbs and above the window bar.
 - **Browsing:** a click selects, a double-click or Return opens, ← or Back (⌘[) goes up, ↑ ↓ move the selection,
-  esc clears it, → opens. Dragging a row, a search result, or the detail's icon or name takes a reference to it anywhere
-  (`DiskReference`): the item's URL, as from Finder, and its path as text. Never SwiftUI's `onDrag`, which copies the
+  esc clears it, → opens. Dragging a row, an arc of the sunburst, a search result, or the detail's icon or name takes a reference to it anywhere
+  (`DiskReference`): the item's URL alone, as from Finder (with its path as text too, a chat added it twice). Never SwiftUI's `onDrag`, which copies the
   whole folder into `~/Library/Caches` first. What follows the pointer is a solid capsule with the item's icon and name,
   in its own small window: macOS draws a drag's own image see-through. Without a drop it goes back, fading. The selected row has a blue fill, with no focus outline. The same context menu (`DiskItemMenu`) is on
   every folder and file, in the list, the sunburst, the search's columns, each step of the path, the detail's icon and the popover's drawer (without the toast):

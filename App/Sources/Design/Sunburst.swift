@@ -15,7 +15,8 @@ import WholeKit
 ///   `WholeOpacity.muted` (the disk bar's hover), and its `BarTip` (name and size) floats over its middle, inside the
 ///   chart. It changes only when the pointer crosses into another arc, so the rings redraw on that, never on a move.
 /// - **Clicks:** a click on an arc selects its folder (`select`), a click on a gap clears the selection, a double
-///   click opens it (`open`); a right click shows `menu` for the hovered folder.
+///   click opens it (`open`); a right click shows `menu` for the hovered folder. Dragging an arc takes a reference
+///   to its folder.
 /// - **Motion:** opening a folder zooms into it (`SunburstZoom`): its arc's wedge widens to the whole circle as its
 ///   rings move in a level each, so its arc goes into the hole and its subfolders take the first ring, while the
 ///   folders around it fade out; going up zooms back out the same way, the folder shrinking into its wedge as its
@@ -41,6 +42,8 @@ struct Sunburst<Menu: View>: View {
     var select: (Int?) -> Void = { _ in }
     var open: (Int) -> Void = { _ in }
     var up: () -> Void = {}
+    /// A folder's path, for dragging its arc as a reference (`DiskReferenceDrag`); nil when it can't be dragged.
+    var path: (Int) -> String? = { _ in nil }
     /// A folder's context menu (Open, Reveal in Finder, Copy Path), by index.
     @ViewBuilder var menu: (Int) -> Menu
 
@@ -145,6 +148,12 @@ struct Sunburst<Menu: View>: View {
                         }
                     }
                 )
+                .diskReference { point in
+                    guard isEnabled, zoom == nil,
+                        let folder = hitArc(at: point, geometry: geometry, side: side)?.folder
+                    else { return nil }
+                    return path(folder).map { ($0, true) }
+                }
                 .contextMenu {
                     if isEnabled, zoom == nil, let folder = hoveredArc?.folder { menu(folder) }
                 }
