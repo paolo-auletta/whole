@@ -29,6 +29,11 @@ enum CaptureScript {
         character.isLetter && !character.isUppercase && !character.isLowercase
     }
 
+    static func isMostlyCaseless(_ text: String) -> Bool {
+        let letters = text.filter(\.isLetter)
+        return letters.filter(isCaseless).count * 2 > letters.count
+    }
+
     /// Commands start with a small Latin letter. Text that starts any other way isn't one.
     static func startsLowercase(_ text: String) -> Bool {
         guard let first = text.first(where: \.isLetter) else { return true }

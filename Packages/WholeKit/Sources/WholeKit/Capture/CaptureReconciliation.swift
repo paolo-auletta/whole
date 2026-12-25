@@ -284,10 +284,10 @@ enum CaptureReconciliation {
     static func validMarker(_ marker: String, text: String, line: String, transcript: String? = nil) -> Bool {
         let marker = marker.trimmingCharacters(in: .whitespacesAndNewlines)
         let line = line.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !marker.isEmpty, line.hasPrefix(marker), line.dropFirst(marker.count).first?.isWhitespace == true
+        guard !marker.isEmpty, line.hasPrefix(marker), CaptureMarker.separates(line.dropFirst(marker.count))
         else { return false }
         let joined = transcript ?? line
-        guard joined.hasPrefix(marker), joined.dropFirst(marker.count).first?.isWhitespace == true else { return false }
+        guard joined.hasPrefix(marker), CaptureMarker.separates(joined.dropFirst(marker.count)) else { return false }
         let recognized = joined.dropFirst(marker.count).split(whereSeparator: \.isWhitespace)
         let content = text.split(whereSeparator: \.isWhitespace)
         if transcript != nil { return !content.isEmpty && recognized.elementsEqual(content) }

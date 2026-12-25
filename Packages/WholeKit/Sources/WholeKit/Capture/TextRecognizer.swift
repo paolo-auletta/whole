@@ -9,9 +9,14 @@ import Vision
 ///
 /// Preferred languages rather than detection: a selection that cuts through a line leaves the bottoms of its glyphs
 /// at the edge, and detection read those as another script (`A1١٦ ٥٦T` on an English page, measured); with the
-/// user's languages they're dropped, and whole lines read the same. Only a selection that reads as empty is tried
-/// again with detection, since that's what a page in a script outside the user's languages looks like.
+/// user's languages they're dropped, and whole lines read the same. Only a selection that reads as empty, or as a few
+/// characters Vision itself doubts, is tried again with detection, since that's what a page in a script outside the
+/// user's languages looks like.
 public enum TextRecognizer {
+    /// Below this in every line, the page may be in another script: Japanese and Chinese read as English stay under
+    /// it, and besides them only a code or a path on its own does.
+    static let unknownScriptConfidence: Float = 0.3
+
     /// The margin a second attempt adds, in pixels: Vision can find nothing in one line cropped close to its letters.
     static let retryMargin = 60
 
@@ -26,11 +31,15 @@ public enum TextRecognizer {
         let languages = recognitionLanguages(
             preferred: preferredLanguages,
             supported: RecognizeTextRequest().supportedRecognitionLanguages.map(\.maximalIdentifier))
-        let pieces = try await pieces(in: image, languages: languages)
-        return pieces.isEmpty ? try await self.pieces(in: addingMargin(image), languages: []) : pieces
+        let (pieces, confidence) = try await pieces(in: image, languages: languages)
+        guard pieces.isEmpty || (!languages.isEmpty && confidence < unknownScriptConfidence) else { return pieces }
+        let detected = try await self.pieces(in: addingMargin(image), languages: []).pieces
+        return pieces.isEmpty || CaptureScript.isMostlyCaseless(detected.map(\.text).joined()) ? detected : pieces
     }
 
-    private static func pieces(in image: CGImage, languages: [String]) async throws -> [RecognizedPiece] {
+    private static func pieces(
+        in image: CGImage, languages: [String]
+    ) async throws -> (pieces: [RecognizedPiece], confidence: Float) {
         var request = RecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
@@ -42,7 +51,10 @@ public enum TextRecognizer {
         }
         request.minimumTextHeightFraction = minimumTextHeightFraction(imageHeight: CGFloat(image.height))
         let observations = try await request.perform(on: image)
-        return observations.compactMap(piece)
+        return (
+            observations.compactMap(piece),
+            observations.compactMap { $0.topCandidates(1).first?.confidence }.max() ?? 0
+        )
     }
 
     /// `image` with `retryMargin` around it in its corner's color.

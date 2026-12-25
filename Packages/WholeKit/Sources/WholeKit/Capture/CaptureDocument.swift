@@ -58,7 +58,7 @@ struct CaptureDocumentInput: Sendable {
     /// lines, which start with the marker; `itemString` (used otherwise) already leaves it out.
     static func strippingMarker(_ marker: String, from text: String) -> String {
         let marker = marker.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !marker.isEmpty, text.hasPrefix(marker), text.dropFirst(marker.count).first?.isWhitespace == true
+        guard !marker.isEmpty, text.hasPrefix(marker), CaptureMarker.separates(text.dropFirst(marker.count))
         else { return text }
         return text.dropFirst(marker.count).trimmingCharacters(in: .whitespaces)
     }
@@ -161,7 +161,9 @@ public struct CaptureDocument: Sendable, Equatable {
             .init(
                 box: paragraph.box,
                 block: Self.block(paragraph),
-                lineCount: paragraph.lines.count, headingSize: Self.headingSize(paragraph, body: body),
+                lineCount: paragraph.lines.count,
+                headingSize: Self.headingSize(paragraph, body: body)
+                    .map { CaptureTypography.headingScale(paragraph.lines) ?? $0 },
                 paragraphIndex: index)
         }
         for list in input.lists {
@@ -182,17 +184,33 @@ public struct CaptureDocument: Sendable, Equatable {
             if !rows.isEmpty { positioned.append(.init(box: table.box, block: .table(rows), lineCount: rows.count)) }
         }
         positioned = CaptureLayout.recoveringTables(positioned)
+        // One the size of the page's smallest heading is one too, even if its own letters say a little less.
+        if let smallest = positioned.compactMap(\.headingSize).min() {
+            for index in positioned.indices where positioned[index].headingSize == nil {
+                guard let paragraph = positioned[index].paragraphIndex.map({ paragraphs[$0] }),
+                    case .paragraph = positioned[index].block,
+                    Self.headingSize(paragraph, body: body, advance: CaptureThresholds.headingPeerAdvance) != nil,
+                    let size = CaptureTypography.headingScale(paragraph.lines),
+                    smallest / size <= CaptureThresholds.headingLevelGap
+                else { continue }
+                positioned[index].headingSize = size
+            }
+        }
         // Rank headings after recovery so that narrow cells cannot shift the heading levels.
-        var sizes: [CGFloat] = []
+        // Each level starts at a gap between sizes: one level's own sizes run into each other.
+        var levels: [CGFloat: Int] = [:]
+        var previous: CGFloat?
+        var rank = 0
         for size in positioned.compactMap(\.headingSize).sorted(by: >) {
-            if sizes.last.map({ $0 / size > CaptureThresholds.headingLevelRatio }) ?? true { sizes.append(size) }
+            if let previous, previous / size > CaptureThresholds.headingLevelGap { rank += 1 }
+            levels[size] = rank
+            previous = size
         }
         for index in positioned.indices {
             guard let size = positioned[index].headingSize, case .paragraph(let text) = positioned[index].block
             else { continue }
-            let rank = sizes.firstIndex { $0 / size <= CaptureThresholds.headingLevelRatio } ?? 2
             positioned[index].block = .heading(
-                level: min(3, rank + 1), text: Self.join(text.components(separatedBy: .newlines)))
+                level: min(3, levels[size, default: 2] + 1), text: Self.join(text.components(separatedBy: .newlines)))
         }
         blocks = CaptureLayout.blocks(positioned, inferTables: false)
     }
@@ -214,11 +232,20 @@ public struct CaptureDocument: Sendable, Equatable {
             && overlap.width * overlap.height >= line.width * line.height * CaptureThresholds.coveredArea
     }
 
-    static func headingSize(_ paragraph: CaptureDocumentInput.Paragraph, body: CaptureTypography) -> CGFloat? {
+    /// `advance` is how much wider than the page's text its letters have to be.
+    static func headingSize(
+        _ paragraph: CaptureDocumentInput.Paragraph, body: CaptureTypography,
+        advance: CGFloat = CaptureThresholds.headingAdvance
+    ) -> CGFloat? {
         if paragraph.isCode { return nil }
         let count = paragraph.lines.reduce(0) { $0 + $1.text.count }
         let size = body.ratios(paragraph.lines)
-        guard size.advance >= CaptureThresholds.headingAdvance, size.combined >= CaptureThresholds.headingSize,
+        // A word with no tall letters has a low box: that alone doesn't rule out a heading. One or two characters are
+        // too few to go by their width, and a long line's is exact.
+        guard size.advance >= advance,
+            max(size.combined, min(size.advance, size.combined * 1.05))
+                >= CaptureThresholds.headingSize * advance / CaptureThresholds.headingAdvance,
+            count > 2 || size.height >= 1, count <= 40 || size.advance >= 1.2,
             (paragraph.lines.count <= CaptureThresholds.headingLines || paragraph.isTitle),
             count <= CaptureThresholds.headingCharacters
         else {

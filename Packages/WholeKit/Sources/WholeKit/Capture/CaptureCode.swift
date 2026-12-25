@@ -94,6 +94,7 @@ enum CaptureCode {
         let long = lines.filter {
             CaptureScript.columns($0.text) >= CaptureThresholds.monospaceColumns
                 && !CaptureScript.isMostlyWide($0.text)  // Those characters are evenly spaced in every font.
+                && CaptureMarker($0.text)?.isBullet != true  // Short items can come out even by chance.
         }
         guard long.count >= CaptureThresholds.monospaceLines else { return nil }
         var tried: [CGFloat] = []

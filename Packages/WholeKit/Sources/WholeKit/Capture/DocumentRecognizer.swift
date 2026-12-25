@@ -16,14 +16,20 @@ public enum DocumentRecognizer {
         let languages = TextRecognizer.recognitionLanguages(
             preferred: preferredLanguages,
             supported: RecognizeDocumentsRequest().supportedRecognitionLanguages.map(\.maximalIdentifier))
-        let input = try await input(in: image, languages: languages)
-        guard input.paragraphs.allSatisfy(\.lines.isEmpty), input.lists.isEmpty, input.tables.isEmpty else {
+        let read = try await input(in: image, languages: languages)
+        let input = read.document
+        let isEmpty = input.paragraphs.allSatisfy(\.lines.isEmpty) && input.lists.isEmpty && input.tables.isEmpty
+        guard isEmpty || (!languages.isEmpty && read.confidence < TextRecognizer.unknownScriptConfidence) else {
             return input
         }
-        return try await self.input(in: TextRecognizer.addingMargin(image), languages: [])
+        let detected = try await self.input(in: TextRecognizer.addingMargin(image), languages: []).document
+        let text = detected.paragraphs.flatMap(\.lines).map(\.text).joined()
+        return isEmpty || CaptureScript.isMostlyCaseless(text) ? detected : input
     }
 
-    private static func input(in source: CGImage, languages: [String]) async throws -> CaptureDocumentInput {
+    private static func input(
+        in source: CGImage, languages: [String]
+    ) async throws -> (document: CaptureDocumentInput, confidence: Float) {
         let image = normalizedBackground(source)
         var request = RecognizeDocumentsRequest()
         request.textRecognitionOptions.useLanguageCorrection = true
@@ -33,6 +39,8 @@ public enum DocumentRecognizer {
             imageHeight: CGFloat(image.height))
         request.barcodeDetectionOptions.enabled = false
         let observations = try await request.perform(on: image)
+        let confidence =
+            observations.flatMap(\.document.text.lines).compactMap { $0.topCandidates(1).first?.confidence }.max() ?? 0
         var input = CaptureDocumentInput()
         for observation in observations { append(observation.document, to: &input) }
         // Keep the unexpanded grid separate from the union of recognized line boxes.
@@ -68,7 +76,17 @@ public enum DocumentRecognizer {
             }
             if input.paragraphs == before { break }
         }
-        return input
+        input = CaptureColumns.prepare(
+            input, code: CaptureCode.blocks(in: input.paragraphs.flatMap(\.lines)).map(\.box))
+        if let repair = CaptureCellRepair(input, in: image) {
+            let request = retryTextRequest(
+                imageHeight: CGFloat(repair.image.height),
+                languages: request.textRecognitionOptions.recognitionLanguages)
+            if let read = try? await request.perform(on: repair.image) {
+                repair.apply(read.compactMap(TextRecognizer.piece), to: &input)
+            }
+        }
+        return (CaptureMarker.restoringFirstNumber(CaptureCellRepair.restoringDigits(input)), confidence)
     }
 
     static func retryTextRequest(

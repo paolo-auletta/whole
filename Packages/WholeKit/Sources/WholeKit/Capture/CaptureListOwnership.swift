@@ -40,38 +40,24 @@ enum CaptureListOwnership {
     /// and indented tables. Vision can also return some parents as list items, so match those before assigning.
     static func prepare(_ source: CaptureDocumentInput) -> CaptureDocumentInput {
         var items = source.lists.flatMap(\.items)
+        let native = items.count
         var parents = source.paragraphs.enumerated().compactMap { index, paragraph -> Parent? in
             guard !paragraph.isTitle, !paragraph.isCode, let line = firstLine(paragraph),
                 !source.tables.contains(where: { CaptureDocument.covers(paragraph.box, by: $0.box) })
             else { return nil }
             let transcript = paragraphText(paragraph)
-            if let range = line.text.range(of: #"^\d{1,9}[.)]\s+"#, options: .regularExpression) {
-                let marker = String(line.text[range]).trimmingCharacters(in: .whitespaces)
-                guard let number = Int(marker.dropLast()), transcript.hasPrefix(marker) else { return nil }
-                let content = transcript.dropFirst(marker.count)
-                guard content.first?.isWhitespace == true else { return nil }
-                return Parent(
-                    paragraph: index, number: number,
-                    item: .init(
-                        text: content.trimmingCharacters(in: .whitespacesAndNewlines), marker: marker,
-                        kind: .ordered, box: paragraph.box, line: line))
-            }
-            if let range = line.text.range(of: #"^(?:[•◦▪‣⁃]|[-+*–−])\s+"#, options: .regularExpression) {
-                let marker = String(line.text[range]).trimmingCharacters(in: .whitespaces)
-                guard transcript.hasPrefix(marker) else { return nil }
-                let content = transcript.dropFirst(marker.count)
-                guard content.first?.isWhitespace == true else { return nil }
-                let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !trimmed.isEmpty else { return nil }
-                let unicodeBullet = marker.range(of: #"^[•◦▪‣⁃]$"#, options: .regularExpression) != nil
-                let recognized = items.contains { overlapsFirstLine(line, item: $0) }
-                guard unicodeBullet || recognized || !CaptureTypography.looksLikeCommand(trimmed) else { return nil }
-                return Parent(
-                    paragraph: index, number: nil,
-                    item: .init(
-                        text: trimmed, marker: marker, kind: .unordered, box: paragraph.box, line: line))
-            }
-            return nil
+            guard let marker = CaptureMarker(line.text), let whole = CaptureMarker(transcript),
+                whole.text == marker.text,
+                !whole.content.isEmpty
+            else { return nil }
+            let item = CaptureDocumentInput.Item(
+                text: whole.content, marker: marker.text, kind: marker.number == nil ? .unordered : .ordered,
+                box: paragraph.box, line: line)
+            guard
+                marker.number != nil || marker.isBullet || items.contains(where: { overlapsFirstLine(line, item: $0) })
+                    || !CaptureTypography.looksLikeCommand(whole.content)
+            else { return nil }
+            return Parent(paragraph: index, number: marker.number, item: item)
         }
         guard !parents.isEmpty else { return source }
         // Validate sequences among peers before looking for descendants. Native OCR can recognize only the
@@ -155,6 +141,7 @@ enum CaptureListOwnership {
         var consumedItems: Set<Int> = []
         var consumedTables: Set<Int> = []
         var recovered: [CaptureDocumentInput.List] = []
+        var loose: [CaptureDocumentInput.List] = []
         var index = 0
         while index < parents.count {
             if consumedParents.contains(parents[index].paragraph) { index += 1; continue }
@@ -252,6 +239,17 @@ enum CaptureListOwnership {
                 consumedItems.formUnion(children)
                 consumedTables.formUnion(continuationTables)
                 recovered.append(.init(items: assembled, box: listBounds(assembled)))
+            } else if group.count > 1 || parents[index].number == nil {
+                // Vision only makes a list of several items, and can leave one out.
+                let missing = group.filter { parent in
+                    guard let line = parent.item.line else { return false }
+                    return !items[..<native].contains { overlapsFirstLine(line, item: $0) }
+                        && isAlone(parent, in: source, sections: sections)
+                }
+                if !missing.isEmpty {
+                    consumedParents.formUnion(missing.map(\.paragraph))
+                    loose.append(.init(items: missing.map(\.item), box: listBounds(missing.map(\.item))))
+                }
             }
             index = end
         }
@@ -266,7 +264,33 @@ enum CaptureListOwnership {
                 let kept = list.items.indices.filter { !consumedItems.contains(offset + $0) }.map { list.items[$0] }
                 return kept.isEmpty ? nil : .init(items: kept, box: listBounds(kept))
             } + recovered
+        for list in loose {
+            if let index = input.lists.firstIndex(where: { isContinued($0, by: list) }) {
+                input.lists[index].items += list.items
+                input.lists[index].box = input.lists[index].box.union(list.box)
+            } else {
+                input.lists.append(list)
+            }
+        }
         return input
+    }
+
+    /// One item and nothing else in its paragraph, not a numbered heading.
+    private static func isAlone(_ parent: Parent, in source: CaptureDocumentInput, sections: Set<Int>) -> Bool {
+        !sections.contains(parent.paragraph)
+            && source.paragraphs[parent.paragraph].lines.filter { CaptureMarker($0.text) != nil }.count == 1
+    }
+
+    /// Whether `other` sits right above or below an item of `list`, at the same indent and with the same markers.
+    private static func isContinued(_ list: CaptureDocumentInput.List, by other: CaptureDocumentInput.List) -> Bool {
+        list.items.contains { item in
+            other.items.contains {
+                let gap = max(item.box.minY - $0.box.maxY, $0.box.minY - item.box.maxY)
+                return item.kind == $0.kind
+                    && abs(item.box.minX - $0.box.minX) <= CaptureThresholds.parentIndentTolerance
+                    && gap <= max(item.line?.box.height ?? 0, $0.line?.box.height ?? 0) * 1.5
+            }
+        }
     }
 
     private static func listBounds(_ items: [CaptureDocumentInput.Item]) -> CGRect {

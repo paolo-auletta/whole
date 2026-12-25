@@ -176,13 +176,18 @@ enum CaptureLayout {
                 rows.contains { $0.elements.count == count && $0.elements[column].lineCount > 1 }
             }).count <= 1
         else { return nil }
+        // Bold makes a header row look a little larger than its cells. Headings further down are a page's columns.
+        let hasBoldHeader =
+            rows[0].elements.allSatisfy { ($0.headingSize ?? 1) < CaptureThresholds.boldHeaderSize }
+            && rows.dropFirst().allSatisfy { $0.elements.allSatisfy { $0.headingSize == nil } }
         let lineHeights = rows.flatMap(\.elements).map { $0.box.height / CGFloat($0.lineCount) }
         guard
-            !rows.flatMap(\.elements).contains(where: {
-                $0.headingSize != nil
-                    && $0.box.height / CGFloat($0.lineCount) > median(lineHeights)
-                        * CaptureThresholds.distinctTextHeightRatio
-            })
+            hasBoldHeader
+                || !rows.flatMap(\.elements).contains(where: {
+                    $0.headingSize != nil
+                        && $0.box.height / CGFloat($0.lineCount) > median(lineHeights)
+                            * CaptureThresholds.distinctTextHeightRatio
+                })
         else { return nil }
         let wrapped = rows.flatMap(\.elements).contains { $0.lineCount > 1 }
         if !wrapped, let shortest = pitches.min(), let longest = pitches.max(),

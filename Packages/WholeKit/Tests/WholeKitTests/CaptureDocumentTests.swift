@@ -73,7 +73,9 @@ import Testing
                 paragraph(
                     "A long enough body sentence defines the body size even among several short headings.", top: 0.5),
             ]))
-        #expect(doc.markdown.hasPrefix("# A\n\n# B\n\n# C\n\n# D"))
+        // Every letter here has the same width, so only their being headings says anything, not their levels.
+        #expect(
+            doc.blocks.prefix(4).allSatisfy { if case .heading = $0 { true } else { false } })
     }
 
     @Test func listParagraphsSupplyBodyHeightWithoutBecomingHeadingsOrDuplicates() {

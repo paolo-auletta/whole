@@ -3,13 +3,13 @@ import Foundation
 
 /// A piece of text OCR found (a Vision observation's best candidate) and where it sits in the image, in Vision's
 /// normalized coordinates: 0 to 1 on both axes, origin at the bottom left.
-public struct RecognizedPiece: Sendable, Equatable {
+public struct RecognizedPiece: Sendable, Hashable {
     public var text: String
     public var box: CGRect
     /// Where each word starts, when the recognizer says so. Only monospaced text needs it (`CaptureCode`).
     var words: [Word] = []
 
-    struct Word: Sendable, Equatable {
+    struct Word: Sendable, Hashable {
         var text: String
         var minX: CGFloat
     }
@@ -132,7 +132,8 @@ public enum CapturedText {
     }
 
     static func startsListItem(_ text: String) -> Bool {
-        text.range(of: #"^\s*(?:[•◦▪‣⁃+*−–-]|(?:\d+|[A-Za-z])[.)])\s+"#, options: .regularExpression) != nil
+        CaptureMarker(text) != nil
+            || text.range(of: #"^\s*(?:[•◦▪‣⁃+*−–-]|(?:\d+|[A-Za-z])[.)])\s+"#, options: .regularExpression) != nil
     }
 
     private static func joiningItemLines(_ lines: [String]) -> String {

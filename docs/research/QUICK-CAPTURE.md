@@ -18,15 +18,30 @@ the source font. It is then divided by its character-weighted body median. `S = 
 Body medians include list/table paragraphs but count repeated title lines once. Structural regions exclude
 list items and cells from heading candidates, including cells outside Vision's overall table outline.
 
-An inferred heading must be at most two lines and 120 characters, with G ≥ 1.20 and S ≥ 1.16. Candidates
-within a 1.12 size ratio share a level. The converter ranks up to three levels after recovering tables, so
-narrow cells such as README's Tool and No do not shift the heading levels. A lone heading candidate marks a
+The gap after a bullet makes a short item look a fifth wider than its letters. Items under 30 characters are left out
+of the medians when the page has a longer line.
+
+An inferred heading must be at most two lines and 120 characters, with G ≥ 1.18 and S ≥ 1.16. Over 40 characters it
+needs G ≥ 1.20, and one or two characters also need H ≥ 1. The converter ranks up to three levels after recovering
+tables (§ Heading levels), so narrow cells such as README's Tool and No do not shift the heading levels. A lone heading candidate marks a
 section boundary during recovery; a heading with height evidence also rejects a multi-cell grid. Narrow README
 labels such as Tool and No lack that height evidence and remain eligible cells.
 
 Installation measures H = 0.991 in original and 0.998 in Georgia. Body lines on the same pages can reach H = 1.130
 and 1.107. Vision's glyph boxes follow the visible ascenders and descenders, so proportional headings have no
 minimum H.
+
+### Heading levels
+
+Headings are usually bold, and bold widens an `l` more than an `m`. Against regular Helvetica, `Install` came out 18%
+larger than `Features` at the same size. Headings are compared with each other by the width of the ink of the same text
+in a bold sans-serif and a bold serif, averaged. Ink rather than advance, because kana have wide side bearings.
+
+Over 51 groups of headings of one level, sizes then differ by at most 1.09 (1.18 before), leaving out four pages
+with several columns. Sizes of neighboring levels differ by at least 1.11 (1.07 before). A new level starts at a gap of 1.10 between
+consecutive sizes. Two real sizes closer than that become one level: a 24-pixel title over 20-pixel sections can.
+
+A line the size of the page's smallest heading, within the same 1.10, is a heading from G ≥ 1.11.
 
 ### Command lines and proportional headings
 
@@ -100,6 +115,49 @@ sentence endings in a column rejects the grid unless another column consistently
 A single toolbar row and two rows of two labels stay prose. Three clearly aligned settings key/value rows can
 become a table with the first row as the header.
 
+### Cells
+
+Vision can join neighboring cells into one line, leave a lone digit out, or misread it. Three steps follow recognition,
+all from geometry:
+
+- `CaptureColumns` splits joined lines. Vision often spreads a joined line's words evenly, which hides the gap, but the
+  line's two ends are right. Letter widths measured in from both ends leave the gap in the middle. Inside a table the cut
+  has to land where the next columns start and fill cells that were empty. Word positions count on their own when they
+  match two or more columns, or one whose other cells hold the same kind of number. Without a table, three rows in a run
+  have to agree on where the second cell starts, or end in numbers along one right edge.
+- `CaptureCellRepair` reads again the cells that show ink but have no text, or that mix digits with accented letters
+  (`1:32:0ąśł`). It lays them out between two copies of a word from the same table and reads them all in one more
+  request. A reading counts only when both copies come back alike. A table with nothing missing costs no request.
+- A cell holding only `O`, `l`, `З` and the like, after any currency, is a number when half of its column is.
+
+A bold header row looks up to 1.35 times its cells' size and is still part of the table, as long as no later row has a
+heading.
+
+### Lists
+
+`CaptureMarker` is the one definition of a bullet or number. Chinese and Japanese write no space after it, and Vision
+can miss Korean's. Vision makes a list only of several items and can leave one out: a bullet alone is a list, and a
+missed item joins the list right above or below it at the same indent. `I.` right above `2.` is `1.`, which Gill Sans
+draws alike.
+
+### Structure measured
+
+On 2026-12-25, over drawn pages with known headings, lists and tables. "Unseen" pages use fonts, sizes, colors and texts
+that hadn't guided any change when they were first read; the numbers are from that first reading, by the app before
+this work and after it.
+
+| Found correctly | Unseen, before | Unseen, after | All pages drawn for this, after |
+|---|---|---|---|
+| Heading and level | 95% | 97% | 98% |
+| List item, kind and depth | 88% | 92% | 97% |
+| Table row, every cell | 77% | 92% | 98% |
+
+The repository's own pages in `Spikes/QuickCapture` read as before, apart from one recovered digit and one sidebar title
+that became a heading.
+
+Known limits: an item Vision doesn't read at all leaves its children one level too high; a quote right after a list, with
+no bar to see, reads as part of its last item; a single wrong letter in an item isn't corrected.
+
 ## Monospaced text
 
 Code, commands and terminal output are found by geometry alone (`CaptureCode`), with no keywords, so any programming
@@ -141,10 +199,12 @@ language:
   line heights for a line alone), and a lone finished sentence never merges.
 - A tilted line has a taller box, so text is the same size when its letters are as wide (5%).
 
-A selection that reads as empty is tried once more with a 60-pixel margin and language detection. Pages in Chinese,
-Japanese or Korean read as empty on an English-only Mac, and so did some single lines cropped close to their letters.
-Detection stays off otherwise, because it invents other scripts from letters cut by the selection's edge. A page that
-reads as a few wrong characters instead of nothing isn't caught.
+A selection that reads as empty, or with a confidence below 0.3 in every line, is tried once more with a 60-pixel
+margin and language detection. Pages in Chinese, Japanese or Korean read as empty or as a few wrong characters (at most
+0.23) on an English-only Mac, and so did some single lines cropped close to their letters. A doubtful reading is replaced
+only when the new one is mostly in a script without capitals, so a code or a path on its own, which can also stay below
+0.3, keeps its first reading. Detection stays off otherwise, because it invents other scripts from letters cut by the
+selection's edge.
 
 ### Measured
 
@@ -153,15 +213,14 @@ snippets, light and dark), on the document path:
 
 | Pages | Characters wrong, before → after | Lines or paragraphs exact |
 |---|---|---|
-| Code | 5.41% → 1.24% | 134 → 172 of 205 |
+| Code | 5.41% → 1.24% | 134 → 173 of 205 |
 | Prose, English and Italian | 4.14% → 0.02% | 24 → 25 of 27 |
 | Ten languages, Mac set to each | 4.42% → 0.19% | 17 → 30 of 32 |
-| The same pages, English-only Mac | 17.88% → 3.12% | 14 → 26 of 32 |
+| The same pages, English-only Mac | 17.88% → 0.29% | 14 → 27 of 32 |
 | Short code snippets | 4.15% → 2.24% | 54 → 57 of 72 |
 
 In code, 124 of 146 indented lines keep their exact indentation; none did before. These pages also guided the
-work, so expect a little less elsewhere. The repository's own pages served as the check: the ordinary ones in
-`Spikes/QuickCapture` read as before; only their monospaced blocks changed.
+work, so expect a little less elsewhere.
 
 ## Text and clipboard
 

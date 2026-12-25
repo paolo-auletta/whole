@@ -158,7 +158,7 @@ extension CaptureDocument {
 extension CaptureDocument.CaptureList {
     var startNumber: Int {
         guard ordered, let marker = items.first?.marker,
-            let range = marker.range(of: #"^\s*\(?(\d{1,9})[.)]"#, options: .regularExpression)
+            let range = marker.range(of: #"^\s*\(?(\d{1,9})[.)．）、]"#, options: .regularExpression)
         else { return 1 }
         let digits = marker[range].filter(\.isNumber)
         return Int(digits) ?? 1

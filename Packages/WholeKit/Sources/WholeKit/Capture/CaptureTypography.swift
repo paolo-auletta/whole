@@ -22,11 +22,18 @@ struct CaptureTypography {
 
     // CTFont is immutable; CoreText supports concurrent access to this shared reference.
     nonisolated(unsafe) private static let referenceFont = CTFontCreateWithName("Helvetica" as CFString, 16, nil)
+    /// A bold sans-serif and a bold serif: their average fits headings in either within 9%.
+    nonisolated(unsafe) private static let headingFonts = [
+        CTFontCreateUIFontForLanguage(.emphasizedSystem, 16, nil) ?? referenceFont,
+        CTFontCreateWithName("Georgia-Bold" as CFString, 14.4, nil),
+    ]
     private let bodyHeight: CGFloat
     private let bodyAdvance: CGFloat
 
     init(lines: [RecognizedPiece]) {
-        let values = lines.compactMap(Self.measure)
+        // The gap after a bullet widens a short item, so items only count when there's no sentence to go by.
+        let text = lines.filter { $0.text.count >= 30 || CaptureMarker($0.text) == nil }
+        let values = (text.contains { $0.text.count >= 30 } ? text : lines).compactMap(Self.measure)
         bodyHeight = Self.median(values, key: \.height)
         bodyAdvance = Self.median(values, key: \.advance)
     }
@@ -53,13 +60,33 @@ struct CaptureTypography {
         return hasShellSyntax(text)
     }
 
-    static func referenceWidth(_ text: String) -> CGFloat {
+    /// A heading's size, to compare with other headings. They're usually bold, and bold widens an `l` more than an `m`:
+    /// against a regular font, `Install` came out 18% larger than `Features` at the same size.
+    static func headingScale(_ lines: [RecognizedPiece]) -> CGFloat? {
+        let scales = lines.compactMap { line -> CGFloat? in
+            let width = headingFonts.reduce(0) { $0 + inkWidth(line.text, font: $1) } / 2
+            return width > 0 ? line.box.width / width : nil
+        }.sorted()
+        return scales.isEmpty ? nil : scales[(scales.count - 1) / 2]
+    }
+
+    static func referenceWidth(_ text: String) -> CGFloat { referenceWidth(text, font: referenceFont) }
+
+    private static func referenceWidth(_ text: String, font: CTFont) -> CGFloat {
+        CGFloat(CTLineGetTypographicBounds(line(text, font: font), nil, nil, nil))
+    }
+
+    /// The width a box around the letters has: without the space beside the outer ones, a third of a kana's width.
+    private static func inkWidth(_ text: String, font: CTFont) -> CGFloat {
+        let width = CTLineGetBoundsWithOptions(line(text, font: font), .useGlyphPathBounds).width
+        return width > 0 ? width + 1 : 0
+    }
+
+    private static func line(_ text: String, font: CTFont) -> CTLine {
         let normalized = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        let line = CTLineCreateWithAttributedString(
+        return CTLineCreateWithAttributedString(
             NSAttributedString(
-                string: normalized, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): referenceFont])
-        )
-        return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+                string: normalized, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font]))
     }
 
     static func advance(of line: RecognizedPiece) -> CGFloat? {

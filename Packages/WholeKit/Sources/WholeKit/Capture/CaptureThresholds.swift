@@ -21,11 +21,17 @@ enum CaptureThresholds {
     /// QUICK-CAPTURE.md § Size estimate: composition-corrected advance dominates S.
     static let headingAdvanceWeight: CGFloat = 0.9
     /// QUICK-CAPTURE.md § Size estimate: minimum proportional advance G.
-    static let headingAdvance: CGFloat = 1.2
+    static let headingAdvance: CGFloat = 1.18
+    /// QUICK-CAPTURE.md § Heading levels: enough for a line the size of another heading.
+    static let headingPeerAdvance: CGFloat = 1.11
     /// QUICK-CAPTURE.md § Size estimate: minimum combined size S.
     static let headingSize: CGFloat = 1.16
     /// QUICK-CAPTURE.md § Size estimate: same-level size tolerance.
     static let headingLevelRatio: CGFloat = 1.12
+    /// QUICK-CAPTURE.md § Heading levels: sizes of one level stay closer than this, and levels are further apart.
+    static let headingLevelGap: CGFloat = 1.1
+    /// QUICK-CAPTURE.md § Cells: a bold header row at its cells' size.
+    static let boldHeaderSize: CGFloat = 1.35
     /// QUICK-CAPTURE.md § Size estimate: ordinary heading line limit.
     static let headingLines: Int = 2
     /// QUICK-CAPTURE.md § Size estimate: short heading limit.
