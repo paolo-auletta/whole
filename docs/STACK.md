@@ -176,10 +176,14 @@ checks for cancellation, expiry and Debug `--fixture` isolation have no recorded
 
 `install.sh` at the repository root installs or updates Whole from the latest GitHub release. `scripts/release.sh` builds it.
 
-- **Update notices.** Opening the panel checks GitHub’s latest release if due (24 hours after success, one hour
-  after failure). A manual check bypasses that delay. An ephemeral GET sends no installed version or device identifier.
-  Accept only stable numeric tags with both downloads, with a 10-second and 256 KiB limit and no redirects.
-  The result can only display a version and link to the fixed website download page. Publishing stays manual.
+- **Updates.** Opening the window or panel checks the latest GitHub release when due (24 hours after success, one
+  hour after failure). A manual check bypasses the delay. The ephemeral request for Whole.json sends no installed
+  version or device identifier. It accepts only GitHub release hosts, with a 10-second and 256 KiB limit per request.
+  The first release lacks this asset, so a 404 falls back to GitHub's latest release API. The manifest contains
+  plain text, numeric version and GitHub logins. It supplies no installation commands or download URLs.
+  After confirmation, the app downloads Whole.zip for that exact tag, checks the public signature and version on
+  both bundles, exchanges them atomically, and quits normally before reopening through LaunchServices. Only public
+  copies in Applications are eligible. No admin helper, CLI relinking or new skill links. Keep Awake stops on quit.
 - **Signing.** There's no Developer ID, so releases aren't notarized. Every one is signed with the same self-signed
   certificate, whose fingerprint is in `install.sh`: another signature is refused, before the download is copied and
   again before the swap. The app's designated requirement is its identifier and that certificate, so macOS can keep the
@@ -189,7 +193,7 @@ checks for cancellation, expiry and Debug `--fixture` isolation have no recorded
   so macOS stops that copy the first time: the user clicks Done, then **Open Anyway** in Privacy & Security.
 - **Disk image.** The website offers `Whole.dmg`, the same signed app beside a link to Applications, from
   `releases/latest/download/Whole.dmg`, so every release needs one. Its page shows the Open Anyway step, its size and
-  version: update them there for a release. The zip is only for the script.
+  version: update them there for a release. The script and in-app updater use the zip.
 - **Lid helper.** The download has no Apple team, so the app and its root helper recognize each other by this exact
   certificate instead (`LidHelperTrust`): each accepts only the other's identifier signed with it. The user allows the
   helper once in Login Items, as with a build from source. Without a team, macOS ties that approval to the helper's
@@ -202,6 +206,8 @@ checks for cancellation, expiry and Debug `--fixture` isolation have no recorded
   has to be moved away first), puts the previous copy back if the swap fails and leaves other files' names alone.
 - **Checks.** The Install workflow runs the command on a clean Mac after each release: install, CLI, the
   onboarding on a new install and not after an update, update over a running copy, and refusal of a changed and a re-signed app.
+
+Before publishing, write one to four short lines in `docs/releases/<version>.txt` (110 characters each). The publish script gets GitHub commit authors since the previous tag and adds the summary as Whole.json. Building the DMG uses Finder to style its private installation window.
 
 To release: set the version in `Config/Base.xcconfig` and `Whole.swift`, merge, then on `main` run
 `scripts/release.sh build` and `scripts/release.sh publish --generate-notes`.

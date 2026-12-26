@@ -23,7 +23,7 @@ struct WholeTheme: Equatable, Sendable {
             }
         let capsule =
             corners.isCapsuleControls && [.control, .compactControl, .segmentInner, .keycap, .bar].contains(role)
-        return WholeShape(radius: radius, capsule: capsule)
+        return WholeShape(radius: radius, capsule: capsule, circular: cornerStyle == .geometric)
     }
 }
 
@@ -34,14 +34,25 @@ enum WholeCornerRole {
 nonisolated struct WholeShape: InsettableShape, Equatable {
     let radius: CGFloat
     let capsule: Bool
+    let circular: Bool
     private var insetAmount: CGFloat = 0
-    init(radius: CGFloat, capsule: Bool) { self.radius = radius; self.capsule = capsule }
+    init(radius: CGFloat, capsule: Bool, circular: Bool = false) {
+        self.radius = radius
+        self.capsule = capsule
+        self.circular = circular
+    }
     func path(in rect: CGRect) -> Path {
         if capsule {
             // Inset the bounds before resolving the end caps. Stroking a maximal continuous
             // radius otherwise leaves short vertical lines at the two ends of nested pills.
             let bounds = rect.insetBy(dx: insetAmount, dy: insetAmount)
             return Path(roundedRect: bounds, cornerRadius: min(bounds.width, bounds.height) / 2, style: .circular)
+        }
+        // Concentric circular arcs have a constant gap. Independently scaled continuous curves do not.
+        if circular {
+            return Path(
+                roundedRect: rect.insetBy(dx: insetAmount, dy: insetAmount),
+                cornerRadius: max(0, radius - insetAmount), style: .circular)
         }
         let resolved = min(radius, min(rect.width, rect.height) / 2)
         return RoundedRectangle(cornerRadius: resolved, style: .continuous).inset(by: insetAmount).path(in: rect)

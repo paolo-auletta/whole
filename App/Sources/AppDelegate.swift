@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: StatusItemController?
     /// The quit under way is System Settings', for a permission: open again after it.
     private var reopensAfterQuit = false
+    private var updateDestination: URL?
     /// The onboarding's Reopen Whole was clicked.
     private var reopening = false
     private var cpu = CPULoadSensor()
@@ -196,7 +197,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.onOpenWindow = { [weak self] section in self?.mainWindow.show(section) }
         NSApp.mainMenu = MainMenu.make()
         let dockIcon = DockIconController()
-        mainWindow.onShow = { dockIcon.update() }
+        mainWindow.onShow = {
+            dockIcon.update()
+            UpdateNotice.shared.checkIfDue()
+        }
+        UpdateNotice.shared.showWindow = { [weak self] in
+            self?.statusItem?.closePanel()
+            self?.mainWindow.show()
+        }
+        UpdateNotice.shared.restart = { [weak self] destination in
+            self?.updateDestination = destination
+            self?.reopening = true
+            NSApp.terminate(nil)
+        }
         // Until the onboarding is done it's the only thing Whole shows: the menu bar icon appears as it closes, and its
         // last Continue opens the panel under it.
         onboarding.onShow = { [weak statusItem] in
@@ -293,7 +306,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         disk.flushPendingSaves()
         systemEvents?.stop()
         host?.stop()
-        if reopensAfterQuit { Self.reopenOnceQuit() }
+        if reopensAfterQuit { Self.reopenOnceQuit(at: updateDestination ?? AppIdentity.bundleURL) }
     }
 
     /// Settings' "Quit & Reopen" after a grant doesn't bring a menu bar app back, so Whole does it (`PermissionReopen`).
@@ -322,14 +335,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Leaves a shell that waits for this process to end (30 s at most), then opens the app through LaunchServices. If
     /// Settings has reopened it already, that only brings its window forward.
-    private static func reopenOnceQuit() {
+    private static func reopenOnceQuit(at destination: URL) {
         let waiter = Process()
         waiter.executableURL = URL(filePath: "/bin/sh")
         waiter.arguments = [
             "-c",
             "n=0; while /bin/kill -0 \"$1\" 2>/dev/null; do n=$((n+1)); [ $n -gt 300 ] && exit; /bin/sleep 0.1; done; "
                 + "exec /usr/bin/open \"$2\"",
-            "sh", String(getpid()), AppIdentity.bundleURL.path,
+            "sh", String(getpid()), destination.path,
         ]
         try? waiter.run()
     }

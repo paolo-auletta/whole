@@ -921,12 +921,16 @@
                 Specimen("Window destinations · Settings, Quick Capture and Disk") {
                     PopoverFooter { _ in }.frame(width: PanelGrid.width)
                 }
-                Specimen("Available release above the footer") {
-                    VStack(spacing: 0) {
-                        UpdateRow(version: "0.2.0", open: {}, dismiss: {})
-                        Divider()
-                        PopoverFooter { _ in }
-                    }.frame(width: PanelGrid.width)
+                Specimen("Available release in the footer") {
+                    PopoverFooter(update: "0.1.1") { _ in }.frame(width: PanelGrid.width)
+                }
+                Specimen("Update confirmation") {
+                    UpdateSummary(
+                        release: .init(
+                            version: "0.1.1", changes: ["Quieter Trash cleanup.", "Better aligned corners."],
+                            authors: ["paolo-auletta"])
+                    )
+                    .frame(width: PanelGrid.width)
                 }
                 Specimen("DetailHeader · ExpandingSegmentedControl: group title above a chart's RowHeader") {
                     DetailHeaderSpecimen()

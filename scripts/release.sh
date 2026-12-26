@@ -130,15 +130,22 @@ build() {
 }
 
 # The website's download: the same app beside a link to Applications.
-image() {
-	local folder="$OUT/image"
-	rm -rf "$folder" "$OUT/Whole.dmg"
-	mkdir -p "$folder"
-	ditto "$APP" "$folder/Whole.app"
-	ln -s /Applications "$folder/Applications"
-	hdiutil create -quiet -volname Whole -srcfolder "$folder" -fs APFS -format ULMO "$OUT/Whole.dmg"
-	rm -rf "$folder"
-}
+image() (
+    local folder="$OUT/image" mount="$OUT/mount" writable="$OUT/layout.dmg"
+    mkdir -p "$folder/.background" "$mount"
+    swift scripts/dmg-background.swift "$folder/.background/install.png"
+    ditto "$APP" "$folder/Whole.app"
+    ln -s /Applications "$folder/Applications"
+    hdiutil create -quiet -volname Whole -srcfolder "$folder" -fs APFS -format UDRW -size 160m "$writable"
+    hdiutil attach -quiet -nobrowse -noautoopen -mountpoint "$mount" "$writable"
+    trap 'hdiutil detach -quiet "$mount" || true' EXIT
+    osascript scripts/dmg-layout.applescript "$mount"
+    [[ -s "$mount/.DS_Store" ]] || die "Finder didn't save the install window."
+    hdiutil detach -quiet "$mount"
+    trap - EXIT
+    hdiutil convert -quiet "$writable" -format ULMO -o "$OUT/Whole.dmg"
+    rm -rf "$folder" "$writable" "$mount"
+)
 
 check() {
 	local certificate="$1" file info
@@ -169,7 +176,8 @@ publish() {
 		shasum -a 256 Whole.zip >Whole.zip.sha256
 		shasum -a 256 Whole.dmg >Whole.dmg.sha256
 	)
-	gh release create "v$version" "$OUT"/Whole.{zip,dmg}{,.sha256} --target "$commit" --title "Whole $version" \
+	bash scripts/release-notes.sh "$version" "$commit" "$OUT"
+	gh release create "v$version" "$OUT"/Whole.{zip,dmg}{,.sha256} "$OUT/Whole.json" --target "$commit" --title "Whole $version" \
 		"$@"
 }
 

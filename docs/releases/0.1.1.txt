@@ -1,0 +1,3 @@
+Review and install updates right in Whole.
+Your agent can now use the Trash quietly.
+Square corners line up better, and the installer shows where to drag Whole. Thanks, @MoscatelliMarco!

@@ -61,6 +61,7 @@ private final class PanelSurfaceView: NSView {
 
     var cornerRadius: CGFloat {
         didSet {
+            layer?.cornerCurve = WholeAppearance.shared.cornerStyle == .geometric ? .circular : .continuous
             layer?.cornerRadius = cornerRadius
             glassView?.cornerRadius = cornerRadius
         }
@@ -73,7 +74,7 @@ private final class PanelSurfaceView: NSView {
         super.init(frame: NSRect(origin: .zero, size: size))
         wantsLayer = true
         layer?.cornerRadius = cornerRadius
-        layer?.cornerCurve = .continuous
+        layer?.cornerCurve = WholeAppearance.shared.cornerStyle == .geometric ? .circular : .continuous
         layer?.masksToBounds = true
         applySurface(surfaceStyle)
         observeSurfaceStyle()

@@ -43,9 +43,11 @@ skills (Claude Code, Codex, Gemini CLI, Grok and Cursor). Whole then opens on a 
 > **Open Anyway** in System Settings → Privacy & Security. The command above skips that. The screenshots and the website
 > use sample data.
 
-When you open the menu bar panel, Whole checks GitHub for a new release at most once a day after a successful
-check. If a check fails it can retry after an hour. **View Update** opens the download page. You choose when to
-install. With the main window open, use **Whole → Check for Updates…** or turn off **Automatically Check for Updates**.
+Starting with 0.1.1, opening the window or menu bar panel checks GitHub for a release once a day. Failed checks
+can retry after an hour. **Update** shows what changed and who contributed. Confirm to download, verify and restart
+Whole, which ends any Keep Awake session. **Not Now** hides that version and brings Quick Clean back.
+Use **Whole → Check for Updates…** to see it again, or turn off **Automatically Check for Updates**.
+If you have 0.1.0, run the install command again or download the new DMG once.
 
 To uninstall, quit Whole, then delete `Whole.app` from Applications and `~/.local/bin/whole`. The skills are links named
 `whole…` in `~/.claude/skills` and `~/.agents/skills`.

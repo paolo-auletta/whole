@@ -279,7 +279,8 @@ private struct MiniCard: View {
 
     private func shape(_ role: WholeCornerRole) -> WholeShape {
         let real = theme.shape(role)
-        return WholeShape(radius: real.radius * Grid.cornerScale(theme.cornerStyle), capsule: real.capsule)
+        return WholeShape(
+            radius: real.radius * Grid.cornerScale(theme.cornerStyle), capsule: real.capsule, circular: real.circular)
     }
 
     var body: some View {

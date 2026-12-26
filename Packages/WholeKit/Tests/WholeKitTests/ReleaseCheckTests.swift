@@ -32,3 +32,37 @@ struct ReleaseCheckTests {
         }
     }
 }
+
+struct ReleaseInstallTests {
+    @Test func displayMetadata() throws {
+        let good = UpdateRelease(version: "0.1.1", changes: ["A quieter Trash."], authors: ["paolo-auletta"])
+        #expect(try UpdateRelease.decode(JSONEncoder().encode(good)) == good)
+        for value in [
+            UpdateRelease(version: "1.0.0/other", changes: [], authors: []),
+            UpdateRelease(version: "1.0.0", changes: ["bad\nline"], authors: []),
+            UpdateRelease(version: "1.0.0", changes: [], authors: ["@spoof"]),
+            UpdateRelease(version: "1.0.0", changes: Array(repeating: "note", count: 5), authors: []),
+        ] {
+            #expect(throws: (any Error).self) { try UpdateRelease.decode(JSONEncoder().encode(value)) }
+        }
+    }
+
+    @Test func exchangeAndRollback() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try files.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? files.removeItem(at: root) }
+        let app = root.appendingPathComponent("Whole.app")
+        let incoming = root.appendingPathComponent("Next.app")
+        try files.createDirectory(at: app, withIntermediateDirectories: false)
+        try Data().write(to: app.appendingPathComponent("original"))
+        #expect(throws: ReleaseInstaller.Failure.self) { try ReleaseInstaller.swap(incoming, app) }
+        #expect(files.fileExists(atPath: app.appendingPathComponent("original").path))
+        try files.createDirectory(at: incoming, withIntermediateDirectories: false)
+        #expect(!ReleaseInstaller.verified(incoming, version: Whole.version))
+        try ReleaseInstaller.swap(incoming, app)
+        #expect(files.fileExists(atPath: incoming.appendingPathComponent("original").path))
+        try ReleaseInstaller.swap(incoming, app)
+        #expect(files.fileExists(atPath: app.appendingPathComponent("original").path))
+    }
+}

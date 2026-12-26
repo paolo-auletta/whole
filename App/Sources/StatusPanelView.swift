@@ -612,6 +612,7 @@ struct PopoverFooter: View {
     var onCapture: () -> Void = {}
     /// Its button as under the pointer, in a picture of the panel.
     var litCapture = false
+    var update: String?
     var onOpenWindow: (WindowSection) -> Void
 
     var body: some View {
@@ -631,15 +632,24 @@ struct PopoverFooter: View {
                         onCapture()
                     } label: {
                         Label {
-                            Text("Quick Capture")
+                            if update == nil { Text("Quick Capture") }
                         } icon: {
                             Image(systemName: QuickCapture.symbol)
                         }
                         .font(WholeType.label)
                     }
                     .buttonStyle(InlineButtonStyle(quiet: true, lit: litCapture))
+                    .accessibilityLabel("Quick Capture")
                     .wholeAnimation(WholeMotion.hover, value: litCapture)
                     .wholeTip("Copy text from the screen", keys: capture?.activeKeys ?? [])
+                }
+                if let update {
+                    Button(action: UpdateNotice.shared.present) {
+                        Label("Update", systemImage: "arrow.down.circle")
+                    }
+                    .buttonStyle(.capsule(.primary))
+                    .wholeTip("Whole " + update)
+                    .accessibilityLabel("Update Whole to " + update)
                 }
             }
         } action: {

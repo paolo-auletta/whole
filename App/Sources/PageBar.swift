@@ -13,11 +13,23 @@ struct PageBar: View {
         let step =
             state.section == .disk
             ? QuickCleanStep(clean, scanning: state.disk.rechecksCaches) : nil
+        let update = UpdateNotice.shared.notice
         WindowBar(
             section: $state.section, back: step.flatMap { back($0, clean.page) }
         ) { full in
             HStack(spacing: WholeMetrics.barGap) {
-                if let step {
+                if let update, case .closed = clean.page.state {
+                    WindowBarPiece(step: update, edge: .trailing) {
+                        Button(action: UpdateNotice.shared.present) {
+                            HStack(spacing: WholeMetrics.boxGap) {
+                                Image(systemName: "arrow.down.circle.fill").font(WholeType.headline)
+                                Text("Update")
+                                Text(update).font(WholeType.body).foregroundStyle(.secondary).monospacedDigit()
+                            }
+                        }
+                        .buttonStyle(WindowBarItemStyle(leads: true, fills: true))
+                    }
+                } else if let step {
                     QuickCleanPiece(
                         clean: clean, focus: state.cleanFocus, step: step,
                         width: step.fillsBar
@@ -30,7 +42,7 @@ struct PageBar: View {
                     AskAgentButton(
                         prompt: state.section == .disk ? .disk : .health, gaze: state.gaze,
                         mood: mood(step, clean.page),
-                        visible: state.visible, compact: step != nil
+                        visible: state.visible, compact: step != nil || update != nil
                     ) {
                         state.disk.toast = .promptNotCopied
                     }
