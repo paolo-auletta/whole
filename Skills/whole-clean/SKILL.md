@@ -204,14 +204,24 @@ the user or their agent app refused.
    images, quit it again. Size unknown until then." `open -a Docker`, wait up to a minute until `docker info` answers,
    and quit it again at the end. `docker builder prune -f` and `docker image prune -f` clear what nothing uses. With `-a`, name the images in the offer.
    Volumes and containers can hold data: they're always **Your choice**, one by one.
-5. **Anything else approved** goes to the Trash through Finder, never with `rm`. Look at it right before: it's still
-   the folder you described, not a link, and nothing is using it.
+5. **Anything else approved** goes to the Trash with `/usr/bin/trash "<full path>"`, never with `rm`. Look at it right
+   before: it's still the folder you described, not a link, and nothing is using it. Don't use Finder for this: it plays
+   a sound and opens a progress window.
+6. **The Trash last**, as it frees the space. Only Finder can empty it, so mute its sounds meanwhile. Run this as it is,
+   once, in the background if it can take minutes, and let it finish: it puts the user's sound setting back at the end.
    ```sh
-   osascript -e 'on run argv' -e 'tell application "Finder" to delete (POSIX file (item 1 of argv) as alias)' -e 'end run' "<full path>"
+   (
+     old=$(defaults read com.apple.finder FinderSounds 2>/dev/null)
+     trap 'if [ -n "$old" ]; then defaults write com.apple.finder FinderSounds -bool "$([ "$old" = 0 ] && echo false || echo true)"; else defaults delete com.apple.finder FinderSounds; fi' EXIT
+     trap 'exit 1' HUP INT TERM
+     defaults write com.apple.finder FinderSounds -bool false
+     osascript -e 'with timeout of 3600 seconds' -e 'tell application "Finder" to empty trash' -e 'end timeout'
+     sleep 3
+   )
    ```
-6. **The Trash last**, as it frees the space: `osascript -e 'tell application "Finder" to empty trash'`. It's permanent
-   and includes the Trash of connected disks. macOS may ask the user once to let your app control Finder: tell them
-   to allow it. If emptying it wasn't approved, say the space comes back once it is.
+   It's permanent and includes the Trash of connected disks. Finder shows its progress window for a big one. macOS may
+   ask the user once to let your app control Finder: tell them to allow it. If emptying it wasn't approved, say the
+   space comes back once it is.
 7. **Refresh Whole's window** once everything is done, if anything was deleted: `whole disk rescan --json`. The Disk
    page still shows the scan from before otherwise. It returns at once and runs in the background, so don't wait for it
    or run it after each step. An older Whole doesn't have it: skip it there, without telling the user.
