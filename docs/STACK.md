@@ -176,6 +176,10 @@ checks for cancellation, expiry and Debug `--fixture` isolation have no recorded
 
 `install.sh` at the repository root installs or updates Whole from the latest GitHub release. `scripts/release.sh` builds it.
 
+- **Update notices.** Opening the panel checks GitHub’s latest release if due (24 hours after success, one hour
+  after failure). A manual check bypasses that delay. An ephemeral GET sends no installed version or device identifier.
+  Accept only stable numeric tags with both downloads, with a 10-second and 256 KiB limit and no redirects.
+  The result can only display a version and link to the fixed website download page. Publishing stays manual.
 - **Signing.** There's no Developer ID, so releases aren't notarized. Every one is signed with the same self-signed
   certificate, whose fingerprint is in `install.sh`: another signature is refused, before the download is copied and
   again before the swap. The app's designated requirement is its identifier and that certificate, so macOS can keep the

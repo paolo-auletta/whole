@@ -921,6 +921,13 @@
                 Specimen("Window destinations · Settings, Quick Capture and Disk") {
                     PopoverFooter { _ in }.frame(width: PanelGrid.width)
                 }
+                Specimen("Available release above the footer") {
+                    VStack(spacing: 0) {
+                        UpdateRow(version: "0.2.0", open: {}, dismiss: {})
+                        Divider()
+                        PopoverFooter { _ in }
+                    }.frame(width: PanelGrid.width)
+                }
                 Specimen("DetailHeader · ExpandingSegmentedControl: group title above a chart's RowHeader") {
                     DetailHeaderSpecimen()
                         .frame(width: PanelGrid.width)

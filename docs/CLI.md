@@ -208,6 +208,7 @@ Human output uses aligned rows with the uppercase state and detail, with each fi
 |---|---|
 | `app.flavor` | `debug` or `release`, identifying the app that answered |
 | `app.version` | Version of the app that answered |
+| `app.availableUpdate` | Last known newer release, if any. Dismissing its notice only hides the row. Status never makes a network request. |
 | `app.launchAtLogin` | `enabled`, `disabled`, `requiresApproval` or `unknown`. Extensible. `requiresApproval` means registered but not allowed to run: the user hasn't approved it, or turned it off, in System Settings › General › Login Items & Extensions. `unknown` when macOS can't look the item up (a Debug build in the build folder gets this) or the read takes over 1 s. Read from `SMAppService` during the request. |
 | `app.menuBarActivity` | Read-only Appearance preferences. `position` is `right`, `left` or `hidden`. `show` is `iconAndValue`, `iconOnly` or `valueOnly`, and is remembered while hidden. Extensible: a CLI that doesn't know a value reads the object as missing. Older apps omit the object. |
 | `cpu.usagePercent` | Latest aggregate CPU sample from the app's shared clock, rounded to one decimal place. A whole value has no fraction (`29`, not `29.0`). |

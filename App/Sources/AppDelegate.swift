@@ -342,7 +342,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let stats = SystemStatsSampler(calls: .live())
         let status = StatusService(
             flavor: flavor, cpu: cpuSamples, stats: stats, probe: accessProbe, loginItem: MainAppLoginItem(),
-            quickCapture: capture.status, menuBarActivity: MenuBarSettingsModel.shared.status)
+            quickCapture: capture.status, menuBarActivity: MenuBarSettingsModel.shared.status,
+            availableUpdate: {
+                guard let version = UserDefaults.standard.string(forKey: "LatestRelease"), ReleaseCheck.newer(version)
+                else { return nil }
+                return version
+            })
         let quit = QuitService(sampler: RunningApps.sampler, quitter: RunningApps.quitter, plans: QuitPlans())
         var routes: [(method: String, handler: any IPCHandler)] = [
             (StatusService.method, status), (SystemStatsService.method, SystemStatsService(sampler: stats)),
@@ -517,7 +522,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     #endif
 
-    private func popoverOpened() { detailOpened() }
+    private func popoverOpened() {
+        detailOpened()
+        UpdateNotice.shared.checkIfDue()
+    }
 
     /// The panel closed: its consumers drawer, if one was open, stops being the open one now, though it still draws
     /// while the panel fades (it neither reads on the ticks nor announces a quit's outcome after this).

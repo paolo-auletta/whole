@@ -36,6 +36,15 @@ enum MainMenu {
             NSMenuItem(
                 title: "About \(name)", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
                 keyEquivalent: ""))
+        let updates = UpdateNotice.shared
+        let check = menu.addItem(
+            withTitle: "Check for Updates…", action: #selector(UpdateNotice.checkNow(_:)), keyEquivalent: "")
+        check.target = updates
+        let automatic = menu.addItem(
+            withTitle: "Automatically Check for Updates", action: #selector(UpdateNotice.toggleChecks(_:)),
+            keyEquivalent: "")
+        automatic.target = updates
+        automatic.state = updates.automatic ? .on : .off
         menu.addItem(.separator())
         // The window's Settings page; with only the onboarding open, the app's delegate opens the window on it.
         menu.addItem(

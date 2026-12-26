@@ -374,6 +374,11 @@ import WholeTestSupport
             StatusSnapshot.App.self,
             from: Data(#"{"flavor":"debug","version":"0.1.0","launchAtLogin":"disabled"}"#.utf8))
         #expect(old.menuBarActivity == nil)
+        #expect(old.availableUpdate == nil)
+        var updated = old
+        updated.availableUpdate = "0.2.0"
+        let roundTrip = try JSONDecoder().decode(StatusSnapshot.App.self, from: JSONEncoder().encode(updated))
+        #expect(roundTrip.availableUpdate == "0.2.0")
         let newer = try WholeJSON.makeDecoder().decode(
             StatusSnapshot.App.self,
             from: Data(

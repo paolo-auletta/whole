@@ -17,7 +17,7 @@ The Debug gallery opens a separate window without a menu bar item or CLI socket.
 | Type | Rounded text, Geist Mono readouts and label contrast | [Typography](FOUNDATIONS.md#5-typography) |
 | Color | Semantic colors, state fills and the four gauge gradients | [Color](FOUNDATIONS.md#6-color) |
 | Controls | Capsules, segmented controls, keycaps, switches and focus | [Components](COMPONENTS.md) |
-| Sections | Headers, footers, tips and segmented bars | [Popover grid](POPOVER.md#2-popover-structure) |
+| Sections | Headers, footers, update notice, tips and segmented bars | [Popover grid](POPOVER.md#2-popover-structure) |
 | Lists | File rows, shares, breadcrumbs and selection | [Disk](WINDOW.md#disk-analyzer) |
 | States | Navigation, settings cards, banners, loading, errors and toasts | [Window](WINDOW.md) |
 | Agent | The Agents cards and Settings selector with shared, isolated preferences | [Agent access](#agent-access) |

@@ -150,6 +150,7 @@ enum StatusText {
         if let sampling = status.sampling, let text = samplingText(sampling) {
             lines.append(row("Sampling", text))
         }
+        if let update = status.app.availableUpdate { lines.append(row("Update available", update)) }
         lines += ["", "\(name) \(status.app.version)"]
         return lines.joined(separator: "\n") + "\n"
     }

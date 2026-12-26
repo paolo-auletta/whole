@@ -8,6 +8,7 @@ public struct StatusService: IPCHandler {
 
     private let flavor: Flavor
     private let version: String
+    private let availableUpdate: @Sendable () -> String?
     private let cpu: CPUSampleBox
     private let stats: SystemStatsSampler
     private let probe: ProtectedRootsAccessProbe
@@ -22,12 +23,14 @@ public struct StatusService: IPCHandler {
         probe: ProtectedRootsAccessProbe,
         loginItem: any LoginItemService, loginItemQueue: DispatchQueue = LaunchAtLogin.queue,
         loginItemTimeout: Duration = .seconds(1), quickCapture: QuickCaptureStatusBox? = nil,
-        menuBarActivity: MenuBarActivitySettingsBox = .init()
+        menuBarActivity: MenuBarActivitySettingsBox = .init(),
+        availableUpdate: @escaping @Sendable () -> String? = { nil }
     ) {
         self.quickCapture = quickCapture
         self.menuBarActivity = menuBarActivity
         self.flavor = flavor
         self.version = version
+        self.availableUpdate = availableUpdate
         self.cpu = cpu
         self.stats = stats
         self.probe = probe
@@ -39,9 +42,10 @@ public struct StatusService: IPCHandler {
         async let launchAtLogin = readLaunchAtLogin()
         async let access = probe.check()
         async let headline = stats.headline()
-        let app = StatusSnapshot.App(
+        var app = StatusSnapshot.App(
             flavor: flavor, version: version, launchAtLogin: await launchAtLogin,
             menuBarActivity: menuBarActivity.current)
+        app.availableUpdate = availableUpdate()
         let report = await access
         let permissions = StatusSnapshot.Permissions(
             fullDiskAccess: report.fullDiskAccess, protectedRoots: report.roots,

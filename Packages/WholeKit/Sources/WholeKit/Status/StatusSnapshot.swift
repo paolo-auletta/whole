@@ -176,6 +176,7 @@ public struct StatusSnapshot: Sendable, Equatable, Codable {
     public struct App: Sendable, Equatable, Codable {
         public var flavor: Flavor
         public var version: String
+        public var availableUpdate: String?
         /// Added in #12. An app that predates it omits the field, which decodes as `unknown`.
         public var launchAtLogin: LaunchAtLoginState
         /// Added with menu-bar activity preferences; absent only in older app replies.
@@ -191,12 +192,13 @@ public struct StatusSnapshot: Sendable, Equatable, Codable {
             self.menuBarActivity = menuBarActivity
         }
 
-        enum CodingKeys: String, CodingKey { case flavor, version, launchAtLogin, menuBarActivity }
+        enum CodingKeys: String, CodingKey { case flavor, version, availableUpdate, launchAtLogin, menuBarActivity }
 
         public init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             flavor = try container.decode(Flavor.self, forKey: .flavor)
             version = try container.decode(String.self, forKey: .version)
+            availableUpdate = try container.decodeIfPresent(String.self, forKey: .availableUpdate)
             launchAtLogin = try container.decodeIfPresent(LaunchAtLoginState.self, forKey: .launchAtLogin) ?? .unknown
             // A value added by a newer app leaves the object out rather than failing the whole reply.
             menuBarActivity =

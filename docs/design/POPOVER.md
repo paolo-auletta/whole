@@ -28,6 +28,8 @@ A dense but calm panel, read from top to bottom.
 - **Detail:** opens on demand under what was clicked: a trend (or, from Free, the apps using the most) under the hero
   row, cleaning and the largest folders under the disk. One at a time.
 - **Headline section:** one big number with its bar (free disk space).
+- **Update notice.** When a newer release is available, a single row above the footer shows its version and
+  **View Update**. The close button dismisses that version across launches. The footer keeps all its actions.
 - **Footer:** Settings (⌘,) and Quick Capture on the left, **Open Whole ⌘ ↩** (the window, at Disk) on the right. Quick
   Capture closes the panel and starts a capture at once; resting on it shows what it does and its shortcut as `Keycap`s
   (`wholeTip(_:keys:)`), while that shortcut is on. Turning off Quick Capture in Tools removes the footer button too.
