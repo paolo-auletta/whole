@@ -22,13 +22,15 @@ struct PageBar: View {
                     WindowBarPiece(step: update, edge: .trailing) {
                         Button(action: UpdateNotice.shared.present) {
                             HStack(spacing: WholeMetrics.boxGap) {
-                                Image(systemName: "arrow.down.circle.fill").font(WholeType.headline)
+                                DrawnSymbol(name: "arrow.down.circle.fill").font(WholeType.headline)
                                 Text("Update")
                                 Text(update).font(WholeType.body).foregroundStyle(.secondary).monospacedDigit()
                             }
                         }
-                        .buttonStyle(WindowBarItemStyle(leads: true, fills: true))
+                        .buttonStyle(UpdateButtonStyle(base: WindowBarItemStyle(leads: true, fills: true)))
                     }
+                    .shimmer(active: state.visible && !UpdateNotice.shared.presented, bar: true, once: true)
+                    .transition(WholeMotion.barPiece)
                 } else if let step {
                     QuickCleanPiece(
                         clean: clean, focus: state.cleanFocus, step: step,

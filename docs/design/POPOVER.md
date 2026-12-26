@@ -28,9 +28,10 @@ A dense but calm panel, read from top to bottom.
 - **Detail:** opens on demand under what was clicked: a trend (or, from Free, the apps using the most) under the hero
   row, cleaning and the largest folders under the disk. One at a time.
 - **Headline section:** one big number with its bar (free disk space).
-- **Update notice.** A compact Update capsule sits beside Settings and icon-only Quick Capture, with Open Whole
-  at the other end. In the window, Update and its version replace the idle Quick Clean action. Both open the
-  same confirmation sheet. Not Now hides that version. Active clean previews and runs keep their controls.
+- **Update notice.** Update Whole replaces Open Whole in the same shortcut button. ⌘↩ opens the confirmation
+  sheet and never installs on its own. Quick Capture keeps its label. In the window, Update and its version replace the idle Quick Clean action. Both open the
+  same confirmation sheet. The window action glints once, the sheet draws its marks and the buttons give on press.
+  Reduce Motion skips these effects. Not Now hides that version. Active clean previews and runs keep their controls.
 - **Geometric corners.** The panel and its selected tab use circular arcs with the same center, 12 and 6 pt radii
   at a 6 pt inset. Squircle keeps its continuous panel and capsule controls.
 - **Footer:** Settings (⌘,) and Quick Capture on the left, **Open Whole ⌘ ↩** (the window, at Disk) on the right. Quick

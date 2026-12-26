@@ -103,6 +103,18 @@ final class UpdateNotice: NSObject {
     }
 }
 
+/// Keep Whole’s existing button fills, hit targets and keyboard shortcuts.
+struct UpdateButtonStyle<Base: ButtonStyle>: ButtonStyle {
+    let base: Base
+
+    func makeBody(configuration: Configuration) -> some View {
+        base.makeBody(configuration: configuration)
+            .scaleEffect(configuration.isPressed ? WholeMotion.pressScale : 1)
+            .wholeAnimation(
+                configuration.isPressed ? WholeMotion.hover : WholeMotion.facePress, value: configuration.isPressed)
+    }
+}
+
 struct UpdateSummary: View {
     let release: UpdateRelease
 
@@ -112,13 +124,21 @@ struct UpdateSummary: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable()
                     .frame(width: WholeMetrics.barHeight, height: WholeMetrics.barHeight)
                 VStack(alignment: .leading, spacing: WholeMetrics.rowGap) {
-                    Text("Whole \(release.version)").font(WholeType.value)
-                    Text("Installed version \(Whole.version)").font(WholeType.label).foregroundStyle(.secondary)
+                    Text("Update Whole").font(WholeType.value)
+                    HStack(spacing: WholeMetrics.edgeInset) {
+                        Text(verbatim: Whole.version).foregroundStyle(.secondary)
+                        DrawnSymbol(name: "arrow.right").font(WholeType.chevron).foregroundStyle(.secondary)
+                        Text(verbatim: release.version)
+                    }
+                    .font(WholeType.label).monospacedDigit()
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("From version \(Whole.version) to \(release.version)")
                 }
             }
             ForEach(release.changes.indices, id: \.self) { i in
                 HStack(alignment: .firstTextBaseline, spacing: WholeMetrics.boxGap) {
-                    Image(systemName: "checkmark").font(WholeType.strong).foregroundStyle(.secondary)
+                    DrawnSymbol(name: "checkmark").font(WholeType.strong).foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                     Text(verbatim: release.changes[i]).font(WholeType.body).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -133,6 +153,8 @@ struct UpdateSummary: View {
 
 struct UpdateSheet: View {
     let updates: UpdateNotice
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var entered = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: WholeMetrics.inset) {
@@ -141,11 +163,19 @@ struct UpdateSheet: View {
             } else if let release = updates.available {
                 UpdateSummary(release: release)
                 Divider()
-                Text(
-                    updates.installing
-                        ? "Downloading and verifying Whole…" : "Whole will restart. Any Keep Awake session will end."
-                )
+                HStack(spacing: WholeMetrics.edgeInset) {
+                    if updates.installing {
+                        ProgressView().controlSize(.small).accessibilityHidden(true)
+                    }
+                    Text(
+                        updates.installing
+                            ? "Downloading and verifying Whole…"
+                            : "Whole will restart. Any Keep Awake session will end."
+                    )
+                    .contentTransition(.opacity)
+                }
                 .font(WholeType.label).foregroundStyle(.secondary)
+                .wholeAnimation(WholeMotion.step, value: updates.installing)
             } else if updates.error == nil {
                 Text("Whole \(Whole.version) is up to date").font(WholeType.headline)
             }
@@ -153,18 +183,28 @@ struct UpdateSheet: View {
             HStack(spacing: WholeMetrics.boxGap) {
                 Spacer()
                 if updates.available != nil && !updates.checking {
-                    Button("Not Now", action: updates.later).buttonStyle(.capsule(.quiet)).keyboardShortcut(
-                        .cancelAction)
-                    Button("Update", action: updates.install).buttonStyle(.capsule(.primary)).keyboardShortcut(
-                        .defaultAction)
+                    Button("Not Now", action: updates.later)
+                        .buttonStyle(UpdateButtonStyle(base: .capsule(.quiet)))
+                        .keyboardShortcut(.cancelAction)
+                    Button("Update", action: updates.install)
+                        .buttonStyle(UpdateButtonStyle(base: .capsule(.primary)))
+                        .keyboardShortcut(.defaultAction)
                 } else {
-                    Button("Close") { updates.presented = false }.buttonStyle(.capsule(.secondary)).keyboardShortcut(
-                        .cancelAction)
+                    Button("Close") { updates.presented = false }
+                        .buttonStyle(UpdateButtonStyle(base: .capsule(.secondary)))
+                        .keyboardShortcut(.cancelAction)
                     if updates.error != nil {
-                        Button("Try Again", action: updates.check).buttonStyle(.capsule(.primary))
+                        Button("Try Again", action: updates.check)
+                            .buttonStyle(UpdateButtonStyle(base: .capsule(.primary)))
                     }
                 }
-            }.disabled(updates.installing)
+            }
+            .disabled(updates.installing)
+            .scaleEffect(
+                entered || reduceMotion || WholeMotion.isReduced ? 1 : WholeMotion.welcomeScale, anchor: .trailing
+            )
+            .wholeAnimation(WholeMotion.filterIn(0), value: entered)
+            .onAppear { entered = true }
         }
         .frame(width: PanelGrid.width, alignment: .leading)
         .padding(WholeMetrics.barBottom)

@@ -632,7 +632,7 @@ struct PopoverFooter: View {
                         onCapture()
                     } label: {
                         Label {
-                            if update == nil { Text("Quick Capture") }
+                            Text("Quick Capture")
                         } icon: {
                             Image(systemName: QuickCapture.symbol)
                         }
@@ -643,19 +643,18 @@ struct PopoverFooter: View {
                     .wholeAnimation(WholeMotion.hover, value: litCapture)
                     .wholeTip("Copy text from the screen", keys: capture?.activeKeys ?? [])
                 }
-                if let update {
-                    Button(action: UpdateNotice.shared.present) {
-                        Label("Update", systemImage: "arrow.down.circle")
-                    }
-                    .buttonStyle(.capsule(.primary))
-                    .wholeTip("Whole " + update)
-                    .accessibilityLabel("Update Whole to " + update)
-                }
             }
         } action: {
-            ShortcutButton("Open Whole", shortcut: KeyboardShortcut(.return, modifiers: .command)) {
-                onOpenWindow(.disk)
+            ShortcutButton(
+                update == nil ? "Open Whole" : "Update Whole", shortcut: KeyboardShortcut(.return, modifiers: .command)
+            ) {
+                if update != nil {
+                    UpdateNotice.shared.present()
+                } else {
+                    onOpenWindow(.disk)
+                }
             }
+            .wholeTip("Review Whole " + (update ?? ""), enabled: update != nil)
             .background {
                 // Quit has no button any more, but keeps its shortcut while the panel is open; the window's app menu
                 // has it too.

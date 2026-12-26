@@ -339,8 +339,8 @@ struct CapsuleButtonStyle: ButtonStyle {
 extension View {
     /// A glint of light that now and then runs round a button, just outside it, for the one action a page wants noticed.
     /// Off in reduced motion, and nothing redraws between laps. `active`: false while it can't be seen.
-    func shimmer(active: Bool, bar: Bool = false) -> some View {
-        modifier(Shimmer(active: active, bar: bar))
+    func shimmer(active: Bool, bar: Bool = false, once: Bool = false) -> some View {
+        modifier(Shimmer(active: active, bar: bar, once: once))
     }
 }
 
@@ -349,12 +349,13 @@ private struct Shimmer: ViewModifier {
     @State private var hovered = false
     let active: Bool
     let bar: Bool
+    let once: Bool
 
     func body(content: Content) -> some View {
         content.pointerOver { hovered = $0 }
             .overlay {
                 if active && !reduced && !WholeMotion.isReduced {
-                    Glint(hovered: hovered, bar: bar)
+                    Glint(hovered: once ? false : hovered, bar: bar, once: once)
                         .padding(-WholeMetrics.shimmerGap)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
@@ -366,6 +367,7 @@ private struct Shimmer: ViewModifier {
         @Environment(\.wholeTheme) private var theme
         let hovered: Bool
         let bar: Bool
+        let once: Bool
         /// When the lap under way began, nil between laps.
         @State private var start: Date?
         @State private var first = true
@@ -394,6 +396,7 @@ private struct Shimmer: ViewModifier {
                         start = lap
                         try await Task.sleep(for: .seconds(max(0, WholeMotion.shimmerLap + lap.timeIntervalSinceNow)))
                         start = nil
+                        if once { return }
                     }
                 } catch { return }
             }
