@@ -15,6 +15,8 @@ public enum OnboardingStep: String, Sendable, Equatable, CaseIterable {
     case fullDiskAccess
     /// Light or dark, the corners and the surface.
     case appearance
+    /// Whether to share anonymous usage, off unless the user turns it on, beside all of what's shared.
+    case usage
     /// "You're set": where Whole lives (the menu bar) and its popover, live. Its Continue ends the onboarding and opens
     /// the popover.
     case done
@@ -84,7 +86,7 @@ public enum FullDiskAccessStatus: Sendable, Equatable {
 /// The onboarding's pages and where the user is in them. Pure state: the window shows it and the app feeds it each
 /// permission's state and which tools are on.
 ///
-/// Welcome → Tools → Quick Capture → Keep Awake → Full Disk Access → Appearance → You're set. Keep Awake's and Quick
+/// Welcome → Tools → Quick Capture → Keep Awake → Full Disk Access → Appearance → Usage → You're set. Keep Awake's and Quick
 /// Capture's pages are there while the tool is on. A permission granted before the onboarding opened needs no page. Granted later, its page stays, so
 /// the page dots don't jump while the user is on them.
 public struct OnboardingFlow: Sendable, Equatable {
@@ -140,7 +142,7 @@ public struct OnboardingFlow: Sendable, Equatable {
         case .keepAwake: lid == .needsApproval || lid == .checking
         case .quickCapture: screenRecording == .denied
         case .fullDiskAccess: !status.isGranted && status != .unknown
-        case .welcome, .tools, .appearance, .done: false
+        case .welcome, .tools, .appearance, .usage, .done: false
         }
     }
 

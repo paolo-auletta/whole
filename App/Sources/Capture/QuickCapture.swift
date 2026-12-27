@@ -269,6 +269,7 @@ import os
                     captured = result
                     Self.copy(result)
                     content = .copied(result)
+                    UsageModel.shared.recorder.used(.quickCapture)
                 }
             } catch is CancellationError {
                 if Task.isCancelled { return }  // Shut down or replaced: nothing to show.

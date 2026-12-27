@@ -560,6 +560,7 @@ struct MainWindowView: View {
         @Bindable var state = state
         @Bindable var disk = state.disk
         @Bindable var updates = UpdateNotice.shared
+        @Bindable var usage = UsageModel.shared
         // In a window the title bar is transparent and the content runs under it. In full screen macOS hides the title
         // bar strip and slides it over the content on demand, so nothing leaves room for it, and the line is the middle
         // of a header.
@@ -584,6 +585,7 @@ struct MainWindowView: View {
             UpdateSheet(updates: updates)
                 .interactiveDismissDisabled(updates.installing)
         }
+        .sheet(isPresented: $usage.presented) { UsageSheet() }
         .environment(\.titleBarLine, state.trafficLightsLine)
         .ignoresSafeArea()
         // Whole draws its own neutral focus rings (`focusRing`, a row's, the disk bar's), never the accent's.

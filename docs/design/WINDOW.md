@@ -431,6 +431,11 @@ pictures and rows, with our palette, SF Pro Rounded, and filled pills.
   no page.
 - **Make it yours / it changes as you pick:** color scheme, corners and surface (`AppearanceChoices`), a small swatch per
   choice, drawn as what it sets. The window and the panel beside them are the preview.
+- **Help improve Whole / only if you want to:** one switch, off, over what's never shared (`UsageRow`, `UsageNeverRow`).
+  Beside it, all of a day's message (`UsageMessage`), an example: it counts up as the page arrives, gray and "Stays on your
+  Mac"; turned on, its rows light one after another and it says "Shared once a day". Continue with the switch off is an
+  answer, so nothing asks again. Settings ▸ Permissions has the same rows, and **See What's Shared** opens the message
+  with today's real counts.
 - **You're set / Whole is in your menu bar, and with your agent** (`OnboardingFinale`): centered, as the welcome, which
   it answers: the two sides leave and two pictures come in, side by side. On the left a pointer goes to the ring and
   clicks it, and the panel opens. On the right, once it has, a question is typed to an agent, sent and answered, and the

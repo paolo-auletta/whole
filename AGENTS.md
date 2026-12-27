@@ -133,6 +133,10 @@ session UI or workflows are retired.
   progress and errors use fixed labels and permitted item metadata. Redact on read and write and use a keyed path
   digest in sessions. Raw private names may persist only in private 0700 recovery or Trash restore records until
   the item is known to be gone, replaced or restored.
+- **Usage sharing.** Off by default, and only the user turns it on, in Whole's own UI: no command or IPC method reads or sets
+  it. Count nothing before that, and delete the counts when it's turned off. `UsageReport` is counts by fixed names: never
+  an identifier, time of day, argument, path, app name, captured text or network detail. A new field must show in `UsageMessage`.
+  `UsageSender` posts it once per finished day to its one fixed address, from the Release app only, and nothing else goes with it.
 - **Owning tools.** Cleaning rules never run tools that remove anything. The chokepoint's allowlisted runner uses
   fixed absolute paths, no shell and the disposal gates. An apply command must never let a tool select its targets.
   Simulator operations use only

@@ -32,3 +32,9 @@ Use `whole disk` for the saved overview and `whole disk analyze` for a fresh mea
 The popover and window use the same Safe planner. A preview can narrow the selection. Quitting an app requires revalidation and a fresh plan. A live run reports outcomes, estimates and the measured volume delta separately. Review and Trash entries are informational.
 
 The prompt carries no scan results, filenames or paths. Supervised and Full access govern what the user asks an external agent to do. The engine’s gates are independent. See [cleanup workflow](../CLI.md#agent-cleanup-workflow), [plans](../research/CLEAN-PLAN-API.md) and [runs](../research/CLEAN-RUN-API.md).
+
+## Anonymous usage
+
+Off until the user turns it on in the onboarding, the popover's one question or Settings. `UsageRecorder` then keeps two weeks of totals in `UserDefaults`: whether Whole was opened, how often each of five features was used, and `whole` requests by name. Turning it off deletes them. `UsageReport` is the whole message: the day, version, weeks since sharing began, active days, features and commands. It has no identifier, time, path, app name, captured text or network detail, and `UsageMessage` shows every field.
+
+`UsageSender` posts each finished day once to `https://whole.paolo.sh/api/usage`, at launch or within an hour of midnight, on the sampling clock. A day that fails waits up to a week. The site keeps only known names, adds the counts to everyone's daily totals and stores neither the message nor anything about its sender. A new feature or command must be added there too (`lib/usage.ts` of the admin site), or it's dropped. A Debug build sends only where `-WholeDebugUsageAddress` says.

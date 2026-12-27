@@ -101,6 +101,7 @@ Quick Capture stays with you: agents can’t capture your screen through Whole.
 - **One process holds the permissions.** Full Disk Access belongs to the app, not to each terminal or agent.
 - **Shared core.** WholeKit holds the logic and tests; the app adds the interface and one sampling clock.
 - **Little data leaves the app.** Protected folders are only ever totals over the API, and network checks use fixed targets.
+- **Usage sharing is off unless you turn it on.** Then a few anonymous counts go out once a day. Settings shows the whole message.
 - **One small root helper.** It keeps the Mac awake with the lid closed, and does nothing else.
 - **One way to delete.** Reviewed rules make a plan, every item is checked again, and a single guarded path removes it.
   Arbitrary paths are never accepted.

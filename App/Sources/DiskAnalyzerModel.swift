@@ -311,7 +311,10 @@ enum DiskScanRoot {
         overlappingDeletes = []
         automaticScan = automatic
         attempted = true
-        if !automatic { quickClean?.rescanned() }
+        if !automatic {
+            quickClean?.rescanned()
+            UsageModel.shared.recorder.used(.diskScan)
+        }
         // Never carry a Debug fixture's volume capacity into a live scan or its persisted snapshot.
         if volumeIsFixture {
             volume = nil

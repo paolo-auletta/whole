@@ -153,7 +153,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .menuBar:
             "icon activity style show position tabs popover tools monitor network keep awake speed test quick capture"
         case .permissions:
-            "full disk access allow screen recording quick capture agent supervised full access open at login start login items"
+            "full disk access allow screen recording quick capture agent supervised full access open at login start login items privacy share anonymous usage"
         }
     }
 
@@ -874,7 +874,7 @@ struct LayoutSettings: View {
             case .dark: .init(lead: "Always dark", rest: "day and night")
             }
         case .menuBar: .init(lead: "Choose what appears", rest: "in the menu bar")
-        case .permissions: .init(lead: "Access", rest: "and login")
+        case .permissions: .init(lead: "Access", rest: "and privacy")
         }
     }
 
@@ -888,7 +888,7 @@ struct LayoutSettings: View {
             case .dark: .init(lead: page.title, rest: "is always dark")
             }
         case .menuBar: .init(lead: page.title, rest: "shows activity and tools")
-        case .permissions: .init(lead: page.title, rest: "control access and login")
+        case .permissions: .init(lead: page.title, rest: "control access, login and privacy")
         }
     }
 
@@ -901,7 +901,7 @@ struct LayoutSettings: View {
             case .dark: "Always dark"
             }
         case .menuBar: "Activity and tools"
-        case .permissions: "Disk, screen, agent and login"
+        case .permissions: "Access, login and privacy"
         }
     }
 

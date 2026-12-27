@@ -66,6 +66,10 @@ A dense but calm panel, read from top to bottom.
   the footer. Use 14 pt from a divider to a detail header (`PanelGrid.headerTop`), between charts and before a breakdown
   group. Cards and compact row fills stop 6 pt from dividers (and 6 pt under the disk drawer's `PanelFooter`).
 
+**The usage question** (`UsageQuestion`) sits over the footer once, for whoever finished the onboarding before it had the
+page: what's asked, **See what's shared** (the window's sheet), **No Thanks** and **Share**. A yes says thanks in the same
+room; then the panel's edge comes up over it, and the section above doesn't move. Closing the panel isn't an answer.
+
 ## 3. The panel
 
 - A borderless, non-activating glass panel that **drops down like the system's menu bar extras** (Control

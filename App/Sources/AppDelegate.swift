@@ -114,7 +114,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
         disk.quickClean = clean
         clean.onDeleted = { [weak disk] in disk?.cleanRunEnded($0) }
-        clean.onClean = { [weak disk] in disk?.loadVolume(refresh: true) }
+        clean.onClean = { [weak disk] in
+            disk?.loadVolume(refresh: true)
+            UsageModel.shared.recorder.used(.quickClean)
+        }
         let capture = QuickCapture()
         self.capture = capture
         mainWindow = MainWindowController(
@@ -199,6 +202,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let dockIcon = DockIconController()
         mainWindow.onShow = {
             dockIcon.update()
+            UsageModel.shared.recorder.opened()
             UpdateNotice.shared.checkIfDue()
         }
         UpdateNotice.shared.showWindow = { [weak self] in
@@ -404,7 +408,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 routes += CleanRunService.methods.map { ($0, runs) }
             }
         }
-        let router = IPCRouter(routes)
+        let usage = UsageModel.shared.recorder
+        let router = IPCRouter(routes, onRequest: { usage.ran($0) })
         try? host.start(handler: router, configuration: IPCServerConfiguration(flavor: flavor))
     }
 
@@ -434,6 +439,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             allowAutomatic: !policy.lowPowerMode
                 && policy.thermalState.rawValue < ProcessInfo.ThermalState.serious.rawValue)
         statusItem?.tick()
+        UsageModel.shared.tick()
         model.consumers?.tick()
         if let ticket = model.state.beginTick(cadence: cadence, readCPU: sampleCPU) {
             readMonitor(ticket)
