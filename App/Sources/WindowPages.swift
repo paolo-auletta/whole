@@ -47,6 +47,16 @@ struct AccessSettingsCard: View {
     let state: WindowState
 
     var body: some View {
+        VStack(spacing: AppearanceGrid.gap) {
+            access
+            SettingsCard {
+                UsageRow(showsMessage: true)
+                UsageNeverRow()
+            }
+        }
+    }
+
+    private var access: some View {
         SettingsCard {
             FullDiskAccessRow(status: state.access.status) { state.requestAccess() }
             ScreenRecordingRow(capture: state.capture)

@@ -44,6 +44,7 @@ import WholeKit
     /// Starts a test unless one runs. Closing the popover doesn't stop it; `stop()` does.
     func start() {
         guard !pinned else { return }
+        UsageModel.shared.recorder.used(.speedTest)
         Task { await coordinator.start() }
     }
 

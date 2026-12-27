@@ -48,7 +48,8 @@ import Testing
 
     @Test func startsOnTheWelcomeWithEveryPage() {
         let flow = OnboardingFlow()
-        #expect(flow.steps == [.welcome, .tools, .quickCapture, .keepAwake, .fullDiskAccess, .appearance, .done])
+        #expect(
+            flow.steps == [.welcome, .tools, .quickCapture, .keepAwake, .fullDiskAccess, .appearance, .usage, .done])
         #expect(flow.step == .welcome)
         #expect(flow.canContinue)
         #expect(!flow.canGoBack)
@@ -230,7 +231,7 @@ import Testing
         var flow = OnboardingFlow(screenRecording: .granted)
         flow.update(Self.report(.granted))
         flow.update(LidAccess.allowed)
-        #expect(flow.steps == [.welcome, .tools, .appearance, .done])
+        #expect(flow.steps == [.welcome, .tools, .appearance, .usage, .done])
     }
 
     @Test func thePagesDontChangeOnceSettled() {

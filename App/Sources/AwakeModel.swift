@@ -124,6 +124,7 @@ import WholeKit
         guard !pinned else { return pin(on: true) }
         let (duration, lidClosed) = (duration, lidClosed)
         askedForLid = lidClosed
+        UsageModel.shared.recorder.used(.keepAwake)
         Task { await coordinator.start(duration, lidClosed: lidClosed) }
     }
 

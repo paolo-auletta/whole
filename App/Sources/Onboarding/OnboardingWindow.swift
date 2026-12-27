@@ -169,6 +169,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private func primary() {
         guard let model else { return }
         if model.flow.asksToReopen { return onReopen() }
+        if model.flow.step == .usage { UsageModel.shared.passedOnboarding() }
         if model.flow.advance() { return finish() }
         moved()
     }

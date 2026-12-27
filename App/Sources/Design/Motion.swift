@@ -229,6 +229,14 @@ enum WholeMotion {
     static let agentRests = Duration.seconds(3.2)
     /// The agent that's asked rising in its Dock.
     static let dockLift = Animation.spring(duration: 0.4, bounce: 0.35)
+    /// The usage message (`UsageMessage`): its rows counting up, then lighting as sharing is turned on, one after another;
+    /// and how long the popover says thanks.
+    static func usageRow(_ index: Int, arriving: Bool = false) -> Animation? {
+        isReduced ? nil : Animation.smooth(duration: 0.4).delay(0.055 * Double(index) + (arriving ? 0.3 : 0))
+    }
+    static let usageThanks = Duration.seconds(1.8)
+    /// Until the popover's question is folded: the panel's own time (`drawer`), and a little.
+    static let usageFold = Duration.seconds(0.4)
     /// From the welcome to the first page and back, in a window that stays still. The picture leads, sliding in from the
     /// side the user is going to; the words follow it and the welcome leaves at once, both with less motion. Going back
     /// everything leaves together, faster.

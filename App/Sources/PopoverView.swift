@@ -96,6 +96,9 @@ struct PopoverView: View {
     @State private var firstRows: [PopoverSection: CGFloat] = [:]
     @State private var headerHeight: CGFloat = 0
     @State private var footerHeight: CGFloat = 0
+    /// The usage question's, while there's one (`UsageQuestion`).
+    @State private var questionHeight: CGFloat = 0
+    private let usage = UsageModel.shared
     /// Global ⌘D opens the Monitor's disk drawer (on appear if switching tabs, or in place if Monitor is shown).
     @State private var openDiskOnAppear = false
     @State private var openDiskTrigger = 0
@@ -109,6 +112,7 @@ struct PopoverView: View {
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headerHeight = $0 }
             sections
+            if usage.hasQuestion { question }
             VStack(spacing: 0) {
                 Divider()
                 PopoverFooter(
@@ -142,6 +146,7 @@ struct PopoverView: View {
             if let height { onResize(CGSize(width: PanelGrid.width, height: height)) }
         }
         #if DEBUG
+            .overlay { DebugPointerShown() }
             // `-WholeDebugPopoverSwitch`: the gallery's panel switches sections on a timer, for frame captures.
             .onReceive(NotificationCenter.default.publisher(for: PopoverView.debugToggle)) { _ in
                 let all = tabs
@@ -199,7 +204,23 @@ struct PopoverView: View {
     /// The chrome and the shown section, once all are measured.
     private var neededHeight: CGFloat? {
         guard headerHeight > 0, footerHeight > 0, let sectionHeight else { return nil }
-        return headerHeight + sectionHeight + footerHeight
+        guard !asks || questionHeight > 0 else { return nil }
+        return headerHeight + sectionHeight + (asks ? questionHeight : 0) + footerHeight
+    }
+
+    private var asks: Bool { usage.hasQuestion && usage.question != .closed }
+    private var folds: Bool { usage.hasQuestion && usage.question == .closed }
+
+    /// Answered, it takes the room the panel's edge leaves it as that comes up, so the section over it doesn't move.
+    private var question: some View {
+        UsageQuestion(model: usage) {
+            usage.presented = true
+            onOpenWindow(.settings)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { questionHeight = $0 }
+        .frame(minHeight: asks ? questionHeight : 0, maxHeight: questionHeight, alignment: .top)
+        .clipped()
     }
 
     private var sections: some View {
@@ -243,8 +264,9 @@ struct PopoverView: View {
         // section hangs from the header and the frame uncovers it. Without `minHeight: 0` a section taller than the
         // panel overflowed and was centered, so everything jumped up, the header off the top, until the frame caught
         // up.
-        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+        .frame(minHeight: 0, maxHeight: folds ? sectionHeight ?? .infinity : .infinity, alignment: .top)
         .clipped()
+        .layoutPriority(folds ? 1 : 0)
         .overlay(alignment: .top) {
             // The divider under the first row, the same place in every section: it doesn't fade with them. The sections keep
             // an unseen one in its place.

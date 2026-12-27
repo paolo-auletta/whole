@@ -40,7 +40,7 @@ import WholeKit
     }
 }
 
-/// The onboarding: Welcome → Tools → Quick Capture → Keep Awake → Full Disk Access → Appearance → You're set (only the
+/// The onboarding: Welcome → Tools → Quick Capture → Keep Awake → Full Disk Access → Appearance → Usage → You're set (only the
 /// pages needed; `OnboardingFlow`), in its own window. The welcome is centered; its picture and words then slide in over the same window, and every
 /// other page is a headline (`OnboardingTitle`) over short rows, a card each, on the left, beside one picture as tall as
 /// the window. What leaves fades out before what's next fades in, and the dots and the buttons stay where they are.
@@ -85,6 +85,9 @@ struct OnboardingView: View {
             model.flow.holdsLid = on && model.canHoldLid
         }
         .onChange(of: model.capture.screenRecording) { _, access in model.recording(access) }
+        #if DEBUG
+            .overlay { DebugPointerShown() }
+        #endif
     }
 
     private func transition(_ flow: OnboardingFlow) -> AnyTransition {
@@ -117,7 +120,7 @@ struct OnboardingView: View {
 
     private func setup(_ flow: OnboardingFlow, started: Bool) -> some View {
         // Behind the welcome the first page waits, and the last one leaves as it was.
-        let step = started ? flow.step : flow.step == .done ? .appearance : .tools
+        let step = started ? flow.step : flow.step == .done ? .usage : .tools
         return HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Self.gap) {
                 // The welcome isn't one of the steps.
@@ -169,8 +172,12 @@ struct OnboardingView: View {
                 case .fullDiskAccess:
                     FullDiskAccessRow(status: model.flow.status, reopens: model.flow.needsReopen) { model.allow() }
                 case .appearance: AppearanceChoices()
+                case .usage:
+                    UsageRow()
+                    UsageNeverRow()
                 }
             }
+            if step == .usage { UsageNote().padding(.horizontal, WholeMetrics.windowCardInset) }
         }
     }
 
@@ -184,6 +191,7 @@ struct OnboardingView: View {
         case .quickCapture: .init(lead: "Press", rest: "to copy text", keys: model.capture.shortcutKeys)
         case .fullDiskAccess: .init(lead: "See everything", rest: "that fills your disk")
         case .appearance: .init(lead: "Make it yours", rest: "it changes as you pick")
+        case .usage: .init(lead: "Help improve Whole", rest: "only if you want to")
         case .done: .init(lead: "You’re set", rest: "Whole is in your menu bar, and with your agent")
         }
     }
@@ -199,6 +207,7 @@ struct OnboardingView: View {
         case .tools, .keepAwake, .appearance: MenuBarPreview(model: model)
         case .quickCapture: QuickCaptureSteps(capture: model.capture, scene: true)
         case .fullDiskAccess: ProtectedFoldersPicture(measured: model.flow.status.isGranted)
+        case .usage: UsagePicture(sharing: UsageModel.shared.isSharing)
         }
     }
 
@@ -229,7 +238,7 @@ struct OnboardingView: View {
     static func primaryLabel(_ step: OnboardingStep) -> String {
         switch step {
         case .welcome: "Get Started"
-        case .tools, .keepAwake, .quickCapture, .fullDiskAccess, .appearance: "Continue"
+        case .tools, .keepAwake, .quickCapture, .fullDiskAccess, .appearance, .usage: "Continue"
         case .done: "Open Whole"
         }
     }

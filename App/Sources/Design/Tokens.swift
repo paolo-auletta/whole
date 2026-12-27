@@ -291,6 +291,8 @@ enum WholeOpacity {
     static let dimmed = 0.4
     /// The parts of a bar that aren't hovered, while one is.
     static let muted = 0.3
+    /// The usage message while it isn't shared: quieter, and still easy to read.
+    static let resting = 0.72
     /// A row the user left out of Quick Clean: its words, and its icon without its color.
     static let unpicked = 0.5
     /// A shortcut's keys after the name on a primary capsule.

@@ -367,6 +367,8 @@ final class StatusItemController: NSObject {
         // window open there'd be no Dock icon to bring it back, and the panel could never open again.
         if NSApp.isHidden { NSApp.unhideWithoutActivation() }
         section = preferences.popover.restored(section)
+        // Before the panel measures itself, so it opens with its question in place.
+        UsageModel.shared.popoverOpened()
         let view = PopoverView(
             model: model, network: network, awake: awake, clean: clean, disk: disk, section: section,
             preferences: preferences,

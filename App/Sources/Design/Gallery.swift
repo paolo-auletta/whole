@@ -13,7 +13,7 @@
         /// Whether the app was launched for the gallery (`-WholeDebugGallery light|dark`), for the main window alone
         /// (`-WholeDebugWindow light|dark`, with `-WholeDebugWindowSection agents|tools|settings` for another
         /// page, `-WholeDebugWindowSize 900x700` for a size that isn't saved), or for the onboarding window alone (`-WholeDebugOnboarding light|dark`,
-        /// with `-WholeDebugOnboardingStep tools|keepAwake|quickCapture|fullDiskAccess|appearance|done` for a later page, `-WholeDebugAccess denied` to pin
+        /// with `-WholeDebugOnboardingStep tools|keepAwake|quickCapture|fullDiskAccess|appearance|usage|done` for a later page, `-WholeDebugAccess denied` to pin
         /// the access it shows, `-WholeDebugGrantIn 3` to grant it later, `-WholeDebugGuide YES` to press Allow at
         /// once and `-WholeDebugOnboardingAdvance 2` to press the primary button every 2 s). Alone, the onboarding has
         /// no status item: `-WholeDebugOnboardingStep done` without `-WholeDebugOnboarding` opens it in the full app,

@@ -62,6 +62,8 @@ private struct PointerMoves: ViewModifier {
         private(set) var point: CGPoint?
         /// Held since `5:down`, so it drags where it goes, until `6:up`.
         private(set) var pressed = false
+        /// On the window's sheet, which draws it then.
+        private(set) var inSheet = false
         /// Counted for the film (`DebugPointerShown`).
         private(set) var clicks = 0
         /// 2 for the second of two quick clicks, as the system counts them.
@@ -85,12 +87,14 @@ private struct PointerMoves: ViewModifier {
                     try? await Task.sleep(until: opened + .seconds(time), clock: .continuous)
                     if parts[1] == "panel" || parts[1] == "window" {
                         panel = windows.first { ($0 is NSPanel) == (parts[1] == "panel") } ?? panel
+                        inSheet = false
                     } else if parts[1] == "snap" {
                         snap(panel)
                     } else if parts[1] == "popover" {
                         panel = panel.childWindows?.first(where: { $0.isVisible }) ?? panel
                     } else if parts[1] == "sheet" {
                         panel = panel.attachedSheet ?? panel
+                        inSheet = panel.isSheet
                     } else if parts[1] == "click" {
                         clicks += 1
                         clickCount = -clickedAt.timeIntervalSinceNow < NSEvent.doubleClickInterval ? 2 : 1
@@ -205,10 +209,11 @@ private struct PointerMoves: ViewModifier {
     struct DebugPointerShown: View {
         private static let on = UserDefaults.standard.bool(forKey: "WholeDebugPointerShown")
         @State private var down = false
+        var inSheet = false
 
         var body: some View {
             let pointer = DebugPointer.shared
-            if Self.on, let point = pointer.point {
+            if Self.on, pointer.inSheet == inSheet, let point = pointer.point {
                 Image(nsImage: NSCursor.arrow.image)
                     .scaleEffect(down || pointer.pressed ? 0.8 : 1, anchor: .topLeading)
                     .animation(.easeOut(duration: 0.1), value: down || pointer.pressed)
