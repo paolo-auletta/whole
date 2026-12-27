@@ -924,6 +924,12 @@
                 Specimen("Available release in the footer") {
                     PopoverFooter(update: "0.1.1") { _ in }.frame(width: PanelGrid.width)
                 }
+                Specimen("Settings · Check for updates and revisit a dismissed release") {
+                    HStack(spacing: WholeMetrics.barGap) {
+                        UpdateBarAction(version: nil) {}
+                        UpdateBarAction(version: "0.1.1") {}
+                    }
+                }
                 Specimen("Update confirmation") {
                     UpdateSummary(
                         release: .init(

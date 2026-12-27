@@ -13,23 +13,19 @@ struct PageBar: View {
         let step =
             state.section == .disk
             ? QuickCleanStep(clean, scanning: state.disk.rechecksCaches) : nil
-        let update = UpdateNotice.shared.notice
+        let updates = UpdateNotice.shared
+        let settings = state.section == .settings
+        let update = settings ? updates.available?.version : updates.notice
         WindowBar(
             section: $state.section, back: step.flatMap { back($0, clean.page) }
         ) { full in
             HStack(spacing: WholeMetrics.barGap) {
-                if let update, case .closed = clean.page.state {
-                    WindowBarPiece(step: update, edge: .trailing) {
-                        Button(action: UpdateNotice.shared.present) {
-                            HStack(spacing: WholeMetrics.boxGap) {
-                                DrawnSymbol(name: "arrow.down.circle.fill").font(WholeType.headline)
-                                Text("Update")
-                                Text(update).font(WholeType.body).foregroundStyle(.secondary).monospacedDigit()
-                            }
-                        }
-                        .buttonStyle(UpdateButtonStyle(base: WindowBarItemStyle(leads: true, fills: true)))
+                if settings || (update != nil && !clean.reviewOpen) {
+                    UpdateBarAction(version: update) {
+                        updates.present()
+                        if update == nil { updates.check() }
                     }
-                    .shimmer(active: state.visible && !UpdateNotice.shared.presented, bar: true, once: true)
+                    .shimmer(active: !settings && state.visible && !updates.presented, bar: true, once: true)
                     .transition(WholeMotion.barPiece)
                 } else if let step {
                     QuickCleanPiece(
@@ -64,6 +60,30 @@ struct PageBar: View {
         return WindowBarBack(
             label: step == .message && !flow.isRunning ? "Back to Disk" : "Cancel", enabled: !flow.isRunning,
             action: flow.close)
+    }
+}
+
+/// Settings always offers a manual check, including when automatic notices are disabled.
+struct UpdateBarAction: View {
+    let version: String?
+    let action: () -> Void
+
+    var body: some View {
+        WindowBarPiece(step: version, edge: .trailing) {
+            Button(action: action) {
+                HStack(spacing: WholeMetrics.boxGap) {
+                    if let version {
+                        DrawnSymbol(name: "arrow.down.circle.fill").font(WholeType.headline)
+                        Text("Update")
+                        Text(version).font(WholeType.body).foregroundStyle(.secondary).monospacedDigit()
+                    } else {
+                        Image(systemName: "arrow.clockwise").font(WholeType.title)
+                        Text("Check for Updates")
+                    }
+                }
+            }
+            .buttonStyle(UpdateButtonStyle(base: WindowBarItemStyle(leads: true, fills: true)))
+        }
     }
 }
 
