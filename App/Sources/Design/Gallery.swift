@@ -322,6 +322,7 @@
         @State var page: GalleryPage?
         @State private var cornerStyle = CornerStyle.squircle
         @State private var customMinutes = 90
+        @State private var customDraft: String?
         /// The theme the specimens show: the corners picked here, on the selected surface. The specimens' own panel
         /// shapes use it too, not only the views inside them.
         private var theme: WholeTheme { WholeTheme(cornerStyle: cornerStyle, surfaceStyle: surface) }
@@ -1600,6 +1601,12 @@
                         ToolGuide(network: true)
                         ToolGuide(network: false)
                         AwakePresetEditor(awake: GalleryWindow.state.awake)
+                        AwakeCustomDuration(
+                            minutes: customMinutes, draft: $customDraft, change: { customMinutes = $0 },
+                            cancel: { customMinutes = 90 }
+                        ).frame(
+                            width: PanelGrid.width - PanelGrid.cardWidth - PanelGrid.cardGap - 2 * PanelGrid.surface - 2
+                                * PanelGrid.surfacePadding)
                         AwakeTimePicker(minutes: customMinutes) { customMinutes = $0 }.frame(width: 240)
                     }.frame(width: WindowGrid(width: 720).column)
                 }

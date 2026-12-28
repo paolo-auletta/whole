@@ -28,6 +28,17 @@ struct AwakePanelView: View {
     static let stop = KeyboardShortcut(".", modifiers: .command)
 
     @State private var customEditing = false
+    @State private var draft: String?
+    private var invalidDraft: Bool { draft != nil && draft.flatMap(AwakeRuler.parse) == nil }
+
+    private func startSession() {
+        if let draft {
+            guard let minutes = AwakeRuler.parse(draft) else { return }
+            awake.select(.minutes(minutes))
+            self.draft = nil
+        }
+        awake.start()
+    }
 
     var body: some View {
         let snapshot = awake.snapshot
@@ -55,7 +66,7 @@ struct AwakePanelView: View {
     /// aligned as Network's test line is. Switching between two rows, one row or the custom editor never resizes it.
     private func hero(_ snapshot: KeepAwakeCoordinator.Snapshot) -> some View {
         HStack(spacing: PanelGrid.cardGap) {
-            AwakeGauge(session: snapshot.session, start: snapshot.isOn ? nil : { awake.start() })
+            AwakeGauge(session: snapshot.session, start: snapshot.isOn || invalidDraft ? nil : { startSession() })
                 .frame(width: PanelGrid.cardWidth)
             VStack(alignment: .leading, spacing: 0) {
                 choices(snapshot)
@@ -76,9 +87,9 @@ struct AwakePanelView: View {
 
     @ViewBuilder private func choices(_ snapshot: KeepAwakeCoordinator.Snapshot) -> some View {
         ZStack(alignment: .topLeading) {
-            if customEditing, !snapshot.isOn {
-                AwakeCustomDuration(duration: awake.duration) {
-                    awake.select($0)
+            if customEditing, !snapshot.isOn, case .minutes(let minutes) = awake.duration {
+                AwakeCustomDuration(minutes: minutes, draft: $draft) {
+                    awake.select(.minutes($0))
                 } cancel: {
                     customEditing = false
                 }
@@ -111,7 +122,7 @@ struct AwakePanelView: View {
         }
         .wholeAnimation(WholeMotion.swap, value: customEditing)
         .wholeAnimation(WholeMotion.swap, value: snapshot.isOn)
-        .onChange(of: snapshot.isOn) { _, isOn in if isOn { customEditing = false } }
+        .onChange(of: snapshot.isOn) { _, isOn in if isOn { customEditing = false; draft = nil } }
     }
 
     /// While Keep awake runs: timed sessions offer a titled row of add-time pills centered in the two-row slot;
@@ -181,7 +192,8 @@ struct AwakePanelView: View {
                 if snapshot.isOn {
                     ShortcutButton("Stop", shortcut: Self.stop) { awake.stop() }
                 } else {
-                    ShortcutButton("Start", shortcut: Self.start) { awake.start() }
+                    ShortcutButton("Start", shortcut: Self.start, bindsShortcut: draft == nil) { startSession() }
+                        .disabled(invalidDraft)
                 }
             }
             .fixedSize()
@@ -372,54 +384,188 @@ private struct ChartGaugeHighlight: ViewModifier {
     }
 }
 
-/// Take the same space as the preset grid. Start always uses the visible duration.
-private struct AwakeCustomDuration: View {
-    let duration: AwakeDuration
-    let onChange: (AwakeDuration) -> Void
+/// The preset grid's two rows, with Back centered over the Return keycap.
+struct AwakeCustomDuration: View {
+    let minutes: Int
+    @Binding var draft: String?
+    let change: (Int) -> Void
     let cancel: () -> Void
+    @FocusState private var typing: Bool
+    @State private var hovering = false
+    @GestureState private var offset: CGFloat = 0
+
+    private var base: Int { draft.flatMap(AwakeRuler.parse) ?? minutes }
+    private var value: Int { AwakeRuler.dragged(from: base, by: offset) }
+    private var invalid: Bool { draft != nil && draft.flatMap(AwakeRuler.parse) == nil }
 
     var body: some View {
-        let gap = ChoiceGrid<AwakeDuration>.gap
-        GeometryReader { proxy in
-            let cell = (proxy.size.width - 2 * gap) / 3
-            HStack(alignment: .bottom, spacing: gap) {
-                AwakeTimePicker(minutes: total, compact: true) { onChange(.minutes($0)) }
-                    .frame(width: 2 * cell + gap)
-                Button(action: cancel) {
-                    Text("Back")
-                }
-                .buttonStyle(SegmentButtonStyle(selected: false, fills: true))
-                .frame(width: cell)
-                .accessibilityLabel("Back to presets")
+        HStack(alignment: .bottom, spacing: WholeMetrics.edgeInset) {
+            VStack(spacing: 0) {
+                entry.frame(height: SegmentButtonStyle.gridRowHeight)
+                ruler
             }
+            Button(action: back) {
+                Image(systemName: "chevron.left").font(WholeType.chevron)
+                    .frame(width: Keycap.size, height: Keycap.size)
+                    .background(Circle().fill(hovering ? WholeFill.surface : .clear))
+                    .frame(height: SegmentButtonStyle.gridRowHeight)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.still).clickPointer()
+            .pointerOver { hovering = $0 }
+            // The ticks sit at the second row's center before the inter-row gap.
+            .padding(.bottom, ChoiceGrid<AwakeDuration>.gap)
+            .accessibilityLabel("Back to presets")
+            .keyboardShortcut(typing ? nil : .cancelAction)
         }
         .frame(height: AwakeTimePicker.height)
     }
 
-    private var total: Int {
-        guard case .minutes(let minutes) = duration else { return 60 }
-        return minutes
+    private var entry: some View {
+        Group {
+            if draft != nil {
+                TextField("Duration", text: Binding(get: { draft ?? "" }, set: { draft = $0 }))
+                    .textFieldStyle(.plain)
+                    .multilineTextAlignment(.center)
+                    .frame(height: SegmentButtonStyle.gridRowHeight)
+                    .focused($typing)
+                    .onAppear { typing = true }
+                    .onSubmit { if !invalid { finish() } }
+                    .onExitCommand { draft = nil }
+                    .onChange(of: typing) { _, active in if !active { finish() } }
+                    .foregroundStyle(invalid ? AnyShapeStyle(WholeColors.errorText) : AnyShapeStyle(.primary))
+                    .accessibilityHint("Enter minutes or hours and minutes, up to 168 hours")
+            } else {
+                Button {
+                    draft = AwakeRuler.label(minutes)
+                } label: {
+                    Text(AwakeRuler.label(value)).lineLimit(1).minimumScaleFactor(0.75)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
+                }
+                .buttonStyle(.still).clickPointer()
+                .accessibilityHint("Edit duration")
+            }
+        }
+        .font(WholeType.headline).monospacedDigit()
+    }
+
+    private func finish() {
+        if let next = draft.flatMap(AwakeRuler.parse) { change(next) }
+        draft = nil
+    }
+
+    private func back() {
+        finish()
+        cancel()
+    }
+
+    private func step(_ count: Int) {
+        let next = AwakeDuration.Component.minutes.adjust(value, by: count)
+        draft = nil
+        change(next)
+    }
+
+    private var ruler: some View {
+        GeometryReader { proxy in
+            let pitch = max(WholeMetrics.hairlineWidth, proxy.size.width / CGFloat(AwakeRuler.visibleIntervals))
+            let start = base
+            let center = min(
+                CGFloat(AwakeDuration.maximum), max(1, CGFloat(start) + offset * CGFloat(AwakeRuler.minutesPerTick)))
+            ticks(center: center, pitch: pitch)
+                .frame(width: proxy.size.width, height: proxy.size.height + WholeMetrics.edgeInset)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 1)
+                        .updating($offset) { drag, ticks, _ in ticks = -drag.translation.width / pitch }
+                        .onEnded { drag in
+                            draft = nil
+                            change(AwakeRuler.dragged(from: start, by: -drag.translation.width / pitch))
+                        })
+        }
+        .background(ScrollWheelCatcher(onStep: step))
+        .focusable()
+        .onKeyPress(.leftArrow) {
+            step(-AwakeRuler.minutesPerTick); return .handled
+        }
+        .onKeyPress(.rightArrow) {
+            step(AwakeRuler.minutesPerTick); return .handled
+        }
+        .onKeyPress(.upArrow) {
+            step(1); return .handled
+        }
+        .onKeyPress(.downArrow) {
+            step(-1); return .handled
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Duration")
+        .accessibilityValue(AwakeRuler.label(value))
+        .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
+    }
+
+    private func ticks(center: CGFloat, pitch: CGFloat) -> some View {
+        Canvas { context, size in
+            let middle = size.width / 2
+            let axis = SegmentButtonStyle.gridRowHeight / 2
+            let unit = CGFloat(AwakeRuler.minutesPerTick)
+            let radius = AwakeRuler.visibleIntervals / 2 + 1
+            let nearest = Int(center / unit)
+            for index in (nearest - radius)...(nearest + radius) {
+                let minute = index * AwakeRuler.minutesPerTick
+                guard (0...AwakeDuration.maximum).contains(minute) else { continue }
+                let x = middle + (CGFloat(index) - center / unit) * pitch
+                if abs(x - middle) > pitch / 3 {
+                    let major = minute.isMultiple(of: 30)
+                    let quarter = minute.isMultiple(of: 15)
+                    let height = major ? WholeMetrics.iconGap : quarter ? WholeMetrics.statGap : WholeMetrics.edgeInset
+                    let width = WholeMetrics.lineGap
+                    let rect = CGRect(x: x - width / 2, y: axis - height / 2, width: width, height: height)
+                    context.fill(
+                        Path(roundedRect: rect, cornerRadius: width / 2),
+                        with: .color(.primary.opacity(major ? 0.55 : quarter ? 0.35 : 0.24)))
+                }
+                if minute > 0 && (minute.isMultiple(of: 60) || minute == 30) {
+                    let label = Text(minute == 30 ? "30 min" : "\(minute / 60)h").font(WholeType.caption)
+                        .foregroundStyle(.secondary)
+                    // Fade the whole label before an edge would cut through its text.
+                    let resolved = context.resolve(label)
+                    let clearance = min(x, size.width - x) - resolved.measure(in: size).width / 2
+                    guard clearance > 0 else { continue }
+                    var text = context
+                    text.opacity = min(1, clearance / pitch)
+                    text.draw(resolved, at: CGPoint(x: x, y: size.height - WholeMetrics.edgeInset), anchor: .center)
+                }
+            }
+            let width = WholeMetrics.lineGap + WholeMetrics.hairlineWidth
+            let rect = CGRect(
+                x: middle - width / 2, y: axis - WholeMetrics.inset / 2, width: width, height: WholeMetrics.inset)
+            context.fill(Path(roundedRect: rect, cornerRadius: width / 2), with: .color(WholeColors.awake(at: 0.25)))
+        }
+        .mask(
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0), .init(color: .black, location: 0.14),
+                    .init(color: .black, location: 0.86), .init(color: .clear, location: 1),
+                ], startPoint: .leading, endPoint: .trailing))
     }
 }
 
-/// The same controls adjust a saved preset and the menu's live selection. Minutes carry across hours.
+/// The separate hours and minutes steppers used in Settings.
 struct AwakeTimePicker: View {
     @Environment(\.wholeTheme) private var theme
     let minutes: Int
-    var compact = false
     let change: (Int) -> Void
 
     static let height = 2 * SegmentButtonStyle.gridRowHeight + ChoiceGrid<AwakeDuration>.gap
 
     var body: some View {
         let shape = theme.shape(.card)
-        HStack(spacing: compact ? WholeMetrics.lineGap : WholeMetrics.edgeInset) {
+        HStack(spacing: WholeMetrics.edgeInset) {
             part(.hours)
             Rectangle().fill(WholeColors.hairline)
                 .frame(width: WholeMetrics.hairlineWidth, height: SegmentButtonStyle.gridRowHeight)
             part(.minutes)
         }
-        .padding(.horizontal, compact ? WholeMetrics.lineGap : WholeMetrics.edgeInset)
+        .padding(.horizontal, WholeMetrics.edgeInset)
         .frame(height: Self.height)
         .background(shape.fill(WholeFill.surface))
         .overlay(
@@ -427,7 +573,7 @@ struct AwakeTimePicker: View {
     }
 
     private func part(_ component: AwakeDuration.Component) -> some View {
-        DurationPart(component: component, minutes: minutes, compact: compact) { delta in
+        DurationPart(component: component, minutes: minutes) { delta in
             let next = component.adjust(minutes, by: delta)
             if minutes != next { change(next) }
         }
@@ -438,7 +584,6 @@ private struct DurationPart: View {
     @Environment(\.wholeTheme) private var theme
     let component: AwakeDuration.Component
     let minutes: Int
-    let compact: Bool
     let onStep: (Int) -> Void
     @State private var hoveredStep: Int?
     private var hours: Bool { component == .hours }
@@ -465,10 +610,10 @@ private struct DurationPart: View {
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: WholeMetrics.lineGap) {
                     Text(hours ? String(value) : String(format: "%02d", value))
-                        .font(compact ? WholeType.headline : WholeType.value).monospacedDigit()
+                        .font(WholeType.value).monospacedDigit()
                         .contentTransition(WholeMotion.stepTransition(value: Double(value)))
                         .wholeAnimation(WholeMotion.step, value: value)
-                    Text(unit).font(compact ? WholeType.caption : WholeType.unit).foregroundStyle(.secondary)
+                    Text(unit).font(WholeType.unit).foregroundStyle(.secondary)
                 }
                 .lineLimit(1).minimumScaleFactor(0.75)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -514,7 +659,7 @@ private struct DurationPart: View {
                 .imageScale(.small)
                 .foregroundStyle(hoveredStep == delta ? .primary : .secondary)
                 .frame(
-                    width: compact ? WholeMetrics.inset : WholeMetrics.chevronSlot,
+                    width: WholeMetrics.chevronSlot,
                     height: SegmentButtonStyle.gridRowHeight
                 )
                 .contentShape(Rectangle())

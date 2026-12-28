@@ -105,11 +105,15 @@ keeps it awake with the lid closed. One `KeepAwakeCoordinator` for the app, shar
     or a lit tick would change (`AwakeSchedule`, a `TimelineView` schedule: once a minute or less, every second in the
     last minute), only while the section shows; never off or until stopped.
   - **The lengths** (`ChoiceGrid`, 3 × 2 with 4 pt gutters): `15 min`, `30 min`, `1 h`, `2 h`, `∞` (until stopped) and `Custom` (which
-    opens the shared `AwakeTimePicker` across the first two columns, with Back in the lower right cell). The chosen preset uses the
-    selected fill. Double-clicking a preset starts it immediately. Custom opens on one click.
-    Hours and minutes share one surface. Click either value for common choices, hold its arrows to step,
-    scroll, use the keyboard arrows or adjust with VoiceOver. Minute steps carry across hours.
-    The menu remembers the displayed time and Start uses it immediately.
+    replaces the grid with an editor of the same height). The chosen preset uses the selected fill.
+    Double-clicking a preset starts it immediately. Custom opens on one click.
+    Center the editable duration over the orange marker. The ruler and the Back chevron share the cup's
+    centerline, with Back directly above the Return keycap. Drag left to add time in five-minute steps.
+    The longer marks show quarter and half hours. Label whole hours, plus 30 min near the start.
+    Click the duration to type minutes, `5h35` or `5:35`. Return commits the field and Escape cancels the edit.
+    With the ruler focused, Left and Right step five minutes, Up and Down step one. Scrolling and VoiceOver
+    adjustment step one minute. Back returns to presets with the selected duration. Start uses it immediately.
+    Settings keeps separate hour and minute steppers for editing saved presets.
     While Keep awake runs on a timed length, the grid shows quick extension pills (`+15 min`, `+30 min`, `+1 h`) that
     add time without restarting assertions or the lid hold. These are the initial values. Tools → Keep Awake
     edits both grids in reading order. Four starting durations and three extensions accept one minute through
