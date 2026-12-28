@@ -10,7 +10,7 @@ These come first. Every specific rule below follows from one of them.
    a view feels busy, take away labels, axes, dots, borders and colors until it stops. Minimal doesn't mean
    incomplete: what's left still answers the question.
 2. **Never show the same number twice.** Each fact appears once per view. The gauge shows the value now, so the
-   trend under it shows something else (the peak and average over the span), not the value now again.
+   trend under it shows something else (the average over the span), not the value now again.
 3. **Glanceable first, detail on demand.** The menu bar answers in one look, the popover in a second, and a
    click opens the detail (a trend). Nothing is hidden that the user needs, and nothing is shown before it's
    needed.
@@ -54,9 +54,9 @@ numbers and the disk headline keep their proportions (`WholeType`):
 | Title | Semibold | 13 pt | Header and section titles, a notice's heading, a figure that leads its words (`2.8 GB purgeable`) |
 | Emphasis | Medium | 13 pt | A capsule's label, the window bar's items |
 | Body | Regular | 13 pt | Words beside a value ("available", "purgeable"), a list's rows |
-| Label | Medium | 12 pt | Gauge names, chart and row headers, a popover detail's title (`DetailHeader`, primary, as a `SwitchRow`'s), human status and error lines (with `.monospacedDigit()` when digits appear), a footer's action |
-| Strong | Semibold | 12 pt | A confirmation (`✓ Allowed`), the symbol in an action (a capsule's arrow, a close ×) |
-| Unit | Medium | 11 pt | The `%` after a gauge's percentage, a keycap's key, `ExpandingSegmentedControl` options |
+| Label | Medium | 12 pt | Gauge names, row headers, human status and error lines (with `.monospacedDigit()` when digits appear), a footer's action |
+| Strong | Semibold | 12 pt | A popover detail’s title, a confirmation (`✓ Allowed`), the symbol in an action (a capsule's arrow, a close ×) |
+| Unit | Medium | 11 pt | Core inspection, the `%` after a gauge's percentage, a keycap's key, compact `SegmentedControl` options |
 | Chevron | Semibold | 11 pt | A row's or a menu's chevron |
 | Caption | Regular | 11 pt | Secondary words in Rounded: a row's note, a notice's second line, the legend's names |
 | Micro | Medium | 10 pt | The breadcrumbs' separators |
@@ -65,9 +65,9 @@ A weight is never set by hand (`.weight`, `.fontWeight`): a style that needs ano
 `WholeType.catalog` lists them all, and the Gallery's Type page shows it.
 
 - **Structured data and technical readouts are Geist Mono** (`WholeType.Mono`): measurements, stats, sizes, counts,
-  temperatures, and units (`peak 83%  avg 22%`, `busiest 46%`, `206 GB used of 245 GB`, a gauge's temperature, memory
-  legend amounts), file paths, chart time axes (`3 min ago`), `FactsTip` detail lines (`541 folders couldn’t be read`),
-  and version stamps (`Whole 0.1.0`). Human UI copy — names, titles, headline numbers, drawer headings, status lines
+  temperatures, and units (`avg 46%`, `206 GB used of 245 GB`, a gauge's temperature, memory
+  legend amounts), file paths, `FactsTip` detail lines (`541 folders couldn’t be read`),
+  and version stamps (`Whole 0.1.0`). Human UI copy — names, titles, headline numbers, drawer headings including the sample age, status lines
   (`Scanned 2 h ago`, `Scanned at 14:32`, `Scanning…`, `Collecting…`), timestamps outside a chart, banners, and error
   or warning messages — stays **SF Pro Rounded** (with `.monospacedDigit()` where digits change in place). **One face
   per text run:** a run is all mono or all Rounded, never both (at 10-12 pt two faces in one run read as a mistake). A
@@ -81,7 +81,7 @@ A weight is never set by hand (`.weight`, `.fontWeight`): a style that needs ano
   | `Mono.body` | 12.5 pt | body | A value that leads a small panel (a `BarTip`'s size) |
   | `Mono.label` | 11.5 pt | label | Row stats, list sizes, version stamps |
   | `Mono.caption` | 10.5 pt | caption | Used of total, a temperature, legend amounts, paths, a tip's structured facts, a scan's counts |
-  | `Mono.micro` | 9.5 pt | micro | The time axis |
+  | `Mono.micro` | 9.5 pt | micro | Compact metadata |
 
   Every mono text is set with `Text(mono:_:)` (there's no other API), which narrows its spaces from the face's full
   cell (0.6 em, three times SF's 0.2) to 0.3 em (`WholeType.Mono.space`): the full cell opened a hole in `210 GB` and
@@ -91,7 +91,7 @@ A weight is never set by hand (`.weight`, `.fontWeight`): a style that needs ano
 
 - Numbers that change in place use **monospaced digits** (Geist Mono is monospaced already).
 - There are two text inks: primary for values and what's selected, secondary for names, units, notes, labels in a
-  stat, the time axis, a tip's quieter parts, **transient states** (`Working…`, `Checking…`,
+  stat, a tip's quieter parts, **transient states** (`Working…`, `Checking…`,
   `Collecting…`, in the place and style of what they wait for) and a **disabled** control's label. Tertiary reads at
   about 2:1, so it's for glyphs only (a chevron, an info symbol, the drag hand). Text wears a data color only for a
   warning, an error (`errorText`), or the purgeable amount, and then its text step (§6).
@@ -174,8 +174,8 @@ These are the dataviz rules, applied to Whole:
 
 - One axis per chart. Two measures on different scales get two charts.
 - A single series has no legend: its name is the title.
-- Label sparingly. There's no number on every point: the header carries the summary, and the hover carries the
-  rest.
+- Label sparingly. There's no number on every point: the heading names the time period and the values
+  sit above the lines in each row header. Hover replaces the averages with the selected readings.
 - Lines are thin with a light wash. There are no gridlines or axes in the popover's trends.
 - A gap breaks the line. A single isolated point still shows.
 - Color follows the measure, not its position. Load is always blue, temperature always orange, and throughput takes
@@ -246,7 +246,9 @@ feel, light/dark rendering and system Reduce Motion. No energy measurement is cl
   gauges doesn't fade: it's there as soon as the frame uncovers the drawer and stays through a switch and a close,
   while the disk's divider moves with the bottom edge.
 - The Network's Trend and Apps cross-fade the same way as the Monitor's drawer switch (`WholeMotion.drawer`), under
-  the still `DetailHeader`, while the panel's frame follows.
+  the still `DetailHeader`, while the panel's frame follows. In both, `WholeMotion.detailTransition` fades out
+  the old body over the first 110 ms. The next one starts fading in at 55 ms and finishes with the frame.
+  This keeps app names and chart labels from competing at half opacity.
 - The panel fades in over 0.12 s and out over 0.1 s, ease out. The drawer's frame takes `WholeMotion.drawer`.
 - **The fill on open:** every time the panel opens, the gauges' lit ticks fill up from empty to their
   value together, and the disk bar from half its lit segments (filling all of it took too long). It's a
@@ -280,9 +282,9 @@ feel, light/dark rendering and system Reduce Motion. No energy measurement is cl
   so the content trailed the clicks. The gauges now fill only as the popover opens (`fillsOnOpen`). A plain cross-fade of the whole panel showed both sections and
   two headers at once, and a taller section overflowing the panel was centered, so everything jumped up until the
   frame caught up. Nothing under Reduce Motion.
-- **The trend arrives as one group.** The panel frame leads, carrying the finished charts, time axis and
+- **The trend arrives as one group.** The panel frame leads, carrying the finished charts and
   breakdown rows; the existing drawer fade runs with it, all on `WholeMotion.drawer` (0.22 s, ease in-out).
-  There is no child reveal, stagger or delayed fill on a metric switch. Late per-core readings appear directly,
+  Full motion has no child reveal, stagger or delayed fill on a metric switch. Late per-core readings appear directly,
   new history readings append, and the crosshair works throughout. Header and dividers keep their existing places.
   Reduce Motion switches the frame and content immediately.
 - **Every hover moves alike:** a card's, a row's, a bar item's and a button's highlight fades in and out over

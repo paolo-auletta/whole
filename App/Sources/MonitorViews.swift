@@ -804,11 +804,11 @@ private enum DiskColors {
 }
 
 /// A gauge's trend, opened by clicking it. Kept quiet: no axes or gridlines, one color per measure (load the arc's
-/// blue, temperature its orange), and only numbers the gauge above doesn't already show: each chart's peak and average over
+/// blue, temperature its orange), and only numbers the gauge above doesn't already show: each chart's average over
 /// the span (or the reading under the crosshair), and the span once. Load and temperature are separate charts, each on
 /// its own scale, on one fixed time axis: the last `TrendStyle.span`, ending now. A crosshair snaps to the reading
-/// nearest the pointer, across both, and their values switch to that tick. Below the charts, the cores (CPU) or what
-/// fills the memory (RAM), drawn the same way: a full-width row of blocks.
+/// nearest the pointer, across both, and their values switch to that tick. Below the
+/// charts, the cores (CPU) or what fills the memory (RAM), drawn the same way: a full-width row of blocks.
 ///
 /// In Full motion the drawer carries the finished charts and breakdown rows together: its frame and content fade own
 /// the entrance, so switching metrics never restarts a second reveal inside it. Reduced reveals the charts and
@@ -818,44 +818,14 @@ struct TrendSection: View {
     let metric: MonitorMetric
     let state: MonitorState
 
-    /// The pointer over the charts, as a position across the plot from 0 at the left to 1 at the right: kept as a
-    /// position, not a time, so a still pointer picks the reading under it as the lines move.
-    @State private var hover: Double?
-
     var body: some View {
-        let series = self.series
-        // A fixed span ending now, redrawn on every tick: a short history starts partway across, so the axis's labels
-        // stay true, and values that stopped coming drift left instead of looking fresh.
-        let now = ContinuousClock.now
-        let domain = (now - TrendStyle.span)...now
-        // The crosshair snaps to the reading nearest the pointer, in either chart, so it never marks a moment between
-        // readings or before the first one.
-        let snapped = hover.flatMap { hover in
-            MonitorHistory.time(at: hover, reach: 0, in: domain).flatMap {
-                MonitorHistory.nearestReading(to: $0, in: series.map(\.history), within: domain)
-            }
-        }
-        VStack(alignment: .leading, spacing: WholeMetrics.groupGap) {
-            // The charts, a group apart, and their shared time axis a chart's gap under them.
-            VStack(alignment: .leading, spacing: WholeMetrics.chartGap) {
-                VStack(alignment: .leading, spacing: WholeMetrics.groupGap) {
-                    ForEach(series.indices, id: \.self) { index in
-                        DrawerReveal { reveal in
-                            SeriesChart(
-                                series: series[index], domain: domain, snapped: snapped, hovering: hover != nil,
-                                hover: $hover, reveal: reveal
-                            )
-                        }
-                    }
-                }
-                TimeAxis(hover: snapped.map { now - $0 })
-            }
-            Group {
-                switch metric {
-                case .cpu: DrawerReveal(ready: state.cores != nil) { CoresRow(loads: state.cores, reveal: $0) }
-                case .memory: DrawerReveal(ready: state.memory != nil) { MemoryRow(memory: state.memory, reveal: $0) }
-                case .gpu, .network: EmptyView()
-                }
+        VStack(spacing: WholeMetrics.groupGap) {
+            TrendPlots(series: series, inDrawer: true)
+            switch metric {
+            case .cpu: DrawerReveal(ready: state.cores != nil) { CoresRow(loads: state.cores, reveal: $0) }
+            case .memory:
+                DrawerReveal(ready: state.memory != nil) { MemoryRow(memory: state.memory, reveal: $0) }
+            case .gpu, .network: EmptyView()
             }
         }
     }
@@ -881,33 +851,64 @@ struct TrendSection: View {
 }
 
 /// The Network section's charts (docs/design/README.md, "Network popover"): download, then upload (`SeriesChart`: the
-/// peak and the rate now, the three-minute line with its wash, the crosshair snapping to a reading in either), over one
+/// average rate, the three-minute line with its wash, the crosshair snapping to a reading in either), over one
 /// time axis, each in the direction's hue (`WholeColors.download`, `upload`). A display like the Monitor's trend: no
 /// button, no hover fill; the Trend | Apps switch above it (`DetailHeader`) is what shows the apps. They appear whole
 /// with their section: no build-in.
 struct NetworkCharts: View {
     let state: MonitorState
 
-    /// The pointer over a plot, as `TrendSection`'s.
+    var body: some View {
+        TrendPlots(series: NetworkDirection.allCases.map { TrendSeries.network($0, state: state) })
+    }
+}
+
+/// One pointer across both plots. Keep a fraction so the selection follows the time under a still pointer.
+struct TrendPlots: View {
+    let series: [TrendSeries]
+    var inDrawer = false
+    #if DEBUG
+        var example = ChartSample.enabled
+    #endif
     @State private var hover: Double?
 
     var body: some View {
-        let series = NetworkDirection.allCases.map { TrendSeries.network($0, state: state) }
         let now = ContinuousClock.now
         let domain = (now - TrendStyle.span)...now
+        #if DEBUG
+            // Use one timestamp for every trace, including the sample on the left boundary.
+            let series = example ? self.series.map { $0.sampled(at: now) } : self.series
+        #endif
         let snapped = hover.flatMap { hover in
             MonitorHistory.time(at: hover, reach: 0, in: domain).flatMap {
                 MonitorHistory.nearestReading(to: $0, in: series.map(\.history), within: domain)
             }
         }
-        VStack(alignment: .leading, spacing: WholeMetrics.chartGap) {
-            VStack(alignment: .leading, spacing: WholeMetrics.groupGap) {
+        VStack(spacing: WholeMetrics.chartGap) {
+            VStack(spacing: WholeMetrics.sectionGap) {
                 ForEach(series.indices, id: \.self) { index in
-                    SeriesChart(
-                        series: series[index], domain: domain, snapped: snapped, hovering: hover != nil, hover: $hover)
+                    if inDrawer {
+                        DrawerReveal { reveal in
+                            SeriesChart(series: series[index], domain: domain, snapped: snapped, reveal: reveal)
+                        }
+                    } else {
+                        SeriesChart(series: series[index], domain: domain, snapped: snapped)
+                    }
                 }
             }
-            TimeAxis(hover: snapped.map { now - $0 })
+            TimeAxis(
+                age: snapped.map { now - $0 }, collecting: series.allSatisfy { $0.history.count < 2 })
+        }
+        .overlay {
+            GeometryReader { proxy in
+                Color.clear.contentShape(Rectangle()).pointerMoves { phase in
+                    switch phase {
+                    case .active(let point):
+                        hover = min(max(point.x / max(proxy.size.width, 1), 0), 1)
+                    case .ended: hover = nil
+                    }
+                }
+            }
         }
     }
 }
@@ -951,7 +952,7 @@ struct NetworkChartExample: View {
             .frame(width: PanelGrid.cardWidth)
             SeriesChart(
                 series: series, domain: (now - TrendStyle.span)...now,
-                snapped: nil, hovering: false, hover: .constant(nil)
+                snapped: nil
             ).plot(nil)
                 .frame(height: GaugeView.size)
                 .mask {
@@ -975,7 +976,7 @@ struct NetworkChartExample: View {
 }
 
 /// One measure's history and how to show it.
-private struct TrendSeries {
+struct TrendSeries {
     /// Load and memory in percent, temperatures in °C, the network's throughput in bits per second.
     enum Unit { case percent, celsius, rate }
 
@@ -1023,15 +1024,12 @@ private struct TrendSeries {
 
 }
 
-/// One measure: its name and value, then its line over time with a faint wash beneath.
+/// Keep the entire content width for time. Readings change above the plot without moving it.
 private struct SeriesChart: View, Animatable {
     let series: TrendSeries
     let domain: ClosedRange<ContinuousClock.Instant>
     /// The reading the crosshair snapped to, in this chart or the other (`MonitorHistory.nearestReading`).
     let snapped: ContinuousClock.Instant?
-    /// Whether the pointer is over the charts: the header then shows the reading under the crosshair, or `—`.
-    let hovering: Bool
-    @Binding var hover: Double?
     /// How much of the line has drawn in, from the left, as the trend builds in: 0 to 1. Its wash fades in with it.
     /// The crosshair isn't part of it.
     var reveal: Double = 1
@@ -1051,39 +1049,19 @@ private struct SeriesChart: View, Animatable {
     var body: some View {
         // This chart's value from the tick the crosshair snapped to: missing where it has a gap there.
         let reading = snapped.flatMap { series.history.reading(near: $0, tolerance: Self.sameTick) }
-        VStack(alignment: .leading, spacing: WholeMetrics.chartGap) {
-            RowHeader(title: series.title, stats: stats(reading))
-            GeometryReader { proxy in
-                plot(reading)
-                    .contentShape(Rectangle())
-                    .pointerMoves { phase in
-                        switch phase {
-                        case .active(let point):
-                            let width = max(proxy.size.width - 2 * Self.inset, 1)
-                            hover = min(max((point.x - Self.inset) / width, 0), 1)
-                        case .ended: hover = nil
-                        }
-                    }
-            }
-            .frame(height: TrendStyle.chartHeight)
-            .padding(.horizontal, -Self.inset)
+        let value = snapped == nil ? series.history.mean(in: domain) : reading?.value
+        VStack(spacing: WholeMetrics.lineGap) {
+            RowHeader(
+                title: series.title,
+                stats: [
+                    snapped == nil && value != nil ? .init("avg", series.format(value)) : .init(series.format(value))
+                ])
+            plot(reading).padding(.horizontal, -Self.inset)
+                .frame(height: TrendStyle.chartHeight)
         }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// The reading under the crosshair (missing where this chart has a gap); otherwise the span's peak and average (the
-    /// gauge already shows the value now). Throughput has no gauge (the Network section's is the speed test), so its
-    /// charts show the peak and the value now. The peak comes first in both.
-    private func stats(_ reading: (time: ContinuousClock.Instant, value: Double)?) -> [RowHeader.Stat] {
-        if hovering { return [.init(series.format(reading?.value))] }
-        guard let summary = series.history.summary else { return [.init(MonitorFormat.missing)] }
-        if series.unit == .rate {
-            return [.init("peak", series.format(summary.high)), .init("now", series.format(series.latest))]
-        }
-        return [
-            .init("peak", series.format(summary.high)),
-            .init("avg", series.format(summary.mean)),
-        ]
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(series.title)
+        .accessibilityValue((snapped == nil ? "Average " : "") + series.format(value))
     }
 
     fileprivate func plot(_ reading: (time: ContinuousClock.Instant, value: Double)?) -> some View {
@@ -1155,14 +1133,6 @@ private struct SeriesChart: View, Animatable {
                     with: .color(series.color))
             }
         }
-        .overlay {
-            // For the first two reads, failed ones included: a sensor that can't be read then leaves the chart blank,
-            // and its header says `—`.
-            // A transient state, secondary, in Rounded caption: it stands in for the chart.
-            if series.history.count < 2 {
-                Text("Collecting…").font(WholeType.caption).foregroundStyle(.secondary)
-            }
-        }
     }
 
     private func x(_ time: ContinuousClock.Instant, domain: ClosedRange<ContinuousClock.Instant>, in plot: CGRect)
@@ -1213,27 +1183,58 @@ private struct SeriesChart: View, Animatable {
     }
 }
 
-/// The charts' shared time axis, fixed: the span on the left (`3 min ago`) and `now` on the right, whatever history
-/// there is. While hovering, the age of the reading under the crosshair shows between them, unless it's `now` too.
+/// The charts' time axis: `3 min ago` under the left edge and `now` under the right. Under the pointer the reading's age
+/// rides below the crosshair in primary ink, held inside the content edges, and an end it would touch steps aside.
+/// Rounded with fixed-width digits, so the age doesn't jitter as it moves.
 private struct TimeAxis: View {
     /// How long ago the reading under the crosshair was recorded, counted from the moment it's drawn.
-    let hover: Duration?
+    let age: Duration?
+    /// Nothing to draw a line from yet.
+    let collecting: Bool
 
-    var body: some View {
-        HStack {
-            Self.label(TrendStyle.span)
-            Spacer()
-            Self.label(.zero)
-        }
-        .overlay {
-            if let hover, hover >= .seconds(1) { Self.label(hover).foregroundStyle(.primary) }
-        }
-        .foregroundStyle(.secondary)
+    @State private var width: CGFloat = 0
+    @State private var ageWidth: CGFloat = 0
+    @State private var startWidth: CGFloat = 0
+    @State private var endWidth: CGFloat = 0
+
+    private var leading: CGFloat {
+        guard let age else { return 0 }
+        let x = width * (1 - CGFloat(age / TrendStyle.span))
+        return min(max(x - ageWidth / 2, 0), max(width - ageWidth, 0))
     }
 
-    /// `3 min ago`, `now`: one line of metadata, all mono.
-    private static func label(_ duration: Duration) -> Text {
-        Text(mono: MonitorFormat.ago(duration), WholeType.Mono.micro)
+    var body: some View {
+        let gap = WholeMetrics.boxGap
+        let showsStart = age == nil || leading > startWidth + gap
+        let showsEnd = age == nil || leading + ageWidth < width - endWidth - gap
+        HStack(spacing: 0) {
+            Text(MonitorFormat.ago(TrendStyle.span))
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { startWidth = $0 }
+                .opacity(showsStart ? 1 : 0)
+            Spacer(minLength: 0)
+            Text(MonitorFormat.ago(.zero))
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { endWidth = $0 }
+                .opacity(showsEnd ? 1 : 0)
+        }
+        .foregroundStyle(.secondary)
+        .wholeAnimation(WholeMotion.hover, value: showsStart)
+        .wholeAnimation(WholeMotion.hover, value: showsEnd)
+        .overlay {
+            if collecting, age == nil { Text("Collecting…").foregroundStyle(.secondary) }
+        }
+        .overlay(alignment: .leading) {
+            if let age {
+                Text(MonitorFormat.ago(age))
+                    .fixedSize()
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { ageWidth = $0 }
+                    .offset(x: leading)
+            }
+        }
+        .font(WholeType.caption)
+        .monospacedDigit()
+        .lineLimit(1)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
+        .accessibilityHidden(true)
     }
 }
 
@@ -1307,7 +1308,8 @@ private struct MemoryRow: View, Animatable {
         set { reveal = newValue }
     }
 
-    private static let segments = MonitorGauge.diskSegments
+    private static let segments = Int(
+        (PanelGrid.width - 2 * PanelGrid.content + SegmentBar.gap) / SegmentBar.pitch)
 
     private struct Part {
         let name: String
@@ -1321,12 +1323,12 @@ private struct MemoryRow: View, Animatable {
     var body: some View {
         let parts = parts
         let part = hovered.flatMap { parts.indices.contains($0) ? parts[$0] : nil }
-        VStack(alignment: .leading, spacing: WholeMetrics.chartGap) {
+        VStack(spacing: WholeMetrics.chartGap) {
             RowHeader(
-                title: "Memory",
+                title: "Memory pressure",
                 stats: [
                     .init(
-                        "pressure", memory?.pressure?.rawValue ?? MonitorFormat.missing,
+                        memory?.pressure?.rawValue.capitalized ?? MonitorFormat.missing,
                         color: WholeColors.levelText(MonitorLevel(memory?.pressure)))
                 ])
             HighlightBar(colors: colors(parts), highlight: part?.range, tint: part?.lit ?? WholeColors.load)
@@ -1357,8 +1359,15 @@ private struct MemoryRow: View, Animatable {
                     if index != hovered { hovered = index }
                 }
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(parts.map { "\($0.name) \(MonitorFormat.memory($0.bytes))" }.joined(separator: ", "))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Current memory")
+        .accessibilityValue(memoryDescription(parts))
+    }
+
+    private func memoryDescription(_ parts: [Part]) -> String {
+        let pressure = memory?.pressure?.rawValue ?? "unknown"
+        let amounts = parts.map { "\($0.name) \(MonitorFormat.memory($0.bytes))" }
+        return (["Pressure \(pressure)"] + amounts).joined(separator: ". ")
     }
 
     private var parts: [Part] {
@@ -1382,7 +1391,7 @@ private struct MemoryRow: View, Animatable {
     }
 }
 
-/// The trend's shapes and shades, so the charts, the cores and the memory read as one family.
+/// Shared chart and memory styling.
 private enum TrendStyle {
     /// The crosshair's line (`WholeColors.crosshair`).
     static let crosshair = WholeColors.crosshair

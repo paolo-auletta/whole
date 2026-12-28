@@ -154,6 +154,20 @@ public struct MonitorHistory: Sendable, Equatable {
         (0..<count).compactMap { storage[slot($0)] }
     }
 
+    /// The average of the readings currently visible. The buffer may still hold an older sample for
+    /// drawing the line at the left edge, or stale data if sampling has stopped.
+    public func mean(in window: ClosedRange<ContinuousClock.Instant>) -> Double? {
+        var sum = 0.0
+        var readings = 0
+        for offset in 0..<count {
+            let index = slot(offset)
+            guard window.contains(stamps[index]), let value = storage[index] else { continue }
+            sum += value
+            readings += 1
+        }
+        return readings > 0 ? sum / Double(readings) : nil
+    }
+
     /// The lowest, highest and mean of the values present, for a trend's caption. Nil when there are none.
     public var summary: (low: Double, high: Double, mean: Double)? {
         let present = self.present

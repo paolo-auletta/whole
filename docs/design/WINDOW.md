@@ -114,7 +114,7 @@ The window is for heavy tasks (VISION "Menu bar first"): the disk analyzer first
   Speed Test shows the empty Start dial, then a blue download dial and a purple upload dial beside
   their plots. On open, Start presses and each trace draws once, download before upload. The
   Awake guide presses the first Add Time preset and adds its duration to the remaining 45 minutes.
-  Both guides use illustrative data and skip playback when disabled or motion is reduced. Only the live charts include peak and current readings. Keep Awake uses the timer dial
+  Both guides use illustrative data and skip playback when disabled or motion is reduced. Live charts show the average until hover selects a reading. Keep Awake uses the timer dial
   over a sunset, dusk and night landscape. Its preset editor sits below the switch and prompt.
 - **The disk bar's parts:** the header names the one under the pointer with the same chip and its size, on the Disk page and
   while cleaning (`● Apps  57.1 GB used`, `● To clean  861.6 MB`). The rest of the bar stays at `WholeOpacity.unpicked`;

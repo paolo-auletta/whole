@@ -53,20 +53,8 @@ struct NetworkPanelView: View {
         let test = network.speedTest
         VStack(spacing: 0) {
             VStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    speedTest(test)
-                    if test.progress == nil, test.failure != nil || test.stopping, let last = test.last {
-                        Text(
-                            "Showing previous result from \(last.testedAt.formatted(date: .abbreviated, time: .shortened))"
-                        )
-                        .font(WholeType.label)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, PanelGrid.content)
-                        .padding(.bottom, PanelGrid.surface)
-                    }
-                }
-                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { onFirstRow($0) }
+                speedTest(test)
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { onFirstRow($0) }
                 // `PopoverView` draws this divider for both sections, so it stays through a switch: it keeps its place.
                 Divider().hidden()
             }
@@ -136,7 +124,7 @@ struct NetworkPanelView: View {
     }
 
     private var fade: AnyTransition {
-        reduceMotion ? .identity : .opacity.animation(.easeInOut(duration: WholeMotion.drawer))
+        WholeMotion.detailTransition(reduceMotion: reduceMotion)
     }
 
     // MARK: Speed test
@@ -241,16 +229,20 @@ struct NetworkPanelView: View {
     /// the figures shown are the test's before (a failed test has none), and when its process is still exiting
     /// (`finishing`: it timed out and outlived SIGKILL), that a new test waits for it.
     private func ageTip(_ test: SpeedTestCoordinator.Snapshot) -> String? {
-        guard test.progress == nil, !test.stopping else { return nil }
-        if case .failed(let reason)? = test.failure {
-            var tip = reason.message
-            if test.finishing { tip += " Its process is still exiting: a new test starts once it’s gone." }
-            if let last = test.last {
-                tip += " Previous result (\(DiskFormat.age(of: last.testedAt, now: now)))."
+        guard test.progress == nil else { return nil }
+        if test.stopping || test.failure != nil {
+            var details: [String] = []
+            if case .failed(let reason)? = test.failure {
+                details.append(reason.message)
+                if test.finishing { details.append("Its process is still exiting: a new test starts once it’s gone.") }
             }
-            return tip
+            // A stopped or refused test also leaves the previous figures on screen.
+            if let last = test.last {
+                details.append("Previous result (\(DiskFormat.age(of: last.testedAt, now: now))).")
+            }
+            return details.isEmpty ? nil : details.joined(separator: " ")
         }
-        guard test.failure == nil, let last = test.last else { return nil }
+        guard let last = test.last else { return nil }
         let date = last.testedAt
         let time = date.formatted(date: .omitted, time: .shortened)
         let when =
@@ -398,7 +390,11 @@ struct NetworkAppsList: View {
     let reading: NetworkAppsReading?
 
     init(apps: NetworkAppsReading?) {
-        reading = apps
+        #if DEBUG
+            reading = ChartSample.enabled ? GalleryNetwork.apps : apps
+        #else
+            reading = apps
+        #endif
     }
 
     var body: some View {

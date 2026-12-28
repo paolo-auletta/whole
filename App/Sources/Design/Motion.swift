@@ -22,9 +22,6 @@ enum WholeMotion {
     static var isReduced: Bool { WholeAppearance.shared.motionStyle == .reduced }
     private static var shortReveal: Animation { .timingCurve(0.23, 1, 0.32, 1, duration: 0.2) }
     static var selection: Animation? { isReduced ? nil : expand }
-    static func expansion(hovered: Bool, focused: Bool) -> Animation? {
-        isReduced && (focused || !hovered) ? nil : expand
-    }
     static func toastTransition(reduceMotion: Bool) -> AnyTransition {
         guard isReduced else { return .opacity.combined(with: .offset(y: 8)) }
         return reduceMotion ? .identity : .opacity
@@ -67,8 +64,7 @@ enum WholeMotion {
     static func stepTransition(value: Double) -> ContentTransition {
         isReduced ? .identity : .numericText(value: value)
     }
-    /// A control that opens to show its other options under the pointer (`ExpandingSegmentedControl`): slow enough to
-    /// read as a slide, quick enough not to wait on.
+    /// One selection moving between choices, shared by tabs and segmented controls.
     static let expand = Animation.smooth(duration: 0.28)
     /// A folder's column pushing in beside the search results, and back out. Nothing fades across anything.
     static var column: Animation? { isReduced ? nil : Animation.smooth(duration: 0.32) }
@@ -184,6 +180,15 @@ enum WholeMotion {
     static let panelFadeOut: TimeInterval = 0.1
     /// A drawer opening or closing: the panel's frame (ease in-out), and the trend's fade with it.
     static let drawer: TimeInterval = 0.22
+    /// Clear the old labels early so app names and chart values don't read through each other.
+    /// The new body settles with the panel edge. Only the body fades, never the switch or divider.
+    static func detailTransition(reduceMotion: Bool) -> AnyTransition {
+        guard !reduceMotion else { return .identity }
+        let lead = drawer / 4
+        return .asymmetric(
+            insertion: .opacity.animation(.easeInOut(duration: drawer - lead).delay(lead)),
+            removal: .opacity.animation(.easeOut(duration: drawer / 2)))
+    }
     /// Full-width activity labels fade through a clear interval for the ring to change sides.
     static let activityPill: TimeInterval = 0.22
     static let activityFade: TimeInterval = 0.12

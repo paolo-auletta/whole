@@ -1280,6 +1280,17 @@ extension MonitorState {
         #expect(history.reading(near: start + .seconds(5), tolerance: tolerance) == nil)
     }
 
+    @Test func visibleMeanUsesBothEdgesAndSkipsGapsAfterWraparound() {
+        let start = ContinuousClock.now
+        var history = MonitorHistory(capacity: 5)
+        for (index, value) in [99.0, 80, 0, nil, 12, 42].enumerated() {
+            history.append(value, at: start + .seconds(index))
+        }
+        #expect(history.mean(in: (start + .seconds(2))...(start + .seconds(4))) == 6)
+        #expect(history.mean(in: (start + .seconds(3))...(start + .seconds(3))) == nil)
+        #expect(history.mean(in: (start + .seconds(6))...(start + .seconds(8))) == nil)
+    }
+
     @Test func summaryIgnoresGaps() throws {
         var history = MonitorHistory()
         #expect(history.summary == nil)

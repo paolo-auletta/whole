@@ -60,11 +60,10 @@ A dense but calm panel, read from top to bottom.
   that step also sets the two-column inset beside the gauge. Compact lists share a 68 pt value column at the
   trailing content edge, with the share bar immediately before it.
 - **Vertical spacing.** Use 2 pt between compact list rows and between a line and its secondary line. Use 4 pt
-  between duration cells, and 6 pt from a chart label to its plot or from the last plot to its time caption. Use 10 pt
-  from a detail header to its first chart or list row (`PanelGrid.headerBottom`, smaller than the chart-to-chart gap so
-  the header still groups with its content), around plain sections, below the last line of a trend, and above and below
-  the footer. Use 14 pt from a divider to a detail header (`PanelGrid.headerTop`), between charts and before a breakdown
-  group. Cards and compact row fills stop 6 pt from dividers (and 6 pt under the disk drawer's `PanelFooter`).
+  between duration cells. Leave 2 pt between a trend header and its plot. Use 10 pt
+  between plots, 6 pt from the last plot to the time footer and 14 pt from there to a breakdown row. Use 10 pt from a detail header to its content (`PanelGrid.headerBottom`), around plain sections,
+  below the last line of a trend and above and below the footer. Use 14 pt from a divider to a detail header
+  (`PanelGrid.headerTop`). Cards and compact row fills stop 6 pt from dividers (and 6 pt under the disk drawer's `PanelFooter`).
 
 **The usage question** (`UsageQuestion`) sits over the footer once, for whoever finished the onboarding before it had the
 page: what's asked, **See what's shared** (the window's sheet), **No Thanks** and **Share**. A yes says thanks in the same
@@ -189,20 +188,18 @@ together over 200 ms (§8).
   jump).
 - **Detail header** (`DetailHeader`, shared with Network): sits 14 pt below the divider (`PanelGrid.headerTop`) and
   10 pt above the first chart or list row (`PanelGrid.headerBottom`). The title (`CPU activity`, `Using the most CPU`)
-  is the drawer's group title in `WholeType.label` in primary ink (12 pt medium, as a `SwitchRow`'s title), clearly above the secondary
-  `RowHeader` chart names below it. The Trend | Apps toggle (`ExpandingSegmentedControl`) sits on the trailing content
-  edge at 20 pt tall (`PanelGrid.detailControlHeight` 16 pt + 2 pt `segmentInset`, `WholeType.unit`), aligned to the
-  title's first text baseline.
+  uses `WholeType.strong` (12 pt semibold) above the secondary chart names. The trailing 22 pt switch
+  always shows both options, vertically centered with the title.
 - **Small multiples, never a dual axis.** Load and temperature are separate charts, each on its own scale: load
   0–100 %, temperature fitted to its values (at least 10 °C tall, rounded out to 5 °C).
-- Each chart is **its name on the left, one number line on the right, and the line.** The number line is
-  `peak 83%  avg 22%` (labels quieter than the values, set apart by space rather than a dot), or the value under
-  the crosshair while hovering. There are **no axes, gridlines or legends**, and no dots except for a reading
-  with gaps on both sides.
-- The line is 1.75 pt with round caps and joins, from one content edge to the other. It curves smoothly through every
+- Use a full-width 312 × 40 pt plot under each `RowHeader`. The Rounded name sits on the left,
+  the Mono reading on the right. Mark a visible sample mean with a secondary `avg` immediately beside it.
+  Drop the marker for missing readings and while inspecting an instant. Keep the plot width fixed as units change.
+- The line is 1.75 pt with round caps and joins, across the width of the plot. It curves smoothly through every
   reading and never past one (`ChartCurve`), so it draws no peak that wasn't read. Its wash is the same color, 30 % at
   the line's highest point and gone at the bottom: the chart has no hard edge there. Load is blue, temperature orange.
-- **One time caption** under the charts, fixed: `3 min ago` on the left and `now` on the right.
+- **One time footer** under the charts, 6 pt below them: `3 min ago` on the left and `now` on the right, in secondary
+  Rounded caption with fixed-width digits.
 - **The time axis is real time** (each value keeps when it was recorded) and **fixed: the last three minutes,
   ending now** (`TrendStyle.span`, `MonitorState.trendWindow`). It's redrawn on every
   tick, so the lines move left as time passes, and values that stopped coming drift left instead of looking fresh.
@@ -215,28 +212,23 @@ together over 200 ms (§8).
   never marks a moment between readings or the empty stretch before the first one: there it sits on the first
   reading. A solid hairline across each chart at that reading's time, muted (the text color at 20 %), breaking
   8 pt above and below the dot so it never touches it; a 6 pt dot on each line at its value from that tick, with no
-  halo; and the headers switch to those values. A line fading out at its ends and a halo around the dot were tried
-  and dropped. A line with a gap at that tick shows `—` in its header and gets no
-  dot. The reading's age shows in the middle of the time caption (`12 s ago`; nothing when it's `now`, already on
-  the right).
-- For its first two reads (failed ones included), a chart shows `Collecting…` (Rounded caption, secondary, as every
-  transient state). A sensor that can't be read then
-  leaves its chart blank, with `—` in the header.
+  halo. The plots and the gap between them share one hover area. Both values follow the same instant.
+  A missing value shows `—` and gets no dot. The reading's age rides under
+  the crosshair in the time footer, in primary ink, held inside the content edges; an end it would touch fades out.
+- Until a series has two samples, including failed reads, the time footer reads `Collecting…` between its ends.
+  An unavailable sensor leaves a blank plot and a dash beside it.
 - CPU, GPU and RAM loads and both temperatures are read on the clock and kept all the time, so every trend
   opens with its line already drawn (principle 8: these reads are cheap). Each trend keeps the trend window by
   time, so the span doesn't shrink while the faster ticks of an open trend come in.
 
-### Breakdown rows (under the charts)
-
-Each row has a header like the charts, with its name on the left and one useful number on the right. The time caption
-sits 14 pt above that header, and the header 6 pt from what's under it.
+### Live detail
 
 - **Cores (CPU):** one tile per core in the kernel's order, 28 pt tall and 4 pt apart, made as an app icon's tile is
   (`IconTile`): 7 pt corners, a hairline, and a 2 pt rim around the load standing in it. Blue, and
   **orange when the core is saturated (≥ 90 %)**. The header shows `busiest 46%`, the one thing the CPU
-  average hides (a single pegged thread).
-- **Memory (RAM):** the disk's bar of capsules, for app, wired, compressed and cached memory, in **shades of the load
-  blue from full to faint** (100, 70, 48 and 30 %), then free space as track. The header shows the memory
+  average hides (a single pegged thread). It sits 14 pt under the time footer, as the memory does.
+- **Memory (RAM):** the disk’s capsule style at a 5 pt pitch, for app, wired, compressed and cached memory, in **shades of the load
+  blue from full to faint** (100, 70, 48 and 30 %), then free space as track. Its header shows memory
   pressure (the warning's or the critical's text step). **No legend:** a part's name and amount are its tip under the
   pointer, with the rest muted, as on the disk's bar (`PartTip`, drawn by `HighlightBar`). The part lights in full blue: cached memory's
   faint blue would look like app memory's, muted. A legend of five lines under
