@@ -1,0 +1,3 @@
+Set a custom Keep Awake time with a ruler you can drag or swipe, or type it, like 90 or 5h35.
+Charts are easier to read, with Trend and Apps always one click away.
+Charts now show the average of the last three minutes instead of the peak.
