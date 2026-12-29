@@ -211,8 +211,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         UpdateNotice.shared.restart = { [weak self] destination in
             self?.updateDestination = destination
-            self?.reopening = true
-            NSApp.terminate(nil)
+            self?.quitToReopen()
         }
         // Until the onboarding is done it's the only thing Whole shows: the menu bar icon appears as it closes, and its
         // last Continue opens the panel under it.
@@ -222,11 +221,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         onboarding.onClose = { [weak statusItem] in statusItem?.isShown = true }
         onboarding.onFinish = { [weak statusItem] in statusItem?.open() }
-        onboarding.onReopen = { [weak self] in
-            self?.reopening = true
-            // From the run loop, never inside a block of the main queue: the quit waits for work that needs that queue.
-            NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
-        }
+        onboarding.onReopen = { [weak self] in self?.quitToReopen() }
         awake.onLidAllowed = { [weak self] in self?.onboarding.lidAllowed() }
         self.dockIcon = dockIcon
         mainWindow.onDiskVisibility = { [weak statusItem] visible in statusItem?.diskVisible = visible }
@@ -276,6 +271,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem?.closePanel()
         if !onboarding.showIfDue() { mainWindow.show() }
         return false
+    }
+
+    private func quitToReopen() {
+        reopening = true
+        // AppKit ignores a quit while a sheet is open, and the update's own sheet still is.
+        for window in NSApp.windows { window.attachedSheet?.preventsApplicationTerminationWhenModal = false }
+        // From the run loop, never inside a block of the main queue: the quit waits for work that needs that queue.
+        NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
     }
 
     /// A quit waits for a running speed test to stop: its process gone, reaped and its report's folder removed
