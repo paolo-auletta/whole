@@ -141,12 +141,36 @@ struct AwakeRulerMotionTests {
         #expect(motion.minutes == 58)
         #expect(motion.mark(after: 1) == 60 && motion.mark(after: -1) == 55)
         motion.go(to: 59)
-        motion.go(to: motion.destination + 1)
-        motion.go(to: motion.destination + 1)
-        #expect(motion.destination == 61)
-        #expect(rest(&motion) == 61)
+        #expect(motion.phase == .resting && motion.position == 59)
         motion.go(to: 0)
-        #expect(rest(&motion) == 1)
+        #expect(motion.minutes == 1)
+    }
+
+    @Test func aWheelsNotchesShowAtOnceAndAddUp() {
+        var motion = AwakeRulerMotion(minutes: 60)
+        motion.go(to: motion.mark(after: 1), eased: true)
+        motion.advance(by: 1.0 / 60)
+        #expect(motion.minutes == 65 && motion.position < 65)
+        motion.go(to: motion.mark(after: 2), eased: true)
+        #expect(rest(&motion) == 75)
+    }
+
+    @Test func touchingWithoutMovingKeepsAnExactLength() {
+        var motion = AwakeRulerMotion(minutes: 58)
+        motion.touch(at: 0)
+        #expect(motion.minutes == 58)
+        motion.endScroll(momentum: false)
+        #expect(motion.phase == .resting && motion.minutes == 58)
+        motion.grab()
+        motion.release(velocity: 0, pitch: Self.pitch)
+        #expect(motion.phase == .resting && motion.minutes == 58)
+        // Catching a moving ruler does rest it on a mark.
+        motion.grab()
+        motion.release(velocity: 0, pitch: Self.pitch)
+        motion.grab()
+        motion.drag(to: 4, pitch: Self.pitch)
+        motion.release(velocity: 0, pitch: Self.pitch)
+        #expect(rest(&motion) == 60)
     }
 
     @Test func reducedMotionStopsAtOnce() {
@@ -156,5 +180,10 @@ struct AwakeRulerMotionTests {
         motion.drag(to: 17, pitch: Self.pitch)
         motion.release(velocity: 3000, pitch: Self.pitch)
         #expect(motion.phase == .resting && motion.minutes == 70)
+        // The trackpad's momentum doesn't carry it on either.
+        swipe(&motion, speed: 200, for: 0.1)
+        let stopped = motion.minutes
+        motion.scroll(by: 40, pitch: Self.pitch, at: 9, momentum: true)
+        #expect(motion.phase == .resting && motion.minutes == stopped && stopped < 90)
     }
 }

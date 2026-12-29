@@ -413,12 +413,11 @@ private struct ChartGaugeHighlight: ViewModifier {
         guard motion.isMoving else { return }
         let minutes = motion.destination
         update { $0 = AwakeRulerMotion(minutes: minutes) }
-        onRest(minutes)
     }
 
     func go(to minutes: Int) { change { $0.go(to: minutes) } }
     func step(by minutes: Int) { change { $0.go(to: $0.destination + minutes) } }
-    func step(marks: Int) { change { $0.go(to: $0.mark(after: marks)) } }
+    func step(marks: Int, eased: Bool = false) { change { $0.go(to: $0.mark(after: marks), eased: eased) } }
     func grab() { change { $0.grab() } }
     func drag(to points: CGFloat) { change { $0.drag(to: points, pitch: pitch) } }
     func release(velocity: CGFloat) { change { $0.release(velocity: velocity, pitch: pitch) } }
@@ -441,7 +440,7 @@ private struct ChartGaugeHighlight: ViewModifier {
     }
 
     private func update(_ move: (inout AwakeRulerMotion) -> Void) {
-        let was = motion.isMoving
+        let was = (moving: motion.isMoving, minutes: motion.minutes)
         var next = motion
         move(&next)
         if next != motion { motion = next }
@@ -454,7 +453,8 @@ private struct ChartGaugeHighlight: ViewModifier {
         } else {
             stop()
         }
-        if was, !motion.isMoving { onRest(motion.minutes) }
+        // A key or a typed length changes it without moving.
+        if !motion.isMoving, was.moving || motion.minutes != was.minutes { onRest(motion.minutes) }
     }
 
     @objc private func frame(_ link: CADisplayLink) {
@@ -489,7 +489,6 @@ struct AwakeCustomDuration: View {
     let change: (Int) -> Void
     let cancel: () -> Void
     @FocusState private var typing: Bool
-    @State private var hovering = false
     @GestureState private var dragging = false
 
     private var invalid: Bool { draft != nil && draft.flatMap(AwakeRuler.parse) == nil }
@@ -503,13 +502,9 @@ struct AwakeCustomDuration: View {
             .background(RulerScrollCatcher(ruler: ruler))
             Button(action: back) {
                 Image(systemName: "chevron.left").font(WholeType.chevron)
-                    .frame(width: Keycap.size, height: Keycap.size)
-                    .background(Circle().fill(hovering ? WholeFill.surface : .clear))
-                    .frame(height: SegmentButtonStyle.gridRowHeight)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.still).clickPointer()
-            .pointerOver { hovering = $0 }
+            .buttonStyle(InlineButtonStyle(circular: true))
+            .frame(width: Keycap.size, height: SegmentButtonStyle.gridRowHeight)
             // The ticks sit at the second row's center before the inter-row gap.
             .padding(.bottom, ChoiceGrid<AwakeDuration>.gap)
             .accessibilityLabel("Back to presets")
@@ -953,7 +948,7 @@ private struct RulerScrollCatcher: NSViewRepresentable {
             guard delta != 0 else { return true }
             let points = event.hasPreciseScrollingDeltas ? delta / ruler.pitch : delta
             let marks = max(1, Int(abs(points).rounded()))
-            ruler.step(marks: delta > 0 ? marks : -marks)
+            ruler.step(marks: delta > 0 ? marks : -marks, eased: true)
             return true
         }
     }

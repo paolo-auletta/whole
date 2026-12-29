@@ -116,7 +116,8 @@ keeps it awake with the lid closed. One `KeepAwakeCoordinator` for the app, shar
     as a drag or up and down, and further for its travel the faster and longer the swipe. It keeps the trackpad's
     momentum, or a released drag's speed, and slows straight onto a five-minute mark, never turning back. Touching it
     stops it, the ends give and spring back, and a Force Touch trackpad taps at the marks. Short marks fade at speed.
-    Under Reduce Motion it follows the fingers and stops at once. A wheel moves a mark a notch. The length is
+    Under Reduce Motion it follows the fingers and stops at once. A wheel moves a mark a notch; keys, VoiceOver and a typed length
+    move it at once. The length is
     saved when the ruler rests. Back returns to presets with the selected duration. Start uses it immediately.
     Settings keeps separate hour and minute steppers for editing saved presets.
     While Keep awake runs on a timed length, the grid shows quick extension pills (`+15 min`, `+30 min`, `+1 h`) that

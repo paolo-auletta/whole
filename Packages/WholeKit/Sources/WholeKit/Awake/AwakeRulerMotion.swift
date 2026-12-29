@@ -33,6 +33,10 @@ public struct AwakeRulerMotion: Sendable, Equatable {
     private var run = 0.0
     /// The rest of this momentum is dropped: the ruler is already coming to rest.
     private var spent = false
+    /// Touched at rest and not moved since: letting go leaves an exact length (58 min) as it was.
+    private var untouched = false
+    /// Settling to a length that was asked for, which shows at once.
+    private var asked = false
 
     public static let step = Double(AwakeRuler.minutesPerTick)
     public static let range = step...Double(AwakeDuration.maximum)
@@ -57,7 +61,8 @@ public struct AwakeRulerMotion: Sendable, Equatable {
     public var minutes: Int {
         switch phase {
         case .resting: rest
-        case .settling(let target) where abs(target - raw) < Self.step / 2: Int(target)
+        case .held where untouched: rest
+        case .settling(let target) where asked || abs(target - raw) < Self.step / 2: Int(target)
         default: Int(Self.mark(raw))
         }
     }
@@ -67,7 +72,7 @@ public struct AwakeRulerMotion: Sendable, Equatable {
     /// Fingers touched down: they catch a moving ruler where it is. A quick next swipe keeps the run going.
     public mutating func touch(at time: Double) {
         if let lastEvent, time - lastEvent > Self.runGap { run = 0 }
-        phase = .held
+        hold()
         velocity = 0
         speed = 0
         lastEvent = time
@@ -76,11 +81,12 @@ public struct AwakeRulerMotion: Sendable, Equatable {
 
     public mutating func scroll(by points: Double, pitch: Double, at time: Double, momentum: Bool) {
         if momentum {
-            guard !spent else { return }
+            guard !spent, !reduced else { return }
             phase = .coasting
         } else if phase != .held {
             touch(at: time)
         }
+        if points != 0 { untouched = false }
         let interval = min(max(time - (lastEvent ?? time), 1.0 / 240), 0.1)
         lastEvent = time
         let smoothing = 1 - exp(-interval / 0.04)
@@ -113,13 +119,14 @@ public struct AwakeRulerMotion: Sendable, Equatable {
     // MARK: Drag
 
     public mutating func grab() {
-        phase = .held
+        hold()
         velocity = 0
         grabbedAt = raw
         spent = true
     }
 
     public mutating func drag(to points: Double, pitch: Double) {
+        if points != 0 { untouched = false }
         raw = grabbedAt + points / pitch * Self.step
     }
 
@@ -130,12 +137,20 @@ public struct AwakeRulerMotion: Sendable, Equatable {
 
     // MARK: Steps
 
-    /// Goes to an exact length: the keyboard, a wheel's notch, VoiceOver or a typed one. Keeps the speed it has.
-    public mutating func go(to minutes: Int) {
+    private mutating func hold() {
+        if phase != .held { untouched = phase == .resting }
+        phase = .held
+    }
+
+    /// Goes to an exact length: at once from the keyboard, VoiceOver or a typed one, and on the spring for a wheel's
+    /// notch (`eased`), keeping the speed it has.
+    public mutating func go(to minutes: Int, eased: Bool = false) {
         rest = min(max(1, minutes), AwakeDuration.maximum)
         spent = true
         run = 0
-        if reduced { finish(at: Double(rest)) } else { phase = .settling(target: Double(rest)) }
+        guard eased, !reduced else { return finish(at: Double(rest)) }
+        phase = .settling(target: Double(rest))
+        asked = true
     }
 
     /// Where steps count from: the length it's going to, else the one shown.
@@ -174,7 +189,9 @@ public struct AwakeRulerMotion: Sendable, Equatable {
     }
 
     private mutating func settle() {
+        if untouched { return finish(at: Double(rest)) }
         if reduced { return finish(at: Self.mark(raw)) }
+        asked = false
         phase = .settling(target: Self.mark(raw + velocity * Self.projection))
     }
 
@@ -193,13 +210,15 @@ public struct AwakeRulerMotion: Sendable, Equatable {
         raw = target
         rest = Int(target)
         velocity = 0
+        untouched = false
+        asked = false
         phase = .resting
     }
 
     // MARK: Feel
 
     /// The spring's response, in seconds.
-    static let response = 0.35
+    static let response = 0.3
     /// How a released drag slows down, per second: between UIScrollView's normal (2) and fast (10) rates.
     static let deceleration = 3.0
     /// About how the trackpad's momentum slows down near its end.
