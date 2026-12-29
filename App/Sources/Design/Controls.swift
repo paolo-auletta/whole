@@ -883,6 +883,7 @@ struct SegmentedControl<Value: Hashable>: View {
     @Binding var selection: Value
     var label: String = "Options"
     var equalWidths = false
+    var compact = false
     @Environment(\.wholeTheme) private var theme
     @Environment(\.wholeTypeScale) private var typeScale
 
@@ -905,7 +906,7 @@ struct SegmentedControl<Value: Hashable>: View {
                 }
                 .buttonStyle(
                     QuietSegmentStyle(
-                        selected: selected, size: .regular, equalWidths: equalWidths, showsFocusRing: true,
+                        selected: selected, size: compact ? .compact : .regular, equalWidths: equalWidths,
                         leading: item.symbol == nil ? .text : .icon(symbolSide))
                 )
                 .selectsOnPress { selection = item.value }
@@ -918,143 +919,6 @@ struct SegmentedControl<Value: Hashable>: View {
         .background { QuietSegmentTrack() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
-    }
-}
-
-/// A compact, quiet segmented control that rests as its selected option alone, and opens toward its leading side
-/// under the pointer (or with the keyboard's focus) to show the others. The popover's Trend | Apps (`DetailHeader`).
-///
-/// - **Quiet, like the header's tabs:** the track is the control surface (Liquid Glass, or Classic's fill and hairline),
-///   the selected option the tab's capsule (that surface with the selected fill) with primary ink, the others
-///   secondary until the pointer is over them. Never the contrast fill: on a detail's line it pulled the eye from the
-///   values.
-/// - **The options keep their order** (Trend, then Apps). Closed, the selected one rests on the trailing edge, on the
-///   content edge (`PanelGrid`), whichever it is: the whole control slides so it ends there, the others outside its track. Open, it
-///   slides back to its full width, ending on that same edge, so the others appear on either side in their own places
-///   (Trend selected: it moves left and Apps appears on its right; Apps selected: Trend appears on its left). While it's
-///   open a pick only slides the selection, so it stays open under the pointer; when the pointer leaves it closes onto
-///   the selected option. Everything is clipped to the track as it's drawn, so an option is uncovered and covered by
-///   the track's edge, never fading in on its own outside it.
-/// - **Nothing resizes:** every option is always laid out, so the control's size never changes. The options' places
-///   come from their measured widths (`frame(of:)`), so the labels, the selection and the track all move on one value.
-///   Nothing animates until it has been measured once, so it appears in place.
-/// - The pointer counts only over the track as drawn, so the empty room left of a closed control does nothing.
-///   VoiceOver reaches every option, shown or not. Under Reduce Motion it opens and closes at once.
-struct ExpandingSegmentedControl<Value: Hashable>: View {
-    let items: [SegmentedControl<Value>.Item]
-    @Binding var selection: Value
-    var label: String = "Options"
-
-    @State private var hovered = false
-    @FocusState private var focused: Value?
-    /// Each option's own size, measured; its place is worked out from the sizes (`frame(of:)`), never measured, so it
-    /// can't pick up the slide it's being moved by.
-    @State private var sizes: [Value: CGSize] = [:]
-    /// Whether every option has been measured once: until then nothing animates, so the control appears in place
-    /// instead of growing out of its corner.
-    @State private var ready = false
-    @Environment(\.wholeTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private static var gap: CGFloat { WholeMetrics.rowGap }
-
-    /// An option's frame in the open control, inside its inset: the options side by side in their order.
-    private func frame(of value: Value) -> CGRect {
-        let inset = theme.corners.segmentInset
-        var x = inset
-        for item in items {
-            let size = sizes[item.value] ?? .zero
-            if item.value == value { return CGRect(x: x, y: inset, width: size.width, height: size.height) }
-            x += size.width + Self.gap
-        }
-        return .zero
-    }
-
-    var body: some View {
-        let open = hovered || focused != nil
-        let chosen = frame(of: selection)
-        let all = items.map { frame(of: $0.value) }.reduce(chosen) { $0.union($1) }
-        // Closed, the control slides toward the trailing edge until the selected option ends on it.
-        let shift = open ? 0 : all.maxX - chosen.maxX
-        let inset = theme.corners.segmentInset
-        let track = (open ? all : chosen).insetBy(dx: -inset, dy: -inset)
-        let trackShape = theme.shape(.control)
-        let animation = reduceMotion || !ready ? nil : WholeMotion.expansion(hovered: hovered, focused: focused != nil)
-        HStack(spacing: Self.gap) {
-            ForEach(items, id: \.value) { item in
-                let selected = item.value == selection
-                let shown = open || selected
-                Button {
-                    selection = item.value
-                } label: {
-                    Text(item.title)
-                }
-                .buttonStyle(QuietSegmentStyle(selected: selected))
-                .selectsOnPress { selection = item.value }
-                .onGeometryChange(for: CGSize.self, of: { $0.size }) { size in
-                    sizes[item.value] = size
-                    if !ready, sizes.count == items.count {
-                        // The next update, once these first frames are drawn without animation.
-                        DispatchQueue.main.async { ready = true }
-                    }
-                }
-                .focused($focused, equals: item.value)
-                // Its own hover and press resolve inside it: its place is the control's alone, so it slides on the
-                // control's animation with the track and the selection, never on its hover's.
-                .geometryGroup()
-                .offset(x: shift)
-                .allowsHitTesting(shown)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-        .padding(inset)
-        .background(alignment: .topLeading) {
-            SlidingSelection(frame: chosen.offsetBy(dx: shift, dy: 0)) { QuietSegmentSelection() }
-        }
-        .background(alignment: .topLeading) {
-            QuietSegmentTrack()
-                .frame(width: max(track.width, 0), height: max(track.height, 0))
-                .offset(x: track.minX + shift, y: track.minY)
-        }
-        // Everything inside is clipped to the track as it's drawn: an option shows only where the track has reached,
-        // uncovered and covered by its edge, never on its own.
-        .mask(alignment: .topLeading) {
-            trackShape
-                .frame(width: max(track.width, 0), height: max(track.height, 0))
-                .offset(x: track.minX + shift, y: track.minY)
-        }
-        // The keyboard focus ring around the focused option (`FocusRing`'s look), drawn over the track's clip so it
-        // isn't cut off: it says which option Space picks, whatever the pointer is over.
-        // One ring per option, always there and shown only on the focused one, so it moves with its option on the
-        // control's animation rather than appearing at the option's final place while it slides.
-        .overlay(alignment: .topLeading) {
-            ZStack(alignment: .topLeading) {
-                ForEach(items, id: \.value) { item in
-                    let ring = frame(of: item.value)
-                    theme.shape(.segmentInner).inset(by: -WholeMetrics.focusRingGap)
-                        .strokeBorder(WholeColors.focus, lineWidth: WholeMetrics.focusRingWidth)
-                        .frame(width: ring.width, height: ring.height)
-                        .offset(x: ring.minX + shift, y: ring.minY)
-                        .opacity(focused == item.value ? 1 : 0)
-                }
-            }
-            .allowsHitTesting(false)
-        }
-        .opacity(ready ? 1 : 0)
-        .animation(animation, value: open)
-        .animation(WholeMotion.isReduced ? nil : animation, value: selection)
-        .animation(WholeMotion.isReduced ? nil : animation, value: sizes)
-        .contentShape(TrackShape(rect: track.offsetBy(dx: shift, dy: 0), shape: trackShape))
-        .pointerOver { hovered = $0 }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(label)
-    }
-
-    /// The pointer's region: the track as it's drawn now.
-    nonisolated private struct TrackShape: Shape {
-        let rect: CGRect
-        let shape: WholeShape
-        func path(in _: CGRect) -> Path { shape.path(in: rect) }
     }
 }
 
@@ -1075,7 +939,6 @@ private struct QuietSegmentStyle: ButtonStyle {
     let selected: Bool
     var size = Size.compact
     var equalWidths = false
-    var showsFocusRing = false
     /// What a `regular` option starts with.
     var leading = PillInsets.End.text
 
@@ -1092,7 +955,7 @@ private struct QuietSegmentStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         Segment(
-            selected: selected, size: size, equalWidths: equalWidths, showsFocusRing: showsFocusRing, leading: leading,
+            selected: selected, size: size, equalWidths: equalWidths, leading: leading,
             configuration: configuration
         ).clickPointer()
     }
@@ -1101,14 +964,11 @@ private struct QuietSegmentStyle: ButtonStyle {
         let selected: Bool
         let size: Size
         let equalWidths: Bool
-        let showsFocusRing: Bool
         let leading: PillInsets.End
         let configuration: Configuration
         @Environment(\.wholeTheme) private var theme
         @Environment(\.wholeTypeScale) private var typeScale
         @Environment(\.isEnabled) private var enabled
-        /// Focused, an option is also marked as under the pointer; the control draws its ring, over the track's clip
-        /// (a ring drawn here would be cut off by it).
         @Environment(\.isFocused) private var focused
         @State private var hovered = false
 
@@ -1128,11 +988,7 @@ private struct QuietSegmentStyle: ButtonStyle {
                 .contentShape(theme.shape(.segmentInner))
                 .pointerOver { hovered = $0 && enabled }
                 .onChange(of: enabled) { _, enabled in if !enabled { hovered = false } }
-            if showsFocusRing {
-                label.focusRing(theme.shape(.segmentInner))
-            } else {
-                label
-            }
+            label.focusRing(theme.shape(.segmentInner))
         }
 
         private var ink: HierarchicalShapeStyle {

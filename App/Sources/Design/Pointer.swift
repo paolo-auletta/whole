@@ -49,6 +49,12 @@ private struct PointerMoves: ViewModifier {
     }
 }
 
+/// A view `4:swipe1500` sends trackpad events to.
+@MainActor protocol DebugSwipeTarget {
+    func debugSwipe(_ event: NSEvent)
+    var debugPosition: Double { get }
+}
+
 #if DEBUG
     /// A hidden run's own pointer (`-WholeDebugHidden YES -WholeDebugPointer "3:170,240 3.5:170,274 5:click"`): the places
     /// it goes, from the panel's top left, at those seconds after the panel opens, gliding from one to the next. The real
@@ -105,6 +111,8 @@ private struct PointerMoves: ViewModifier {
                         post(pressed ? .leftMouseDown : .leftMouseUp, in: panel)
                     } else if parts[1].hasPrefix("scroll") {
                         await scroll(Double(parts[1].dropFirst(6)) ?? 0, in: panel)
+                    } else if parts[1].hasPrefix("swipe") {
+                        await swipe(Double(parts[1].dropFirst(5)) ?? 0, in: panel)
                     } else if parts[1].hasPrefix("key") {
                         press(String(parts[1].dropFirst(3)), in: panel)
                     } else {
@@ -135,6 +143,44 @@ private struct PointerMoves: ViewModifier {
 
         /// `5:scroll3000` scrolls the list under the pointer that far down over two seconds, and logs what its frames
         /// cost the main thread: SwiftUI's layout and drawing, committed at every step.
+        /// `4:swipe1500` sends the ruler under test a sideways trackpad swipe: 0.15 s at that speed (points a second), then
+        /// its momentum, as the system does. Prints where the ruler was at each frame.
+        private func swipe(_ speed: Double, in window: NSWindow) async {
+            func find(_ view: NSView) -> DebugSwipeTarget? {
+                (view as? DebugSwipeTarget) ?? view.subviews.lazy.compactMap(find).first
+            }
+            guard let target = window.contentView.flatMap(find) else { return NSLog("swipe: no ruler") }
+            func send(_ points: Double, phase: Int64 = 0, momentum: Int64 = 0) {
+                guard
+                    let event = CGEvent(
+                        scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: 0,
+                        wheel2: Int32(points.rounded()), wheel3: 0)
+                else { return }
+                event.timestamp = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+                event.setIntegerValueField(.scrollWheelEventScrollPhase, value: phase)
+                event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum)
+                if let event = NSEvent(cgEvent: event) { target.debugSwipe(event) }
+            }
+            let began = ContinuousClock.now
+            var (speed, path) = (speed, "")
+            for frame in 0..<180 {
+                let points = -speed / 60
+                switch frame {
+                case 0: send(points, phase: 1)
+                case 1..<9: send(points, phase: 2)
+                case 9: send(0, phase: 4)
+                default:
+                    if abs(points) >= 0.5 { send(points, momentum: frame == 10 ? 1 : 2) }
+                    speed *= exp(-4.0 / 60)
+                }
+                path += String(
+                    format: "%.0f:%.1f ", Double((ContinuousClock.now - began) / .milliseconds(1)), target.debugPosition
+                )
+                try? await Task.sleep(until: began + .milliseconds(1000 * (frame + 1) / 60), clock: .continuous)
+            }
+            fputs("SWIPE \(path)\n", stderr)
+        }
+
         private func scroll(_ distance: Double, in window: NSWindow) async {
             guard let point, let root = window.contentView else { return }
             func find(_ view: NSView) -> NSScrollView? {

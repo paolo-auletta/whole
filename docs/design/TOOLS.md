@@ -49,23 +49,23 @@ maintainer agreed to were the speed test's finished and running states, and opti
     and Disk's ⌘D work globally from any popover tab, switching to the owning tab and starting immediately. It isn't in
     the footer itself: the status, Test speed and Open Whole don't fit the panel's 340 pt on one line (`Downloading…`
     with both actions needs about 395 pt).
-  - **A test that fails keeps the previous figures.** A separate visible line dates the previous result
-    after a failure or stop. Offline, timeout, missing result, busy, cooldown and stopping states have distinct labels. A test is stopped at its deadline (25 s, `NetworkQualityTool.deadline`: its 15 s and room to write its
+  - **A failed, stopped or refused test keeps the previous figures.** The status tip and accessibility hint
+    give the age of those figures. Offline, timeout, missing result, busy, cooldown and stopping states have distinct labels. A test is stopped at its deadline (25 s, `NetworkQualityTool.deadline`: its 15 s and room to write its
     report) and fails. Its process is then killed; one that outlives SIGKILL (rare: stuck in the kernel) still holds
     the test's slot until it's reaped (`Snapshot.finishing`; `whole net` says `finishing`). It never has a result, so
     the line says `Ending…`, its tip adds "Its process is still exiting: a new test starts once it’s gone.", and Test
     speed stays: a new test waits for that process (`Starting…`).
   - A test never runs on its own: only Test speed (or `whole net speedtest`) starts one.
 - **The detail** under the speed test is switched as the Monitor's gauge drawer is: the shared `DetailHeader`, what it
-  shows on the left (`Network activity`, or `Using the most network` with its tip) and the **Trend | Apps** segmented
+  shows on the left (the time basis, or `Using the most network` with its tip) and the **Trend | Apps** segmented
   control on the right, on the content edge. Esc goes back to Trend. The two cross-fade in place under the still
   header (`WholeMotion.drawer`) while the panel's frame follows the new height. The charts are no longer buttons:
   an earlier version opened a direction's apps from a click on its chart, with a hover fill, a selected fill and a
   `Apps ›` disclosure on the title, which read as a second, different way to open a detail (rejected, §11).
 - **Trend** (`NetworkCharts`): download, then upload, over the last three minutes, the trend's charts (§4, §7) on one
   time axis with the crosshair, each in its direction's hue: download the load blue (`WholeColors.download`), upload a
-  violet beside it (`WholeColors.upload`). Their headers say `peak 31.5 Mbps  now 1.2 Mbps`: nothing else shows the
-  rate now. The scale runs from zero to a round 1, 2 or 5 step over the peak, at least 1 Mbps, so a quiet line stays
+  violet beside it (`WholeColors.upload`). Each rate sits above its plot, marked `avg` at rest. Hovering over either
+  plot shows both rates at that instant and the age of the sample under the crosshair in the time footer. The scale runs from zero to a round 1, 2 or 5 step over the peak, at least 1 Mbps, so a quiet line stays
   low. They're read on the clock with the popover closed (cheap counters), so they open with their history, and every
   second while the section shows. They appear whole with their section: no build-in. A display: no hover, press or
   selected fill; only the crosshair follows the pointer.
@@ -105,11 +105,21 @@ keeps it awake with the lid closed. One `KeepAwakeCoordinator` for the app, shar
     or a lit tick would change (`AwakeSchedule`, a `TimelineView` schedule: once a minute or less, every second in the
     last minute), only while the section shows; never off or until stopped.
   - **The lengths** (`ChoiceGrid`, 3 × 2 with 4 pt gutters): `15 min`, `30 min`, `1 h`, `2 h`, `∞` (until stopped) and `Custom` (which
-    opens the shared `AwakeTimePicker` across the first two columns, with Back in the lower right cell). The chosen preset uses the
-    selected fill. Double-clicking a preset starts it immediately. Custom opens on one click.
-    Hours and minutes share one surface. Click either value for common choices, hold its arrows to step,
-    scroll, use the keyboard arrows or adjust with VoiceOver. Minute steps carry across hours.
-    The menu remembers the displayed time and Start uses it immediately.
+    replaces the grid with an editor of the same height). The chosen preset uses the selected fill.
+    Double-clicking a preset starts it immediately. Custom opens on one click.
+    Center the editable duration over the orange marker. The ruler and the Back chevron share the cup's
+    centerline, with Back directly above the Return keycap. Drag left to add time.
+    The longer marks show quarter and half hours. Label whole hours, plus 30 min near the start.
+    Click the duration to type minutes, `5h35` or `5:35`. Return commits the field and Escape cancels the edit.
+    With the ruler focused, Left and Right step five minutes, Up and Down step one, as VoiceOver
+    adjustment does. **Scrolling** (`AwakeRulerMotion`): the ruler follows the fingers point for point when slow, sideways
+    as a drag or up and down, and further for its travel the faster and longer the swipe. It keeps the trackpad's
+    momentum, or a released drag's speed, and slows straight onto a five-minute mark, never turning back. Touching it
+    stops it, the ends give and spring back, and a Force Touch trackpad taps at the marks. Short marks fade at speed.
+    Under Reduce Motion it follows the fingers and stops at once. A wheel moves a mark a notch; keys, VoiceOver and a typed length
+    move it at once. The length is
+    saved when the ruler rests. Back returns to presets with the selected duration. Start uses it immediately.
+    Settings keeps separate hour and minute steppers for editing saved presets.
     While Keep awake runs on a timed length, the grid shows quick extension pills (`+15 min`, `+30 min`, `+1 h`) that
     add time without restarting assertions or the lid hold. These are the initial values. Tools → Keep Awake
     edits both grids in reading order. Four starting durations and three extensions accept one minute through

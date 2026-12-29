@@ -17,7 +17,7 @@ These are kept so they aren't tried again without a reason:
   the numbers and the disk headline outweighed everything else. It's SF Pro Rounded on a fixed, smaller scale.
 - **The dataviz reference palette** (`#2a78d6` blue, `#eb6834` orange, `#1baf7a` aqua): not pleasing in the
   popover. It's the system's hues a step softer, and full strength for disk space (§6).
-- **Repeating the value now in the trend headers:** it's the average and peak instead.
+- **Repeating the value now in the trend headers:** it's the average instead.
 - **Averages, peaks, axis labels and end dots all at once:** too much. It's one number line per chart.
 - **A popover centered under its item** (and, before that, right-aligned): neither is how macOS drops its own
   menu bar panels. It hangs from the item, its content on the icon's edge.

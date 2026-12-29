@@ -355,8 +355,7 @@ struct StatusPanelView: View {
                     // A new identity per drawer content: switching cross-fades the body cleanly while keeping the
                     // header and [Trend | Apps] control anchored in place.
                     .id(drawer)
-                    .transition(
-                        reduceMotion ? .identity : .opacity.animation(.easeInOut(duration: WholeMotion.drawer)))
+                    .transition(WholeMotion.detailTransition(reduceMotion: reduceMotion))
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: DrawerMeasurement.self) {
@@ -571,7 +570,7 @@ struct StatusPanelView: View {
         }
     }
 
-    /// The drawer's line: what it shows (`CPU activity`, `Using the most CPU` with its tip) and the Trend | Apps switch,
+    /// The drawer's line: what it shows (`CPU activity`, or `Using the most CPU` with its tip) and the Trend | Apps switch,
     /// shared with the Network's charts (`DetailHeader`).
     private func drawerHeader(_ detail: GaugeDrawer) -> some View {
         let mode = Binding<DetailMode>(
@@ -586,8 +585,7 @@ struct StatusPanelView: View {
                     open(.trend(detail.metric))
                 }
             })
-        // One header for both modes, so the switch stays the same view (and stays open under the pointer) through a
-        // switch; only its title changes.
+        // Keep one control mounted and focused through title and body changes.
         let resource: ConsumerResource? =
             if case .consumers(let resource) = detail { resource } else { nil }
         return DetailHeader(

@@ -322,6 +322,8 @@
         @State var page: GalleryPage?
         @State private var cornerStyle = CornerStyle.squircle
         @State private var customMinutes = 90
+        @State private var customDraft: String?
+        @State private var customRuler = AwakeRulerScroll()
         /// The theme the specimens show: the corners picked here, on the selected surface. The specimens' own panel
         /// shapes use it too, not only the views inside them.
         private var theme: WholeTheme { WholeTheme(cornerStyle: cornerStyle, surfaceStyle: surface) }
@@ -706,7 +708,7 @@
                         .frame(width: PanelGrid.width, alignment: .leading)
                         .wholeSurface(.panel, in: theme.shape(.panel))
                 }
-                Specimen("Quiet segmented controls · fixed and expanding") {
+                Specimen("Quiet segmented controls · regular and compact") {
                     QuietSegmentsSpecimen()
                         .frame(width: PanelGrid.width, alignment: .leading)
                 }
@@ -938,7 +940,7 @@
                     )
                     .frame(width: PanelGrid.width)
                 }
-                Specimen("DetailHeader · ExpandingSegmentedControl: group title above a chart's RowHeader") {
+                Specimen("DetailHeader · Three-minute averages and shared crosshair") {
                     DetailHeaderSpecimen()
                         .frame(width: PanelGrid.width)
                         .wholeSurface(.panel, in: theme.shape(.panel))
@@ -947,7 +949,6 @@
                     "RowHeader: values, a label before a value, a warning, loading (PendingDots), measuring (a still —)"
                 ) {
                     VStack(spacing: 10) {
-                        RowHeader(title: "Load", stats: [.init("peak", "83%"), .init("avg", "22%")])
                         RowHeader(title: "Cores", stats: [.init("busiest", "46%")])
                         RowHeader(
                             title: "Memory", stats: [.init("pressure", "warning", color: WholeColors.warningText)])
@@ -1057,7 +1058,7 @@
                 }
                 Specimen("Text(mono:_:): structured data and technical readouts, all Geist Mono, spaces narrowed") {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(mono: "peak 83% avg 22% · 38.1 GB · Whole 0.1.0", WholeType.Mono.label)
+                        Text(mono: "avg 22% · 38.1 GB · Whole 0.1.0", WholeType.Mono.label)
                         Text(mono: "541 folders couldn’t be read · 12.3 GB in iCloud only", WholeType.Mono.caption)
                         Text(mono: "of 401.0 GB used · 412,880 items", WholeType.Mono.caption)
                     }
@@ -1601,6 +1602,13 @@
                         ToolGuide(network: true)
                         ToolGuide(network: false)
                         AwakePresetEditor(awake: GalleryWindow.state.awake)
+                        AwakeCustomDuration(
+                            minutes: customMinutes, draft: $customDraft, ruler: customRuler,
+                            change: { customMinutes = $0 },
+                            cancel: { customMinutes = 90 }
+                        ).frame(
+                            width: PanelGrid.width - PanelGrid.cardWidth - PanelGrid.cardGap - 2 * PanelGrid.surface - 2
+                                * PanelGrid.surfacePadding)
                         AwakeTimePicker(minutes: customMinutes) { customMinutes = $0 }.frame(width: 240)
                     }.frame(width: WindowGrid(width: 720).column)
                 }
@@ -1802,8 +1810,7 @@
         }
     }
 
-    /// A live `DetailHeader` under a divider and over a `RowHeader`, showing the 12 pt primary title
-    /// (`WholeType.label`), 14/10 pt `PanelGrid` spacing, and the baseline-aligned `ExpandingSegmentedControl`.
+    /// Inspect the synchronized readings and both modes without a running sampler.
     private struct DetailHeaderSpecimen: View {
         @State private var mode = DetailMode.trend
 
@@ -1815,17 +1822,67 @@
                     tip: mode == .apps ? ConsumerResource.cpu.drawerTip : nil,
                     mode: $mode
                 )
-                // What each mode heads: a chart's name line, or an app's row.
+                // A fixed three minutes of readings, or an app row.
                 Group {
                     if mode == .apps {
                         RowHeader(title: "Safari", stats: [.init("38%")])
                     } else {
-                        RowHeader(title: "Load", stats: [.init("peak", "83%"), .init("avg", "22%")])
+                        TrendPlots(
+                            series: [
+                                TrendSeries(title: "Load", unit: .percent, history: MonitorHistory()),
+                                TrendSeries(title: "Temperature", unit: .celsius, history: MonitorHistory()),
+                            ], example: true)
                     }
                 }
                 .padding(.horizontal, PanelGrid.content)
                 .padding(.bottom, PanelGrid.sectionPadding)
             }
+        }
+    }
+
+    /// Sample data for the Gallery and the hidden panel, available only in Debug.
+    enum ChartSample {
+        static let enabled = UserDefaults.standard.bool(forKey: "WholeDebugChartSample")
+    }
+
+    extension TrendSeries {
+        func sampled(at now: ContinuousClock.Instant) -> TrendSeries {
+            let count = 61
+            func noise(_ index: Int) -> Double {
+                let x = sin(Double(index) * 12.9898 + Double(title.count)) * 43758.5453
+                return x - x.rounded(.down)
+            }
+            let bursts: [Int: Double]
+            let quiet: (Double, Double)
+            switch title {
+            case "Download":
+                bursts = [4: 320e3, 26: 380e3, 36: 1.02e6, 37: 0.5e6, 41: 1.2e6, 53: 1.1e6, 52: 480e3, 60: 84e3]
+                quiet = (40e3, 130e3)
+            case "Upload":
+                bursts = [26: 20e6, 27: 6e6, 36: 0.9e6, 60: 41e3]
+                quiet = (15e3, 60e3)
+            case "Temperature":
+                bursts = [:]
+                quiet = (50, 52)
+            case "Used":
+                bursts = [:]
+                quiet = (0.66, 0.68)
+            default:
+                bursts = [14: 0.46, 15: 0.62, 16: 0.4, 38: 0.55, 39: 0.83, 40: 0.71, 41: 0.44]
+                quiet = (0.1, 0.24)
+            }
+            var history = MonitorHistory(capacity: count)
+            for index in 0..<count {
+                var value = bursts[index] ?? quiet.0 + noise(index) * (quiet.1 - quiet.0)
+                if title == "Temperature" {
+                    for (start, rise) in [(14, 8.0), (38, 13.0)] where index >= start {
+                        let age = Double(index - start)
+                        value += rise * (1 - exp(-age / 1.5)) * exp(-age / 9)
+                    }
+                }
+                history.append(value, at: now - .seconds(3) * (count - 1 - index))
+            }
+            return TrendSeries(title: title, unit: unit, history: history, tint: tint)
         }
     }
 

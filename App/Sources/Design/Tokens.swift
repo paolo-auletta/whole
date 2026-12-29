@@ -7,7 +7,7 @@ import WholeKit
 // own (`scripts/lint-design.sh` checks the commonest slips).
 
 /// The type scale, in SF Pro Rounded: the system font's rounded design, softer next to the round gauges. Fixed sizes in
-/// a short ladder (24, 19, 17, 13, 12, 11, 10 pt), so a gauge, its number and its name read as one unit, and the disk
+/// a short ladder (24, 19, 17, 15, 13, 12, 11, 10 pt), so a gauge, its number and its name read as one unit, and the disk
 /// headline sits at the gauges' size instead of above it. Human UI copy uses one of these: names, headings, statuses,
 /// timestamps, explanations, and error or warning messages. Structured data and technical readouts use `Mono` (below).
 /// A weight is never set by hand: a style that needs another weight is a style of its own here (`emphasis`, `strong`,
@@ -25,10 +25,10 @@ enum WholeType {
     static let emphasis = Scale().emphasis
     /// Words beside a value ("available", "purgeable"), a list's rows and the window's bar (13 pt).
     static let body = Scale().body
-    /// Gauge names, chart and row headers (secondary), a popover detail's title (primary), detail keys, human status
+    /// Gauge names, row headers (secondary), detail keys, human status
     /// and error lines, and a popover footer's action (12 pt, medium). Statuses with digits use `.monospacedDigit()`.
     static let label = Scale().label
-    /// The label size, semibold: a confirmation ("✓ Allowed") and the symbol in an action (a capsule's arrow, a close
+    /// The label size, semibold: a popover detail title, a confirmation ("✓ Allowed") and the symbol in an action (a capsule's arrow, a close
     /// ×) (12 pt, semibold).
     static let strong = Scale().strong
     /// The `%` after a gauge's percentage, a keycap's key, and a detail header's compact mode switch (11 pt, medium).
@@ -91,7 +91,7 @@ enum WholeType {
     ]
 
     /// Structured data and technical readouts in Geist Mono: measurements, stats, rates, sizes, counts, temperatures
-    /// and units; file paths; chart time axes and hover ages; `FactsTip` detail lines; version stamps. Never human UI
+    /// and units; file paths; chart metadata; `FactsTip` detail lines; version stamps. Never human UI
     /// copy: drawer headings, statuses, timestamps outside a chart, and error or warning messages use Rounded. One
     /// face per text run: a run is all Mono or all Rounded, never both. A name-and-value row (`RowHeader`, `SizeRow`,
     /// the memory legend) pairs a Rounded name with a Mono value, each its own run. Set through `Text(mono:_:)`, which
@@ -106,15 +106,15 @@ enum WholeType {
         /// For `caption` lines: the disk's used and total, a gauge's temperature, legends' amounts, paths, a tip's
         /// structured facts, a scan's counts.
         static let caption = Style(size: 10.5)
-        /// For `micro` lines: the time axis.
+        /// For `micro` lines: compact metadata.
         static let micro = Style(size: 9.5)
 
         /// Every style, largest first, with a sample, for the Gallery's Type page.
         static let catalog: [(name: String, style: Style, sample: String)] = [
             ("Mono.body · 12.5", body, "85.9 GB"),
-            ("Mono.label · 11.5", label, "peak 83% avg 22% · 38.1 GB · Whole 0.1.0"),
+            ("Mono.label · 11.5", label, "busiest 46% · 38.1 GB · Whole 0.1.0"),
             ("Mono.caption · 10.5", caption, "205.1 GB used of 245.1 GB · ~/Library/Developer"),
-            ("Mono.micro · 9.5", micro, "3 min ago · now"),
+            ("Mono.micro · 9.5", micro, "3 min · 45 s"),
         ]
 
         /// A space's width, in ems. Geist Mono's is a whole cell (0.6 em, three times SF's 0.2), which opens a gap in
@@ -364,10 +364,9 @@ enum WholeMetrics {
     /// Between a section's lines (the disk's headline, bar and line under it; the detail column's parts), and between
     /// a notice and the section under it.
     static let sectionGap: CGFloat = 10
-    /// Between the groups of a drawer: a trend's charts, and its row of blocks.
+    /// Between groups of a drawer and above its header.
     static let groupGap: CGFloat = 14
-    /// Between a chart's header and its plot (the trends' charts, the cores, the memory), and between the charts and
-    /// their time axis.
+    /// Between labels and graphics.
     static let chartGap: CGFloat = 6
     /// Inside a quiet box (`quietBox()`: a `Banner`, a `PermissionRow`): the section inset at its sides, as every
     /// section sets its text, and 12 pt above and below, so a capsule on its right sits as far from the box's right
@@ -489,17 +488,13 @@ enum PanelGrid {
 
     /// A compact row's value column, right aligned on the content edge: room for `999.9 Kbps` in the mono label.
     static let valueColumn: CGFloat = 68
-    /// From the divider to a detail header (`DetailHeader`) and from that header to its first chart or list row:
-    /// `headerTop` (14 pt) separates the drawer's title from the divider above, and `headerBottom` (10 pt) gives it
-    /// breathing room over its content while staying smaller than the 14 pt gap between charts (`WholeMetrics.groupGap`)
-    /// so the header still groups with what it heads.
+    /// From the divider to a detail header, and from that header to the first chart or list row.
     static let headerTop = WholeMetrics.groupGap
     static let headerBottom = WholeMetrics.sectionGap
-    /// The inner segment height and horizontal padding of `ExpandingSegmentedControl` in `DetailHeader`: with
-    /// `CornerMetrics.segmentInset` (2 pt on each side), the control sits 20 pt tall — calm on the 12 pt title's
-    /// (`WholeType.label`) baseline without towering over it.
-    static let detailControlHeight: CGFloat = 16
-    static let detailControlPadding: CGFloat = 7
+    /// The inner segment height and horizontal padding of the compact `SegmentedControl` in `DetailHeader`: with
+    /// `CornerMetrics.segmentInset` (2 pt on each side), the control sits 22 pt tall beside the title.
+    static let detailControlHeight: CGFloat = 18
+    static let detailControlPadding: CGFloat = 8
     /// Vertical padding for plain sections and after the last line of a trend.
     static let sectionPadding = WholeMetrics.sectionGap
     /// Between compact name-and-value rows in the Network hero.

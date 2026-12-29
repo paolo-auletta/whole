@@ -224,35 +224,15 @@ geometric rather than as a slightly less round Squircle). Use `theme.shape(role)
 for clipping, glass, highlights, content shapes, and focus rings. Static metrics remain compatibility tokens.
 The popover header has a uniform 6 pt inset and 24 pt section controls.
 
-`SegmentedControl` keeps all choices visible. It shares the track, selection fill and label style of the
-expanding control, at a header tab's size: 24 pt options (`SegmentButtonStyle.gridRowHeight`) in `WholeType.label`,
-28 pt overall like a capsule button, since at the detail size it read cramped standing on its own. With `equalWidths`,
-its segments divide the available width equally so stacked controls line up. Both follow the Surface choice like
-the header's tabs: the track is the control surface (`wholeSurface(.control)`: Liquid Glass, or Classic's fill and
-hairline) and the selection the tab's capsule. All three pick an option as the pointer goes down, as AppKit's tabs
-and segmented controls do; the button's own action stays for the keyboard and VoiceOver.
-`ExpandingSegmentedControl` is the popover's quiet Trend | Apps (`DetailHeader`): 20 pt tall overall
-(`PanelGrid.detailControlHeight` 16 pt + 2 pt `segmentInset`, `PanelGrid.detailControlPadding` 7 pt horizontal,
-`WholeType.unit` 11 pt medium), aligned to the 12 pt `DetailHeader` title's first text baseline. Its options keep their order
-(Trend, then Apps). Closed, only the selected one shows, on the trailing edge (the content edge) whichever it is: the
-control slides sideways so that option ends there. Under the pointer it opens to its full width on that same edge, so
-the other option appears in its own place: with Trend selected, Trend moves left and Apps appears on its right; with
-Apps selected, Trend appears on its left (`WholeMotion.expand`). The options are clipped to the track as it's drawn, so the other option is uncovered and covered by the track's edge, never showing outside it (an earlier fade let it appear where the pill wasn't yet).
-While it's open the options hold still and a pick only slides the selection, so it stays open under the pointer. It's
-quiet like the header's tabs (the control surface as its track, the tab's capsule as its selection, primary ink), never the contrast fill,
-which pulled the eye from the values. Every option is always laid out, so its size never changes; the options' places
-are worked out from their measured widths, never measured in place, so the labels, the selection and the track move on
-one value. Nothing animates until it has been measured once, so it appears in place. (Earlier versions animated the
-options' widths in a glass track, and measured the options' places while sliding them: either way the labels and the
-track came apart mid-way.) The Monitor's drawer keeps one `DetailHeader` through a Trend/Apps switch (only its title
-changes), so the control isn't rebuilt under the pointer.
-All three controls move a single selection background with `WholeMotion.expand` and switch immediately with
-Reduce Motion. Fixed segments and `SectionSwitcher` resolve the selected label's bounds in the row.
-`ExpandingSegmentedControl` uses its existing measured sizes so its track, labels and selection stay together.
-The header moves one glass capsule (no glass container: nothing else in it is glass), or one solid capsule in
-Classic. The fixed and expanding controls move the selected fill on their glass track. Across these controls
-and the window bar, hovering brightens the label only. Pointer and keyboard selection share one moving
-background, so no hover fill disappears on press. The Gallery's
-**Controls** page shows all three. `ChoiceGrid` uses glass tiles with contrast selection and an optional
+`SegmentedControl` keeps all choices visible. Regular controls have 24 pt options in `WholeType.label`,
+28 pt overall. With `equalWidths`, each choice gets the same width so stacked controls line up.
+In `DetailHeader`, compact Trend and Apps labels use `WholeType.unit` in an 18 pt segment with
+8 pt horizontal padding. The 22 pt control stays centered beside the heading and mounted through changes.
+
+Both sizes and the header tabs select on pointer down and retain the button action for keyboard and VoiceOver.
+The theme supplies the track and selection. Hover brightens only the label. The selected fill follows the
+bounds of the chosen segment using `WholeMotion.selection` and responds immediately with reduced motion.
+The Gallery's **Controls** page shows both sizes. **Sections** includes a working pointer over sample plots.
+`ChoiceGrid` uses glass tiles with contrast selection and an optional
 double-selection callback. Shortcut hints use one `Keycap` container for the entire combination;
 the shortcut recorder uses the same keycap while idle.

@@ -1,12 +1,10 @@
 import SwiftUI
 import WholeKit
 
-/// A name-and-value row: the name on the left, secondary, in the label style, and its stats on the right: a chart's
-/// `Load … peak 83% avg 22%`, the cores' `busiest 46%`, a detail's key and value. The name is one Rounded run, the
-/// stats one Mono run each (`WholeType.Mono`), labels secondary and values primary.
+/// A Rounded name on the left and its Mono stats on the right, with quieter labels and units.
 struct RowHeader: View {
     @Environment(\.wholeTypeScale) private var typeScale
-    /// A value with an optional quieter label before it (`peak 40%`), `loading` (`PendingDots`) while a value is
+    /// A value with an optional quieter label before it (`busiest 40%`), `loading` (`PendingDots`) while a value is
     /// being read on demand (a short read), or `measuring` (a still `—`, secondary) while a long measurement hasn't
     /// reached it. Stats are set apart by space, not a separator.
     struct Stat {
@@ -184,18 +182,14 @@ enum DetailMode: Hashable {
     case trend, apps
 }
 
-/// The group title on top of a popover detail (docs/design/README.md, "Popover grid"): what it shows on the left, in
-/// `WholeType.label` in primary ink (as a `SwitchRow`'s title, "Stay awake with the lid closed") so it reads above
-/// the secondary `RowHeader` chart names under it, with its tip when it has one, and the compact Trend | Apps switch
-/// (`ExpandingSegmentedControl`) on the right, aligned to the title's first text baseline on the content edge
-/// (`PanelGrid`). The Monitor's gauge drawer and the Network's charts share it, so both switch the same way.
+/// Monitor and Network share a semibold title and a switch that always shows both modes, on the content edge.
 struct DetailHeader: View {
     let title: String
     var tip: String?
     @Binding var mode: DetailMode
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: WholeMetrics.boxGap) {
+        HStack(spacing: WholeMetrics.boxGap) {
             Group {
                 if let tip {
                     Text(title).wholeTip(tip)
@@ -203,16 +197,17 @@ struct DetailHeader: View {
                     Text(title)
                 }
             }
-            .font(WholeType.label)
+            .font(WholeType.strong)
             .lineLimit(1)
             .accessibilityAddTraits(.isHeader)
-            .contentTransition(.opacity)
-            .wholeAnimation(WholeMotion.swap, value: title)
+            .monospacedDigit()
             Spacer(minLength: 0)
-            // At rest only the mode shown; the pointer opens it toward the title to switch.
-            ExpandingSegmentedControl(
-                items: [.init(value: DetailMode.trend, title: "Trend"), .init(value: .apps, title: "Apps")],
-                selection: $mode, label: "Show"
+            SegmentedControl(
+                items: [
+                    .init(value: DetailMode.trend, title: "Trend"),
+                    .init(value: .apps, title: "Apps"),
+                ],
+                selection: $mode, label: "Show", compact: true
             )
             .fixedSize()
         }
