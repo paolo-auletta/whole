@@ -28,7 +28,7 @@ public enum ReleaseCheck {
     public static func due(lastAttempt: Date?, succeeded: Bool, now: Date) -> Bool {
         guard let lastAttempt else { return true }
         let age = now.timeIntervalSince(lastAttempt)
-        return age < 0 || age >= (succeeded ? 86400 : 3600)
+        return age < 0 || age >= (succeeded ? 21600 : 3600)
     }
 
     static func version(from data: Data) throws -> String {

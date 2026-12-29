@@ -611,6 +611,8 @@ struct PopoverFooter: View {
     /// Its button as under the pointer, in a picture of the panel.
     var litCapture = false
     var update: String?
+    /// The update was put off: its icon stays beside Settings, and the button opens the window again.
+    var quietUpdate = false
     var onOpenWindow: (WindowSection) -> Void
 
     var body: some View {
@@ -625,6 +627,16 @@ struct PopoverFooter: View {
                 .accessibilityLabel("Settings")
                 .help("Settings (⌘,)")  // design-lint: allow (icon-only button)
                 .keyboardShortcut(",")
+                if quietUpdate, let update {
+                    Button {
+                        UpdateNotice.shared.present()
+                    } label: {
+                        Image(systemName: "arrow.down.circle.fill")
+                    }
+                    .buttonStyle(InlineButtonStyle(circular: true))
+                    .accessibilityLabel("Update to Whole \(update)")
+                    .wholeTip("Update to Whole \(update)")
+                }
                 if capture?.settings.enabled ?? true {
                     Button {
                         onCapture()
@@ -643,16 +655,17 @@ struct PopoverFooter: View {
                 }
             }
         } action: {
+            let leads = update != nil && !quietUpdate
             ShortcutButton(
-                update == nil ? "Open Whole" : "Update Whole", shortcut: KeyboardShortcut(.return, modifiers: .command)
+                leads ? "Update Whole" : "Open Whole", shortcut: KeyboardShortcut(.return, modifiers: .command)
             ) {
-                if update != nil {
+                if leads {
                     UpdateNotice.shared.present()
                 } else {
                     onOpenWindow(.disk)
                 }
             }
-            .wholeTip("Review Whole " + (update ?? ""), enabled: update != nil)
+            .wholeTip("Review Whole " + (update ?? ""), enabled: leads)
             .background {
                 // Quit has no button any more, but keeps its shortcut while the panel is open; the window's app menu
                 // has it too.

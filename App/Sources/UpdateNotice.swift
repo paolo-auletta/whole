@@ -26,7 +26,9 @@ final class UpdateNotice: NSObject {
         }
     }
 
-    var notice: String? { automatic && available?.version != dismissed ? available?.version : nil }
+    var version: String? { available?.version }
+    /// After Not Now a version keeps only its icon, everywhere the button was; the next version gets the button again.
+    var quiet: Bool { version != nil && version == dismissed }
 
     func present() {
         guard !installing else { return }

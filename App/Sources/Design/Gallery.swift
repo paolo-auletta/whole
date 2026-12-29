@@ -926,10 +926,14 @@
                 Specimen("Available release in the footer") {
                     PopoverFooter(update: "0.1.1") { _ in }.frame(width: PanelGrid.width)
                 }
-                Specimen("Settings · Check for updates and revisit a dismissed release") {
+                Specimen("Footer after Not Now · The update keeps its icon") {
+                    PopoverFooter(update: "0.1.1", quietUpdate: true) { _ in }.frame(width: PanelGrid.width)
+                }
+                Specimen("Window bar · Check for updates, a new release, and after Not Now") {
                     HStack(spacing: WholeMetrics.barGap) {
                         UpdateBarAction(version: nil) {}
                         UpdateBarAction(version: "0.1.1") {}
+                        UpdateBarAction(version: "0.1.1", compact: true) {}
                     }
                 }
                 Specimen("Update confirmation") {
