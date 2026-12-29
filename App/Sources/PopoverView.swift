@@ -116,8 +116,8 @@ struct PopoverView: View {
             VStack(spacing: 0) {
                 Divider()
                 PopoverFooter(
-                    capture: capture, onCapture: onCapture, update: UpdateNotice.shared.notice,
-                    onOpenWindow: onOpenWindow)
+                    capture: capture, onCapture: onCapture, update: UpdateNotice.shared.version,
+                    quietUpdate: UpdateNotice.shared.quiet, onOpenWindow: onOpenWindow)
             }
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { footerHeight = $0 }

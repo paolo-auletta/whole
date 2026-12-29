@@ -31,7 +31,7 @@ A dense but calm panel, read from top to bottom.
 - **Update notice.** Update Whole replaces Open Whole in the same shortcut button. ⌘↩ opens the confirmation
   sheet and never installs on its own. Quick Capture keeps its label. In the window, Update and its version replace the idle Quick Clean action. Both open the
   same confirmation sheet. The window action glints once, the sheet draws its marks and the buttons give on press.
-  Reduce Motion skips these effects. Not Now hides that version outside Settings. The bottom-right Settings action always offers the known update or Check for Updates, without a glint. Active clean previews and runs keep their controls.
+  Reduce Motion skips these effects. Not Now never hides a version: the button shrinks to its icon, beside Settings in the panel and in the bar on every window page, and Open Whole and Quick Clean come back. The next version gets the button again. The bottom-right Settings action always offers the known update or Check for Updates, without a glint. Active clean previews and runs keep their controls.
 - **Geometric corners.** The panel and its selected tab use circular arcs with the same center, 12 and 6 pt radii
   at a 6 pt inset. Squircle keeps its continuous panel and capsule controls.
 - **Footer:** Settings (⌘,) and Quick Capture on the left, **Open Whole ⌘ ↩** (the window, at Disk) on the right. Quick

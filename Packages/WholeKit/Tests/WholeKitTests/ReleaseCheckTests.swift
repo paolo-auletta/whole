@@ -25,7 +25,7 @@ struct ReleaseCheckTests {
     @Test func automaticCadence() {
         let now = Date()
         #expect(ReleaseCheck.due(lastAttempt: nil, succeeded: false, now: now))
-        for (success, interval) in [(true, 86400.0), (false, 3600.0)] {
+        for (success, interval) in [(true, 21600.0), (false, 3600.0)] {
             #expect(!ReleaseCheck.due(lastAttempt: now, succeeded: success, now: now + interval - 1))
             #expect(ReleaseCheck.due(lastAttempt: now, succeeded: success, now: now + interval))
             #expect(ReleaseCheck.due(lastAttempt: now, succeeded: success, now: now - 1))

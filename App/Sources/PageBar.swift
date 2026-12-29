@@ -15,19 +15,21 @@ struct PageBar: View {
             ? QuickCleanStep(clean, scanning: state.disk.rechecksCaches) : nil
         let updates = UpdateNotice.shared
         let settings = state.section == .settings
-        let update = settings ? updates.available?.version : updates.notice
+        let update = updates.version
+        let quiet = updates.quiet && !settings
         WindowBar(
             section: $state.section, back: step.flatMap { back($0, clean.page) }
         ) { full in
             HStack(spacing: WholeMetrics.barGap) {
-                if settings || (update != nil && !clean.reviewOpen) {
-                    UpdateBarAction(version: update) {
+                if settings || (update != nil && !clean.reviewOpen && !(quiet && step?.fillsBar == true)) {
+                    UpdateBarAction(version: update, compact: quiet) {
                         updates.present()
                         if update == nil { updates.check() }
                     }
-                    .shimmer(active: !settings && state.visible && !updates.presented, bar: true, once: true)
+                    .shimmer(active: !settings && !quiet && state.visible && !updates.presented, bar: true, once: true)
                     .transition(WholeMotion.barPiece)
-                } else if let step {
+                }
+                if let step, update == nil || quiet || clean.reviewOpen {
                     QuickCleanPiece(
                         clean: clean, focus: state.cleanFocus, step: step,
                         width: step.fillsBar
@@ -40,7 +42,7 @@ struct PageBar: View {
                     AskAgentButton(
                         prompt: state.section == .disk ? .disk : .health, gaze: state.gaze,
                         mood: mood(step, clean.page),
-                        visible: state.visible, compact: step != nil || update != nil
+                        visible: state.visible, compact: step != nil || (update != nil && !quiet)
                     ) {
                         state.disk.toast = .promptNotCopied
                     }
@@ -66,24 +68,41 @@ struct PageBar: View {
 /// Settings always offers a manual check, including when automatic notices are disabled.
 struct UpdateBarAction: View {
     let version: String?
+    /// Its icon alone, once the version was put off.
+    var compact = false
     let action: () -> Void
 
+    private struct Step: Hashable {
+        let version: String?
+        let compact: Bool
+    }
+
     var body: some View {
-        WindowBarPiece(step: version, edge: .trailing) {
+        WindowBarPiece(step: Step(version: version, compact: compact), edge: .trailing) {
             Button(action: action) {
                 HStack(spacing: WholeMetrics.boxGap) {
                     if let version {
                         DrawnSymbol(name: "arrow.down.circle.fill").font(WholeType.headline)
-                        Text("Update")
-                        Text(version).font(WholeType.body).foregroundStyle(.secondary).monospacedDigit()
+                        if !compact {
+                            Text("Update")
+                            Text(version).font(WholeType.body).foregroundStyle(.secondary).monospacedDigit()
+                        }
                     } else {
                         Image(systemName: "arrow.clockwise").font(WholeType.title)
                         Text("Check for Updates")
                     }
                 }
+                .frame(width: compact ? WholeMetrics.barHeight : nil)
             }
-            .buttonStyle(UpdateButtonStyle(base: WindowBarItemStyle(leads: true, fills: true)))
+            .buttonStyle(
+                UpdateButtonStyle(
+                    base: WindowBarItemStyle(
+                        leads: true, fills: true, leading: compact ? .flush : .text, trailing: compact ? .flush : .text)
+                )
+            )
+            .accessibilityLabel(version.map { "Update to Whole \($0)" } ?? "Check for Updates")
         }
+        .wholeTip("Update to Whole " + (version ?? ""), enabled: compact)
     }
 }
 

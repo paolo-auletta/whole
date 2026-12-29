@@ -176,7 +176,7 @@ checks for cancellation, expiry and Debug `--fixture` isolation have no recorded
 
 `install.sh` at the repository root installs or updates Whole from the latest GitHub release. `scripts/release.sh` builds it.
 
-- **Updates.** Opening the window or panel checks the latest GitHub release when due (24 hours after success, one
+- **Updates.** Opening the window or panel checks the latest GitHub release when due (6 hours after success, one
   hour after failure). A manual check bypasses the delay. The ephemeral request for Whole.json sends no installed
   version or device identifier. It accepts only GitHub release hosts, with a 10-second and 256 KiB limit per request.
   The first release lacks this asset, so a 404 falls back to GitHub's latest release API. The manifest contains
