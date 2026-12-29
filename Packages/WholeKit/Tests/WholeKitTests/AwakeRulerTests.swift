@@ -13,12 +13,4 @@ struct AwakeRulerTests {
             #expect(AwakeRuler.parse(AwakeRuler.label(minutes)) == minutes)
         }
     }
-
-    @Test func dragPreservesMinuteOffsetAndClamps() {
-        #expect(AwakeRuler.dragged(from: 58, by: 0.49) == 58)
-        #expect(AwakeRuler.dragged(from: 58, by: 0.5) == 63)
-        #expect(AwakeRuler.dragged(from: 63, by: -1) == 58)
-        #expect(AwakeRuler.dragged(from: 4, by: -1) == 1)
-        #expect(AwakeRuler.dragged(from: 10079, by: 2) == 10080)
-    }
 }

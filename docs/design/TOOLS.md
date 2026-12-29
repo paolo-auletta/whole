@@ -108,11 +108,16 @@ keeps it awake with the lid closed. One `KeepAwakeCoordinator` for the app, shar
     replaces the grid with an editor of the same height). The chosen preset uses the selected fill.
     Double-clicking a preset starts it immediately. Custom opens on one click.
     Center the editable duration over the orange marker. The ruler and the Back chevron share the cup's
-    centerline, with Back directly above the Return keycap. Drag left to add time in five-minute steps.
+    centerline, with Back directly above the Return keycap. Drag left to add time.
     The longer marks show quarter and half hours. Label whole hours, plus 30 min near the start.
     Click the duration to type minutes, `5h35` or `5:35`. Return commits the field and Escape cancels the edit.
-    With the ruler focused, Left and Right step five minutes, Up and Down step one. Scrolling and VoiceOver
-    adjustment step one minute. Back returns to presets with the selected duration. Start uses it immediately.
+    With the ruler focused, Left and Right step five minutes, Up and Down step one, as VoiceOver
+    adjustment does. **Scrolling** (`AwakeRulerMotion`): the ruler follows the fingers point for point when slow, sideways
+    as a drag or up and down, and further for its travel the faster and longer the swipe. It keeps the trackpad's
+    momentum, or a released drag's speed, and slows straight onto a five-minute mark, never turning back. Touching it
+    stops it, the ends give and spring back, and a Force Touch trackpad taps at the marks. Short marks fade at speed.
+    Under Reduce Motion it follows the fingers and stops at once. A wheel moves a mark a notch. The length is
+    saved when the ruler rests. Back returns to presets with the selected duration. Start uses it immediately.
     Settings keeps separate hour and minute steppers for editing saved presets.
     While Keep awake runs on a timed length, the grid shows quick extension pills (`+15 min`, `+30 min`, `+1 h`) that
     add time without restarting assertions or the lid hold. These are the initial values. Tools → Keep Awake

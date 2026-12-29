@@ -29,6 +29,7 @@ struct AwakePanelView: View {
 
     @State private var customEditing = false
     @State private var draft: String?
+    @State private var ruler = AwakeRulerScroll()
     private var invalidDraft: Bool { draft != nil && draft.flatMap(AwakeRuler.parse) == nil }
 
     private func startSession() {
@@ -36,6 +37,8 @@ struct AwakePanelView: View {
             guard let minutes = AwakeRuler.parse(draft) else { return }
             awake.select(.minutes(minutes))
             self.draft = nil
+        } else if customEditing {
+            ruler.commit()
         }
         awake.start()
     }
@@ -88,7 +91,7 @@ struct AwakePanelView: View {
     @ViewBuilder private func choices(_ snapshot: KeepAwakeCoordinator.Snapshot) -> some View {
         ZStack(alignment: .topLeading) {
             if customEditing, !snapshot.isOn, case .minutes(let minutes) = awake.duration {
-                AwakeCustomDuration(minutes: minutes, draft: $draft) {
+                AwakeCustomDuration(minutes: minutes, draft: $draft, ruler: ruler) {
                     awake.select(.minutes($0))
                 } cancel: {
                     customEditing = false
@@ -384,26 +387,120 @@ private struct ChartGaugeHighlight: ViewModifier {
     }
 }
 
+/// The duration ruler's motion (`AwakeRulerMotion`), driven by the trackpad, a drag and the display's own clock. Only the
+/// ruler and its number redraw while it moves: the length is saved (`onRest`) once it stops.
+@Observable final class AwakeRulerScroll {
+    private(set) var motion = AwakeRulerMotion(minutes: 60)
+    @ObservationIgnored var onRest: (Int) -> Void = { _ in }
+    /// Touching the ruler takes over from a typed draft.
+    @ObservationIgnored var onTouch: () -> Void = {}
+    /// Points between two marks.
+    @ObservationIgnored var pitch: CGFloat = 8
+    @ObservationIgnored fileprivate weak var view: NSView?
+    @ObservationIgnored private var link: CADisplayLink?
+    @ObservationIgnored private var last = 0.0
+    @ObservationIgnored private var ticked = 60 / AwakeRuler.minutesPerTick
+
+    /// Follows a length set elsewhere, without moving there.
+    func show(_ minutes: Int) {
+        guard motion.minutes != minutes || motion.isMoving else { return }
+        update { $0 = AwakeRulerMotion(minutes: minutes) }
+    }
+
+    /// Stops and saves the length shown, or the one it's on its way to when that was asked for (typed, a key), for
+    /// Start and Back.
+    func commit() {
+        guard motion.isMoving else { return }
+        let minutes = motion.destination
+        update { $0 = AwakeRulerMotion(minutes: minutes) }
+        onRest(minutes)
+    }
+
+    func go(to minutes: Int) { change { $0.go(to: minutes) } }
+    func step(by minutes: Int) { change { $0.go(to: $0.destination + minutes) } }
+    func step(marks: Int) { change { $0.go(to: $0.mark(after: marks)) } }
+    func grab() { change { $0.grab() } }
+    func drag(to points: CGFloat) { change { $0.drag(to: points, pitch: pitch) } }
+    func release(velocity: CGFloat) { change { $0.release(velocity: velocity, pitch: pitch) } }
+
+    func touch(at time: Double) { change { $0.touch(at: time) } }
+    func scroll(by points: CGFloat, at time: Double, momentum: Bool) {
+        change { $0.scroll(by: points, pitch: pitch, at: time, momentum: momentum) }
+    }
+    func endScroll(momentum: Bool) { change { $0.endScroll(momentum: momentum) } }
+
+    private func change(_ move: (inout AwakeRulerMotion) -> Void) {
+        onTouch()
+        let clocked = link != nil
+        update {
+            $0.reduced = ReduceMotion.isOn || WholeMotion.isReduced
+            move(&$0)
+        }
+        // The clock picks up from this event, so the frame it starts in doesn't move twice.
+        if !clocked { last = CACurrentMediaTime() }
+    }
+
+    private func update(_ move: (inout AwakeRulerMotion) -> Void) {
+        let was = motion.isMoving
+        var next = motion
+        move(&next)
+        if next != motion { motion = next }
+        tap()
+        if motion.needsFrames {
+            if link == nil, let view {
+                link = view.displayLink(target: self, selector: #selector(frame))
+                link?.add(to: .main, forMode: .common)
+            }
+        } else {
+            stop()
+        }
+        if was, !motion.isMoving { onRest(motion.minutes) }
+    }
+
+    @objc private func frame(_ link: CADisplayLink) {
+        let now = max(link.targetTimestamp, last)
+        let interval = now - last
+        last = now
+        update { $0.advance(by: interval) }
+    }
+
+    fileprivate func stop() {
+        link?.invalidate()
+        link = nil
+    }
+
+    /// A detent under the fingers: every mark while it's slow enough to feel each one, only the hours when fast.
+    private func tap() {
+        let mark = Int((motion.position / AwakeRulerMotion.step).rounded())
+        defer { ticked = mark }
+        guard mark != ticked, motion.phase == .held else { return }
+        let hour = 60 / AwakeRuler.minutesPerTick
+        let slow = abs(motion.velocity) < 15 * AwakeRulerMotion.step
+        guard slow || mark / hour != ticked / hour else { return }
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .drawCompleted)
+    }
+}
+
 /// The preset grid's two rows, with Back centered over the Return keycap.
 struct AwakeCustomDuration: View {
     let minutes: Int
     @Binding var draft: String?
+    let ruler: AwakeRulerScroll
     let change: (Int) -> Void
     let cancel: () -> Void
     @FocusState private var typing: Bool
     @State private var hovering = false
-    @GestureState private var offset: CGFloat = 0
+    @GestureState private var dragging = false
 
-    private var base: Int { draft.flatMap(AwakeRuler.parse) ?? minutes }
-    private var value: Int { AwakeRuler.dragged(from: base, by: offset) }
     private var invalid: Bool { draft != nil && draft.flatMap(AwakeRuler.parse) == nil }
 
     var body: some View {
         HStack(alignment: .bottom, spacing: WholeMetrics.edgeInset) {
             VStack(spacing: 0) {
                 entry.frame(height: SegmentButtonStyle.gridRowHeight)
-                ruler
+                scale
             }
+            .background(RulerScrollCatcher(ruler: ruler))
             Button(action: back) {
                 Image(systemName: "chevron.left").font(WholeType.chevron)
                     .frame(width: Keycap.size, height: Keycap.size)
@@ -419,6 +516,20 @@ struct AwakeCustomDuration: View {
             .keyboardShortcut(typing ? nil : .cancelAction)
         }
         .frame(height: AwakeTimePicker.height)
+        .onAppear {
+            ruler.show(minutes)
+            ruler.onRest = change
+            ruler.onTouch = { if draft != nil { finish() } }
+        }
+        .onDisappear {
+            ruler.commit()
+            ruler.onTouch = {}
+        }
+        .onChange(of: minutes) { _, minutes in if !ruler.motion.isMoving { ruler.show(minutes) } }
+        // A drag the system takes away ends without a release.
+        .onChange(of: dragging) { _, dragging in
+            if !dragging, ruler.motion.phase == .held { ruler.release(velocity: 0) }
+        }
     }
 
     private var entry: some View {
@@ -437,9 +548,10 @@ struct AwakeCustomDuration: View {
                     .accessibilityHint("Enter minutes or hours and minutes, up to 168 hours")
             } else {
                 Button {
-                    draft = AwakeRuler.label(minutes)
+                    ruler.commit()
+                    draft = AwakeRuler.label(ruler.motion.minutes)
                 } label: {
-                    Text(AwakeRuler.label(value)).lineLimit(1).minimumScaleFactor(0.75)
+                    Text(AwakeRuler.label(ruler.motion.minutes)).lineLimit(1).minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
                 }
                 .buttonStyle(.still).clickPointer()
@@ -450,65 +562,67 @@ struct AwakeCustomDuration: View {
     }
 
     private func finish() {
-        if let next = draft.flatMap(AwakeRuler.parse) { change(next) }
+        let next = draft.flatMap(AwakeRuler.parse)
         draft = nil
+        if let next { ruler.go(to: next) }
     }
 
     private func back() {
-        finish()
+        if let next = draft.flatMap(AwakeRuler.parse) { change(next) }
+        draft = nil
+        ruler.commit()
         cancel()
     }
 
-    private func step(_ count: Int) {
-        let next = AwakeDuration.Component.minutes.adjust(value, by: count)
-        draft = nil
-        change(next)
-    }
-
-    private var ruler: some View {
+    private var scale: some View {
         GeometryReader { proxy in
             let pitch = max(WholeMetrics.hairlineWidth, proxy.size.width / CGFloat(AwakeRuler.visibleIntervals))
-            let start = base
-            let center = min(
-                CGFloat(AwakeDuration.maximum), max(1, CGFloat(start) + offset * CGFloat(AwakeRuler.minutesPerTick)))
-            ticks(center: center, pitch: pitch)
+            ticks(center: ruler.motion.position, speed: abs(ruler.motion.velocity), pitch: pitch)
                 .frame(width: proxy.size.width, height: proxy.size.height + WholeMetrics.edgeInset)
                 .contentShape(Rectangle())
                 .gesture(
-                    DragGesture(minimumDistance: 1)
-                        .updating($offset) { drag, ticks, _ in ticks = -drag.translation.width / pitch }
-                        .onEnded { drag in
-                            draft = nil
-                            change(AwakeRuler.dragged(from: start, by: -drag.translation.width / pitch))
-                        })
+                    // From the press itself, so it catches a moving ruler.
+                    DragGesture(minimumDistance: 0)
+                        .updating($dragging) { _, dragging, _ in dragging = true }
+                        .onChanged { drag in
+                            if drag.translation == .zero {
+                                ruler.grab()
+                            } else {
+                                ruler.drag(to: -drag.translation.width)
+                            }
+                        }
+                        .onEnded { ruler.release(velocity: -$0.velocity.width) }
+                )
+                .onChange(of: pitch, initial: true) { _, pitch in ruler.pitch = pitch }
         }
-        .background(ScrollWheelCatcher(onStep: step))
         .focusable()
         .onKeyPress(.leftArrow) {
-            step(-AwakeRuler.minutesPerTick); return .handled
+            ruler.step(marks: -1); return .handled
         }
         .onKeyPress(.rightArrow) {
-            step(AwakeRuler.minutesPerTick); return .handled
+            ruler.step(marks: 1); return .handled
         }
         .onKeyPress(.upArrow) {
-            step(1); return .handled
+            ruler.step(by: 1); return .handled
         }
         .onKeyPress(.downArrow) {
-            step(-1); return .handled
+            ruler.step(by: -1); return .handled
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Duration")
-        .accessibilityValue(AwakeRuler.label(value))
-        .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
+        .accessibilityValue(AwakeRuler.label(ruler.motion.minutes))
+        .accessibilityAdjustableAction { ruler.step(by: $0 == .increment ? 1 : -1) }
     }
 
-    private func ticks(center: CGFloat, pitch: CGFloat) -> some View {
-        Canvas { context, size in
+    /// The short marks fade at speed: a mark that crosses half the gap in a frame seems to stand still or run backward.
+    private func ticks(center: CGFloat, speed: CGFloat, pitch: CGFloat) -> some View {
+        let blur = min(max((speed / AwakeRulerMotion.step - 15) / 45, 0), 1)
+        return Canvas { context, size in
             let middle = size.width / 2
             let axis = SegmentButtonStyle.gridRowHeight / 2
             let unit = CGFloat(AwakeRuler.minutesPerTick)
             let radius = AwakeRuler.visibleIntervals / 2 + 1
-            let nearest = Int(center / unit)
+            let nearest = Int((center / unit).rounded())
             for index in (nearest - radius)...(nearest + radius) {
                 let minute = index * AwakeRuler.minutesPerTick
                 guard (0...AwakeDuration.maximum).contains(minute) else { continue }
@@ -521,7 +635,7 @@ struct AwakeCustomDuration: View {
                     let rect = CGRect(x: x - width / 2, y: axis - height / 2, width: width, height: height)
                     context.fill(
                         Path(roundedRect: rect, cornerRadius: width / 2),
-                        with: .color(.primary.opacity(major ? 0.55 : quarter ? 0.35 : 0.24)))
+                        with: .color(.primary.opacity(major ? 0.55 : (quarter ? 0.35 : 0.24) * (1 - 0.7 * blur))))
                 }
                 if minute > 0 && (minute.isMultiple(of: 60) || minute == 30) {
                     let label = Text(minute == 30 ? "30 min" : "\(minute / 60)h").font(WholeType.caption)
@@ -756,6 +870,101 @@ private struct ScrollWheelCatcher: NSViewRepresentable {
         }
     }
 }
+
+/// Hands the trackpad's and the wheel's events over the editor to its ruler, sideways and up or down. A swipe that starts
+/// here stays here until its momentum ends, wherever the pointer goes, and keeps the direction it started in.
+private struct RulerScrollCatcher: NSViewRepresentable {
+    let ruler: AwakeRulerScroll
+
+    func makeNSView(context: Context) -> Catcher { Catcher(ruler: ruler) }
+    func updateNSView(_ view: Catcher, context: Context) {}
+    static func dismantleNSView(_ view: Catcher, coordinator: ()) { view.stopMonitoring() }
+
+    final class Catcher: NSView {
+        private let ruler: AwakeRulerScroll
+        private var monitor: Any?
+        /// The swipe under way started here.
+        private var latched = false
+        private var sideways: Bool?
+
+        init(ruler: AwakeRulerScroll) {
+            self.ruler = ruler
+            super.init(frame: .zero)
+            ruler.view = self
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard window != nil else { return stopMonitoring() }
+            guard monitor == nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+                guard let self, let window = self.window, event.window === window else { return event }
+                let inside = self.bounds.contains(self.convert(event.locationInWindow, from: nil))
+                return self.handle(event, inside: inside) ? nil : event
+            }
+        }
+
+        func stopMonitoring() {
+            if let monitor { NSEvent.removeMonitor(monitor) }
+            monitor = nil
+            latched = false
+            ruler.stop()
+        }
+
+        func handle(_ event: NSEvent, inside: Bool) -> Bool {
+            if event.phase.isEmpty, event.momentumPhase.isEmpty { return inside && notch(event) }
+            if event.phase.contains(.mayBegin) || event.phase.contains(.began) {
+                // Fingers resting come before the swipe: the same touch, already begun.
+                if event.phase.contains(.mayBegin) || !latched || ruler.motion.phase != .held {
+                    latched = inside
+                    if latched { ruler.touch(at: event.timestamp) }
+                }
+                sideways = nil
+            }
+            guard latched else { return false }
+            if !event.phase.isDisjoint(with: [.ended, .cancelled]) {
+                ruler.endScroll(momentum: false)
+            } else if event.momentumPhase.contains(.ended) {
+                ruler.endScroll(momentum: true)
+                latched = false
+            } else if let points = travel(event) {
+                ruler.scroll(by: points, at: event.timestamp, momentum: !event.momentumPhase.isEmpty)
+            }
+            return true
+        }
+
+        /// The swipe's points toward more time: the ruler goes with the fingers sideways, as when it's dragged, and up
+        /// or down as the hours and minutes in Settings do. Its first clear movement picks which.
+        private func travel(_ event: NSEvent) -> CGFloat? {
+            let (x, y) = (event.scrollingDeltaX, event.scrollingDeltaY)
+            guard x != 0 || y != 0 else { return nil }
+            if sideways == nil { sideways = abs(x) > abs(y) }
+            return sideways == true ? -x : y
+        }
+
+        /// A wheel without momentum: a mark for each notch, more when it's spun fast (the system's own acceleration).
+        private func notch(_ event: NSEvent) -> Bool {
+            let delta = event.scrollingDeltaY != 0 ? event.scrollingDeltaY : -event.scrollingDeltaX
+            guard delta != 0 else { return true }
+            let points = event.hasPreciseScrollingDeltas ? delta / ruler.pitch : delta
+            let marks = max(1, Int(abs(points).rounded()))
+            ruler.step(marks: delta > 0 ? marks : -marks)
+            return true
+        }
+    }
+}
+
+#if DEBUG
+    extension RulerScrollCatcher.Catcher: DebugSwipeTarget {
+        func debugSwipe(_ event: NSEvent) { _ = handle(event, inside: true) }
+        var debugPosition: Double { ruler.motion.position }
+    }
+#endif
 
 /// What `AwakeGauge` shows at a moment: pure, so the Gallery and the schedule agree with it.
 struct AwakeReading: Equatable {

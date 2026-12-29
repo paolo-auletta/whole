@@ -23,10 +23,4 @@ public enum AwakeRuler {
         guard case .minutes(let minutes) = AwakeDuration(token: text) else { return nil }
         return minutes
     }
-
-    public static func dragged(from start: Int, by ticks: Double) -> Int {
-        let limit = Double(AwakeDuration.maximum)
-        let steps = Int(min(limit, max(-limit, ticks.rounded())))
-        return AwakeDuration.Component.minutes.adjust(start, by: steps * minutesPerTick)
-    }
 }
